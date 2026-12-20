@@ -7,6 +7,8 @@
   <title>骰子面與同步交換｜APCS Python</title>
   <link rel="stylesheet" href="../course.css?v=a39d170d81">
   <script defer src="../course.js"></script>
+  <link rel="stylesheet" href="../trace.css?v=d2c8dbab86">
+  <script defer src="../trace.js?v=d2c8dbab86"></script>
 </head>
 <body class="reading">
   <a class="skip" href="#main">跳到內容</a>
@@ -29,7 +31,7 @@
         <span>正式評測 AC</span></div>
       </header>
       <div class="lesson-layout"><aside><nav class="lesson-toc" aria-label="本題內容">
-      <strong>本題內容</strong><a href="#problem">讀題</a><a href="#approach">解題策略</a><a href="#practice">先自己試</a><a href="#python">Python 3 完整程式</a><a href="#line-by-line">逐行說明</a><a href="#trace">逐步執行</a><a href="#pitfalls">常見錯誤</a></nav></aside>
+      <strong>本題內容</strong><a href="#problem">讀題</a><a href="#approach">解題策略</a><a href="#practice">先自己試</a><a href="#python">Python 3 完整程式</a><a href="#line-by-line">逐行說明</a><a href="#trace">逐步執行與動畫</a><a href="#pitfalls">常見錯誤</a></nav></aside>
       <div class="lesson-text"><h2 id="problem">讀題</h2>
 <p>依方向指令滾動一顆骰子，最後求頂面數字。</p>
 <ul>
@@ -173,6 +175,56 @@ west
 </tbody>
 </table></div>
 <h2 id="trace">逐步執行</h2>
+<section class="trace-player" id="code-animation" aria-labelledby="animation-title">
+  <div class="trace-header">
+    <div><span class="trace-brand">B-Labz</span><h3 id="animation-title">程式解析動畫</h3></div>
+    <label>測資 <select data-trace="case"></select></label>
+  </div>
+  <div class="trace-controls" role="group" aria-label="動畫播放控制">
+    <button type="button" data-trace="reset" aria-label="回到起點">回到起點</button>
+    <button type="button" data-trace="prev">上一步</button>
+    <button type="button" class="trace-play" data-trace="play">播放</button>
+    <button type="button" data-trace="next">下一步</button>
+    <label>速度 <select data-trace="speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label>
+  </div>
+  <div class="trace-progress"><input type="range" min="0" value="0" data-trace="progress" aria-label="跳至指定步驟"><output data-trace="count"></output></div>
+  <div class="trace-panels">
+    <div class="trace-panel">
+      <h4>說明</h4>
+      <div class="trace-explanation" data-trace="explanation" role="status"></div>
+    </div>
+    <div class="trace-panel">
+      <h4>視覺化</h4>
+      <div class="trace-board" tabindex="0" role="region" aria-label="輸入、變數與輸出">
+        <div class="trace-unit"><h5>標準輸入</h5><div class="trace-stream trace-input" data-trace="input"></div></div>
+        <div class="trace-unit trace-variables"><h5>變數狀態</h5><div class="trace-values" data-trace="values" tabindex="0" role="region" aria-label="追蹤中的變數"></div></div>
+        <div class="trace-unit"><h5>標準輸出</h5><div class="trace-stream trace-output" data-trace="output"></div></div>
+      </div>
+    </div>
+    <div class="trace-panel">
+      <h4>程式碼 <span>Python 3</span></h4>
+      <div class="trace-code" data-trace="code" tabindex="0" role="region" aria-label="附行號的 Python 程式碼"><div class="trace-line"><span class="trace-line-number">1</span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sys</span><span class="w"> </span><span class="kn">import</span> <span class="n">stdin</span></code></div>
+<div class="trace-line"><span class="trace-line-number">2</span><code><span class="k">for</span> <span class="n">header</span> <span class="ow">in</span> <span class="n">stdin</span><span class="p">:</span></code></div>
+<div class="trace-line"><span class="trace-line-number">3</span><code>    <span class="n">count</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">header</span><span class="p">)</span></code></div>
+<div class="trace-line"><span class="trace-line-number">4</span><code>    <span class="k">if</span> <span class="n">count</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span></code></div>
+<div class="trace-line"><span class="trace-line-number">5</span><code>        <span class="k">break</span></code></div>
+<div class="trace-line"><span class="trace-line-number">6</span><code>    <span class="n">top</span><span class="p">,</span> <span class="n">north</span><span class="p">,</span> <span class="n">west</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span></code></div>
+<div class="trace-line"><span class="trace-line-number">7</span><code>    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">count</span><span class="p">):</span></code></div>
+<div class="trace-line"><span class="trace-line-number">8</span><code>        <span class="n">direction</span> <span class="o">=</span> <span class="n">stdin</span><span class="o">.</span><span class="n">readline</span><span class="p">()</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span></code></div>
+<div class="trace-line"><span class="trace-line-number">9</span><code>        <span class="k">if</span> <span class="n">direction</span> <span class="o">==</span> <span class="s2">&quot;north&quot;</span><span class="p">:</span></code></div>
+<div class="trace-line"><span class="trace-line-number">10</span><code>            <span class="n">top</span><span class="p">,</span> <span class="n">north</span> <span class="o">=</span> <span class="mi">7</span> <span class="o">-</span> <span class="n">north</span><span class="p">,</span> <span class="n">top</span></code></div>
+<div class="trace-line"><span class="trace-line-number">11</span><code>        <span class="k">elif</span> <span class="n">direction</span> <span class="o">==</span> <span class="s2">&quot;south&quot;</span><span class="p">:</span></code></div>
+<div class="trace-line"><span class="trace-line-number">12</span><code>            <span class="n">top</span><span class="p">,</span> <span class="n">north</span> <span class="o">=</span> <span class="n">north</span><span class="p">,</span> <span class="mi">7</span> <span class="o">-</span> <span class="n">top</span></code></div>
+<div class="trace-line"><span class="trace-line-number">13</span><code>        <span class="k">elif</span> <span class="n">direction</span> <span class="o">==</span> <span class="s2">&quot;west&quot;</span><span class="p">:</span></code></div>
+<div class="trace-line"><span class="trace-line-number">14</span><code>            <span class="n">top</span><span class="p">,</span> <span class="n">west</span> <span class="o">=</span> <span class="mi">7</span> <span class="o">-</span> <span class="n">west</span><span class="p">,</span> <span class="n">top</span></code></div>
+<div class="trace-line"><span class="trace-line-number">15</span><code>        <span class="k">else</span><span class="p">:</span></code></div>
+<div class="trace-line"><span class="trace-line-number">16</span><code>            <span class="n">top</span><span class="p">,</span> <span class="n">west</span> <span class="o">=</span> <span class="n">west</span><span class="p">,</span> <span class="mi">7</span> <span class="o">-</span> <span class="n">top</span></code></div>
+<div class="trace-line"><span class="trace-line-number">17</span><code>    <span class="nb">print</span><span class="p">(</span><span class="n">top</span><span class="p">)</span></code></div></div>
+    </div>
+  </div>
+  <noscript>開啟 JavaScript 即可使用動畫。下方也有逐步執行表。</noscript>
+  <script type="application/json" data-trace="data">{"problem":"e516","lines":["from sys import stdin","for header in stdin:","    count = int(header)","    if count == 0:","        break","    top, north, west = 1, 2, 3","    for _ in range(count):","        direction = stdin.readline().strip()","        if direction == \"north\":","            top, north = 7 - north, top","        elif direction == \"south\":","            top, north = north, 7 - top","        elif direction == \"west\":","            top, west = 7 - west, top","        else:","            top, west = west, 7 - top","    print(top)"],"explanations":{"1":"在同一串流交替讀取案例筆數和各方向。","2":"外層每次取本組的指令數。","3":"把表頭轉整數才能控制內層迴圈。","4":"0 宣告全部資料結束。","5":"沒有骰子可處理，不輸出。","6":"每組恢復同樣的初始姿態，對面由 7 減這個數字算出。","7":"一組恰好執行指定次數。","8":"讀出下一個方向文字。","9":"向北時沿南北方向轉動，東西面固定。","10":"舊南面成頂，舊頂面成北。右側先算好才一起指定。","11":"南是北的反方向。","12":"舊北面成頂，舊底面變為北面。","13":"向西轉動時北面不變。","14":"舊東面成頂，舊頂面變為西面。","15":"題目保證只給四種指令，其餘的方向就是 east。","16":"舊西面成頂，舊底面變為西面。","17":"所有指令執行完，頂面變數就是答案。"},"watch":["top","north","west","direction"],"cases":[{"name":"先北再西","input":"2\nnorth\nwest\n0\n","output":"4\n","frames":[{"line":1,"changes":{},"read":0,"written":0},{"line":2,"changes":{},"read":2,"written":0,"branch":["for",true]},{"line":3,"changes":{},"read":2,"written":0},{"line":4,"changes":{},"read":2,"written":0,"branch":["if",false]},{"line":6,"changes":{"top":"1","north":"2","west":"3"},"read":2,"written":0},{"line":7,"changes":{},"read":2,"written":0,"branch":["for",true]},{"line":8,"changes":{"direction":"'north'"},"read":8,"written":0},{"line":9,"changes":{},"read":8,"written":0,"branch":["if",true]},{"line":10,"changes":{"top":"5","north":"1"},"read":8,"written":0},{"line":7,"changes":{},"read":8,"written":0,"branch":["for",true]},{"line":8,"changes":{"direction":"'west'"},"read":13,"written":0},{"line":9,"changes":{},"read":13,"written":0,"branch":["if",false]},{"line":11,"changes":{},"read":13,"written":0,"branch":["if",false]},{"line":13,"changes":{},"read":13,"written":0,"branch":["if",true]},{"line":14,"changes":{"top":"4","west":"5"},"read":13,"written":0},{"line":7,"changes":{},"read":13,"written":0,"branch":["for",false]},{"line":17,"changes":{},"read":13,"written":2},{"line":2,"changes":{},"read":15,"written":2,"branch":["for",true]},{"line":3,"changes":{},"read":15,"written":2},{"line":4,"changes":{},"read":15,"written":2,"branch":["if",true]},{"line":5,"changes":{},"read":15,"written":2}]},{"name":"逆向相消","input":"2\neast\nwest\n0\n","output":"1\n","frames":[{"line":1,"changes":{},"read":0,"written":0},{"line":2,"changes":{},"read":2,"written":0,"branch":["for",true]},{"line":3,"changes":{},"read":2,"written":0},{"line":4,"changes":{},"read":2,"written":0,"branch":["if",false]},{"line":6,"changes":{"top":"1","north":"2","west":"3"},"read":2,"written":0},{"line":7,"changes":{},"read":2,"written":0,"branch":["for",true]},{"line":8,"changes":{"direction":"'east'"},"read":7,"written":0},{"line":9,"changes":{},"read":7,"written":0,"branch":["if",false]},{"line":11,"changes":{},"read":7,"written":0,"branch":["if",false]},{"line":13,"changes":{},"read":7,"written":0,"branch":["if",false]},{"line":16,"changes":{"top":"3","west":"6"},"read":7,"written":0},{"line":7,"changes":{},"read":7,"written":0,"branch":["for",true]},{"line":8,"changes":{"direction":"'west'"},"read":12,"written":0},{"line":9,"changes":{},"read":12,"written":0,"branch":["if",false]},{"line":11,"changes":{},"read":12,"written":0,"branch":["if",false]},{"line":13,"changes":{},"read":12,"written":0,"branch":["if",true]},{"line":14,"changes":{"top":"1","west":"3"},"read":12,"written":0},{"line":7,"changes":{},"read":12,"written":0,"branch":["for",false]},{"line":17,"changes":{},"read":12,"written":2},{"line":2,"changes":{},"read":14,"written":2,"branch":["for",true]},{"line":3,"changes":{},"read":14,"written":2},{"line":4,"changes":{},"read":14,"written":2,"branch":["if",true]},{"line":5,"changes":{},"read":14,"written":2}]}]}</script>
+</section>
 <p>用上面的自編輸入實際執行同一支程式。表中的狀態是該行<strong>執行後</strong>的變化，
 箭頭左、右分別是舊值、新值。進入或跳過區塊表示下一步是否走到該條件或迴圈的主體，
 輸出欄的 <code>\n</code> 代表換行。遇到長串列時只列出有助於追蹤的摘要。</p>

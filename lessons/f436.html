@@ -7,6 +7,8 @@
   <title>座標邊界、巢狀分支與多組查詢｜APCS Python</title>
   <link rel="stylesheet" href="../course.css?v=a39d170d81">
   <script defer src="../course.js"></script>
+  <link rel="stylesheet" href="../trace.css?v=d2c8dbab86">
+  <script defer src="../trace.js?v=d2c8dbab86"></script>
 </head>
 <body class="reading">
   <a class="skip" href="#main">跳到內容</a>
@@ -29,7 +31,7 @@
         <span>正式評測 AC</span></div>
       </header>
       <div class="lesson-layout"><aside><nav class="lesson-toc" aria-label="本題內容">
-      <strong>本題內容</strong><a href="#problem">讀題</a><a href="#approach">解題策略</a><a href="#practice">先自己試</a><a href="#python">Python 3 完整程式</a><a href="#line-by-line">逐行說明</a><a href="#trace">逐步執行</a><a href="#pitfalls">常見錯誤</a></nav></aside>
+      <strong>本題內容</strong><a href="#problem">讀題</a><a href="#approach">解題策略</a><a href="#practice">先自己試</a><a href="#python">Python 3 完整程式</a><a href="#line-by-line">逐行說明</a><a href="#trace">逐步執行與動畫</a><a href="#pitfalls">常見錯誤</a></nav></aside>
       <div class="lesson-text"><h2 id="problem">讀題</h2>
 <p>給定一個分界點。每筆查詢要判斷另一個點在它的哪一方，或是否落在分界線上。</p>
 <ul>
@@ -175,6 +177,56 @@ divisa
 </tbody>
 </table></div>
 <h2 id="trace">逐步執行</h2>
+<section class="trace-player" id="code-animation" aria-labelledby="animation-title">
+  <div class="trace-header">
+    <div><span class="trace-brand">B-Labz</span><h3 id="animation-title">程式解析動畫</h3></div>
+    <label>測資 <select data-trace="case"></select></label>
+  </div>
+  <div class="trace-controls" role="group" aria-label="動畫播放控制">
+    <button type="button" data-trace="reset" aria-label="回到起點">回到起點</button>
+    <button type="button" data-trace="prev">上一步</button>
+    <button type="button" class="trace-play" data-trace="play">播放</button>
+    <button type="button" data-trace="next">下一步</button>
+    <label>速度 <select data-trace="speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label>
+  </div>
+  <div class="trace-progress"><input type="range" min="0" value="0" data-trace="progress" aria-label="跳至指定步驟"><output data-trace="count"></output></div>
+  <div class="trace-panels">
+    <div class="trace-panel">
+      <h4>說明</h4>
+      <div class="trace-explanation" data-trace="explanation" role="status"></div>
+    </div>
+    <div class="trace-panel">
+      <h4>視覺化</h4>
+      <div class="trace-board" tabindex="0" role="region" aria-label="輸入、變數與輸出">
+        <div class="trace-unit"><h5>標準輸入</h5><div class="trace-stream trace-input" data-trace="input"></div></div>
+        <div class="trace-unit trace-variables"><h5>變數狀態</h5><div class="trace-values" data-trace="values" tabindex="0" role="region" aria-label="追蹤中的變數"></div></div>
+        <div class="trace-unit"><h5>標準輸出</h5><div class="trace-stream trace-output" data-trace="output"></div></div>
+      </div>
+    </div>
+    <div class="trace-panel">
+      <h4>程式碼 <span>Python 3</span></h4>
+      <div class="trace-code" data-trace="code" tabindex="0" role="region" aria-label="附行號的 Python 程式碼"><div class="trace-line"><span class="trace-line-number">1</span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sys</span><span class="w"> </span><span class="kn">import</span> <span class="n">stdin</span><span class="p">,</span> <span class="n">stdout</span></code></div>
+<div class="trace-line"><span class="trace-line-number">2</span><code><span class="n">values</span> <span class="o">=</span> <span class="nb">map</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="n">stdin</span><span class="o">.</span><span class="n">buffer</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">split</span><span class="p">())</span></code></div>
+<div class="trace-line"><span class="trace-line-number">3</span><code><span class="n">answers</span> <span class="o">=</span> <span class="p">[]</span></code></div>
+<div class="trace-line"><span class="trace-line-number">4</span><code><span class="k">for</span> <span class="n">queries</span> <span class="ow">in</span> <span class="n">values</span><span class="p">:</span></code></div>
+<div class="trace-line"><span class="trace-line-number">5</span><code>    <span class="k">if</span> <span class="n">queries</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span></code></div>
+<div class="trace-line"><span class="trace-line-number">6</span><code>        <span class="k">break</span></code></div>
+<div class="trace-line"><span class="trace-line-number">7</span><code>    <span class="n">cx</span><span class="p">,</span> <span class="n">cy</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">values</span><span class="p">),</span> <span class="nb">next</span><span class="p">(</span><span class="n">values</span><span class="p">)</span></code></div>
+<div class="trace-line"><span class="trace-line-number">8</span><code>    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">queries</span><span class="p">):</span></code></div>
+<div class="trace-line"><span class="trace-line-number">9</span><code>        <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">values</span><span class="p">),</span> <span class="nb">next</span><span class="p">(</span><span class="n">values</span><span class="p">)</span></code></div>
+<div class="trace-line"><span class="trace-line-number">10</span><code>        <span class="k">if</span> <span class="n">x</span> <span class="o">==</span> <span class="n">cx</span> <span class="ow">or</span> <span class="n">y</span> <span class="o">==</span> <span class="n">cy</span><span class="p">:</span></code></div>
+<div class="trace-line"><span class="trace-line-number">11</span><code>            <span class="n">answers</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">&quot;divisa&quot;</span><span class="p">)</span></code></div>
+<div class="trace-line"><span class="trace-line-number">12</span><code>        <span class="k">else</span><span class="p">:</span></code></div>
+<div class="trace-line"><span class="trace-line-number">13</span><code>            <span class="n">vertical</span> <span class="o">=</span> <span class="s2">&quot;N&quot;</span> <span class="k">if</span> <span class="n">y</span> <span class="o">&gt;</span> <span class="n">cy</span> <span class="k">else</span> <span class="s2">&quot;S&quot;</span></code></div>
+<div class="trace-line"><span class="trace-line-number">14</span><code>            <span class="n">horizontal</span> <span class="o">=</span> <span class="s2">&quot;E&quot;</span> <span class="k">if</span> <span class="n">x</span> <span class="o">&gt;</span> <span class="n">cx</span> <span class="k">else</span> <span class="s2">&quot;O&quot;</span></code></div>
+<div class="trace-line"><span class="trace-line-number">15</span><code>            <span class="n">answers</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">vertical</span> <span class="o">+</span> <span class="n">horizontal</span><span class="p">)</span></code></div>
+<div class="trace-line"><span class="trace-line-number">16</span><code><span class="k">if</span> <span class="n">answers</span><span class="p">:</span></code></div>
+<div class="trace-line"><span class="trace-line-number">17</span><code>    <span class="n">stdout</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">&quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">answers</span><span class="p">)</span> <span class="o">+</span> <span class="s2">&quot;</span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">)</span></code></div></div>
+    </div>
+  </div>
+  <noscript>開啟 JavaScript 即可使用動畫。下方也有逐步執行表。</noscript>
+  <script type="application/json" data-trace="data">{"problem":"f436","lines":["from sys import stdin, stdout","values = map(int, stdin.buffer.read().split())","answers = []","for queries in values:","    if queries == 0:","        break","    cx, cy = next(values), next(values)","    for _ in range(queries):","        x, y = next(values), next(values)","        if x == cx or y == cy:","            answers.append(\"divisa\")","        else:","            vertical = \"N\" if y > cy else \"S\"","            horizontal = \"E\" if x > cx else \"O\"","            answers.append(vertical + horizontal)","if answers:","    stdout.write(\"\\n\".join(answers) + \"\\n\")"],"explanations":{"1":"取得標準輸入與輸出串流，以便使用緩衝輸入和批次輸出。","2":"從位元組緩衝區一次讀入，split 按空白拆成欄位。map 會在取用欄位時轉成整數。","3":"以串列依輸入順序存放各筆答案，最後合併輸出。","4":"外層每次從同一個迭代器取一個數作為組首。內層取完本組後，下一個值才是新組首。","5":"題目用 0 宣告輸入用完，所以此時不會再有中心座標。","6":"離開整個分組迴圈。","7":"每次呼叫 next 取下個整數。連取兩次得到分界點的 x、y 座標。","8":"接下來恰好讀取 queries 個點，每個點都用同一個中心。","9":"同一個迭代器再取目前的 x、y，讀完兩個值才分類。","10":"任一座標相等就落在一條分界線上，因此使用 or。","11":"包含中心本身，所有在分界線上的點都把這個字加到答案串列。","12":"其餘情況均已排除等於中心座標的可能，可以直接選方位。","13":"條件運算式在條件為真時選左邊的 N，否則選 S，得到南北方位。","14":"向右是東 E，向左依題目使用西 O。","15":"先南北、再東西，合成一筆兩字母的答案。","16":"只有存在查詢結果才寫出文字。若輸入只有停止值，就留空。","17":"用換行連接各筆答案，補最後一個換行，一次寫出。"},"watch":["queries","cx","cy","x","y","vertical","horizontal","answers"],"cases":[{"name":"東北及分界線","input":"2\n2 3\n5 6\n2 1\n0\n","output":"NE\ndivisa\n","frames":[{"line":1,"changes":{},"read":0,"written":0},{"line":2,"changes":{},"read":16,"written":0},{"line":3,"changes":{"answers":{"kind":"list","size":0,"items":[]}},"read":16,"written":0},{"line":4,"changes":{"queries":"2"},"read":16,"written":0,"branch":["for",true]},{"line":5,"changes":{},"read":16,"written":0,"branch":["if",false]},{"line":7,"changes":{"cx":"2","cy":"3"},"read":16,"written":0},{"line":8,"changes":{},"read":16,"written":0,"branch":["for",true]},{"line":9,"changes":{"x":"5","y":"6"},"read":16,"written":0},{"line":10,"changes":{},"read":16,"written":0,"branch":["if",false]},{"line":13,"changes":{"vertical":"'N'"},"read":16,"written":0},{"line":14,"changes":{"horizontal":"'E'"},"read":16,"written":0},{"line":15,"changes":{"answers":{"kind":"list","size":1,"items":["'NE'"]}},"read":16,"written":0},{"line":8,"changes":{},"read":16,"written":0,"branch":["for",true]},{"line":9,"changes":{"x":"2","y":"1"},"read":16,"written":0},{"line":10,"changes":{},"read":16,"written":0,"branch":["if",true]},{"line":11,"changes":{"answers":{"kind":"list","size":2,"items":["'NE'","'divisa'"]}},"read":16,"written":0},{"line":8,"changes":{},"read":16,"written":0,"branch":["for",false]},{"line":4,"changes":{"queries":"0"},"read":16,"written":0,"branch":["for",true]},{"line":5,"changes":{},"read":16,"written":0,"branch":["if",true]},{"line":6,"changes":{},"read":16,"written":0},{"line":16,"changes":{},"read":16,"written":0,"branch":["if",true]},{"line":17,"changes":{},"read":16,"written":10}]},{"name":"四象限和中心","input":"5\n0 0\n3 2\n-3 2\n3 -2\n-3 -2\n0 0\n0\n","output":"NE\nNO\nSE\nSO\ndivisa\n","frames":[{"line":1,"changes":{},"read":0,"written":0},{"line":2,"changes":{},"read":32,"written":0},{"line":3,"changes":{"answers":{"kind":"list","size":0,"items":[]}},"read":32,"written":0},{"line":4,"changes":{"queries":"5"},"read":32,"written":0,"branch":["for",true]},{"line":5,"changes":{},"read":32,"written":0,"branch":["if",false]},{"line":7,"changes":{"cx":"0","cy":"0"},"read":32,"written":0},{"line":8,"changes":{},"read":32,"written":0,"branch":["for",true]},{"line":9,"changes":{"x":"3","y":"2"},"read":32,"written":0},{"line":10,"changes":{},"read":32,"written":0,"branch":["if",false]},{"line":13,"changes":{"vertical":"'N'"},"read":32,"written":0},{"line":14,"changes":{"horizontal":"'E'"},"read":32,"written":0},{"line":15,"changes":{"answers":{"kind":"list","size":1,"items":["'NE'"]}},"read":32,"written":0},{"line":8,"changes":{},"read":32,"written":0,"branch":["for",true]},{"line":9,"changes":{"x":"-3"},"read":32,"written":0},{"line":10,"changes":{},"read":32,"written":0,"branch":["if",false]},{"line":13,"changes":{},"read":32,"written":0},{"line":14,"changes":{"horizontal":"'O'"},"read":32,"written":0},{"line":15,"changes":{"answers":{"kind":"list","size":2,"items":["'NE'","'NO'"]}},"read":32,"written":0},{"line":8,"changes":{},"read":32,"written":0,"branch":["for",true]},{"line":9,"changes":{"x":"3","y":"-2"},"read":32,"written":0},{"line":10,"changes":{},"read":32,"written":0,"branch":["if",false]},{"line":13,"changes":{"vertical":"'S'"},"read":32,"written":0},{"line":14,"changes":{"horizontal":"'E'"},"read":32,"written":0},{"line":15,"changes":{"answers":{"kind":"list","size":3,"items":["'NE'","'NO'","'SE'"]}},"read":32,"written":0},{"line":8,"changes":{},"read":32,"written":0,"branch":["for",true]},{"line":9,"changes":{"x":"-3"},"read":32,"written":0},{"line":10,"changes":{},"read":32,"written":0,"branch":["if",false]},{"line":13,"changes":{},"read":32,"written":0},{"line":14,"changes":{"horizontal":"'O'"},"read":32,"written":0},{"line":15,"changes":{"answers":{"kind":"list","size":4,"items":["'NE'","'NO'","'SE'","'SO'"]}},"read":32,"written":0},{"line":8,"changes":{},"read":32,"written":0,"branch":["for",true]},{"line":9,"changes":{"x":"0","y":"0"},"read":32,"written":0},{"line":10,"changes":{},"read":32,"written":0,"branch":["if",true]},{"line":11,"changes":{"answers":{"kind":"list","size":5,"items":["'NE'","'NO'","'SE'","'SO'","'divisa'"]}},"read":32,"written":0},{"line":8,"changes":{},"read":32,"written":0,"branch":["for",false]},{"line":4,"changes":{"queries":"0"},"read":32,"written":0,"branch":["for",true]},{"line":5,"changes":{},"read":32,"written":0,"branch":["if",true]},{"line":6,"changes":{},"read":32,"written":0},{"line":16,"changes":{},"read":32,"written":0,"branch":["if",true]},{"line":17,"changes":{},"read":32,"written":19}]}]}</script>
+</section>
 <p>用上面的自編輸入實際執行同一支程式。表中的狀態是該行<strong>執行後</strong>的變化，
 箭頭左、右分別是舊值、新值。進入或跳過區塊表示下一步是否走到該條件或迴圈的主體，
 輸出欄的 <code>\n</code> 代表換行。遇到長串列時只列出有助於追蹤的摘要。</p>

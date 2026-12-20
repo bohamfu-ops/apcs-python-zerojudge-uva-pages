@@ -7,6 +7,8 @@
   <title>兩個中位數與最小距離區間｜APCS Python</title>
   <link rel="stylesheet" href="../course.css?v=a39d170d81">
   <script defer src="../course.js"></script>
+  <link rel="stylesheet" href="../trace.css?v=d2c8dbab86">
+  <script defer src="../trace.js?v=d2c8dbab86"></script>
 </head>
 <body class="reading">
   <a class="skip" href="#main">跳到內容</a>
@@ -29,7 +31,7 @@
         <span>正式評測 AC</span></div>
       </header>
       <div class="lesson-layout"><aside><nav class="lesson-toc" aria-label="本題內容">
-      <strong>本題內容</strong><a href="#problem">讀題</a><a href="#approach">解題策略</a><a href="#practice">先自己試</a><a href="#python">Python 3 完整程式</a><a href="#line-by-line">逐行說明</a><a href="#trace">逐步執行</a><a href="#pitfalls">常見錯誤</a></nav></aside>
+      <strong>本題內容</strong><a href="#problem">讀題</a><a href="#approach">解題策略</a><a href="#practice">先自己試</a><a href="#python">Python 3 完整程式</a><a href="#line-by-line">逐行說明</a><a href="#trace">逐步執行與動畫</a><a href="#pitfalls">常見錯誤</a></nav></aside>
       <div class="lesson-text"><h2 id="problem">讀題</h2>
 <p>選整數 A 使所有值與 A 的絕對差總和最小。輸出最小的 A、原資料中能作為最優 A 的筆數、以及所有最優 A 的個數。</p>
 <ul>
@@ -192,6 +194,59 @@
 </tbody>
 </table></div>
 <h2 id="trace">逐步執行</h2>
+<section class="trace-player" id="code-animation" aria-labelledby="animation-title">
+  <div class="trace-header">
+    <div><span class="trace-brand">B-Labz</span><h3 id="animation-title">程式解析動畫</h3></div>
+    <label>測資 <select data-trace="case"></select></label>
+  </div>
+  <div class="trace-controls" role="group" aria-label="動畫播放控制">
+    <button type="button" data-trace="reset" aria-label="回到起點">回到起點</button>
+    <button type="button" data-trace="prev">上一步</button>
+    <button type="button" class="trace-play" data-trace="play">播放</button>
+    <button type="button" data-trace="next">下一步</button>
+    <label>速度 <select data-trace="speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label>
+  </div>
+  <div class="trace-progress"><input type="range" min="0" value="0" data-trace="progress" aria-label="跳至指定步驟"><output data-trace="count"></output></div>
+  <div class="trace-panels">
+    <div class="trace-panel">
+      <h4>說明</h4>
+      <div class="trace-explanation" data-trace="explanation" role="status"></div>
+    </div>
+    <div class="trace-panel">
+      <h4>視覺化</h4>
+      <div class="trace-board" tabindex="0" role="region" aria-label="輸入、變數與輸出">
+        <div class="trace-unit"><h5>標準輸入</h5><div class="trace-stream trace-input" data-trace="input"></div></div>
+        <div class="trace-unit trace-variables"><h5>變數狀態</h5><div class="trace-values" data-trace="values" tabindex="0" role="region" aria-label="追蹤中的變數"></div></div>
+        <div class="trace-unit"><h5>標準輸出</h5><div class="trace-stream trace-output" data-trace="output"></div></div>
+      </div>
+    </div>
+    <div class="trace-panel">
+      <h4>程式碼 <span>Python 3</span></h4>
+      <div class="trace-code" data-trace="code" tabindex="0" role="region" aria-label="附行號的 Python 程式碼"><div class="trace-line"><span class="trace-line-number">1</span><code><span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">Counter</span></code></div>
+<div class="trace-line"><span class="trace-line-number">2</span><code><span class="kn">from</span><span class="w"> </span><span class="nn">itertools</span><span class="w"> </span><span class="kn">import</span> <span class="n">islice</span></code></div>
+<div class="trace-line"><span class="trace-line-number">3</span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sys</span><span class="w"> </span><span class="kn">import</span> <span class="n">stdin</span></code></div>
+<div class="trace-line"><span class="trace-line-number">4</span><code><span class="n">tokens</span> <span class="o">=</span> <span class="nb">map</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="n">stdin</span><span class="o">.</span><span class="n">buffer</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">split</span><span class="p">())</span></code></div>
+<div class="trace-line"><span class="trace-line-number">5</span><code><span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">tokens</span><span class="p">:</span></code></div>
+<div class="trace-line"><span class="trace-line-number">6</span><code>    <span class="n">counts</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">(</span><span class="n">islice</span><span class="p">(</span><span class="n">tokens</span><span class="p">,</span> <span class="n">n</span><span class="p">))</span></code></div>
+<div class="trace-line"><span class="trace-line-number">7</span><code>    <span class="n">low_rank</span><span class="p">,</span> <span class="n">high_rank</span> <span class="o">=</span> <span class="p">(</span><span class="n">n</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">//</span> <span class="mi">2</span><span class="p">,</span> <span class="n">n</span> <span class="o">//</span> <span class="mi">2</span></code></div>
+<div class="trace-line"><span class="trace-line-number">8</span><code>    <span class="n">prefix</span> <span class="o">=</span> <span class="mi">0</span></code></div>
+<div class="trace-line"><span class="trace-line-number">9</span><code>    <span class="n">low</span> <span class="o">=</span> <span class="kc">None</span></code></div>
+<div class="trace-line"><span class="trace-line-number">10</span><code>    <span class="n">in_range</span> <span class="o">=</span> <span class="mi">0</span></code></div>
+<div class="trace-line"><span class="trace-line-number">11</span><code>    <span class="k">for</span> <span class="n">value</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">counts</span><span class="p">):</span></code></div>
+<div class="trace-line"><span class="trace-line-number">12</span><code>        <span class="n">prefix</span> <span class="o">+=</span> <span class="n">counts</span><span class="p">[</span><span class="n">value</span><span class="p">]</span></code></div>
+<div class="trace-line"><span class="trace-line-number">13</span><code>        <span class="k">if</span> <span class="n">low</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">prefix</span> <span class="o">&gt;</span> <span class="n">low_rank</span><span class="p">:</span></code></div>
+<div class="trace-line"><span class="trace-line-number">14</span><code>            <span class="n">low</span> <span class="o">=</span> <span class="n">value</span></code></div>
+<div class="trace-line"><span class="trace-line-number">15</span><code>        <span class="k">if</span> <span class="n">low</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span></code></div>
+<div class="trace-line"><span class="trace-line-number">16</span><code>            <span class="n">in_range</span> <span class="o">+=</span> <span class="n">counts</span><span class="p">[</span><span class="n">value</span><span class="p">]</span></code></div>
+<div class="trace-line"><span class="trace-line-number">17</span><code>        <span class="k">if</span> <span class="n">prefix</span> <span class="o">&gt;</span> <span class="n">high_rank</span><span class="p">:</span></code></div>
+<div class="trace-line"><span class="trace-line-number">18</span><code>            <span class="n">high</span> <span class="o">=</span> <span class="n">value</span></code></div>
+<div class="trace-line"><span class="trace-line-number">19</span><code>            <span class="k">break</span></code></div>
+<div class="trace-line"><span class="trace-line-number">20</span><code>    <span class="nb">print</span><span class="p">(</span><span class="n">low</span><span class="p">,</span> <span class="n">in_range</span><span class="p">,</span> <span class="n">high</span> <span class="o">-</span> <span class="n">low</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span></code></div></div>
+    </div>
+  </div>
+  <noscript>開啟 JavaScript 即可使用動畫。下方也有逐步執行表。</noscript>
+  <script type="application/json" data-trace="data">{"problem":"e606","lines":["from collections import Counter","from itertools import islice","from sys import stdin","tokens = map(int, stdin.buffer.read().split())","for n in tokens:","    counts = Counter(islice(tokens, n))","    low_rank, high_rank = (n - 1) // 2, n // 2","    prefix = 0","    low = None","    in_range = 0","    for value in sorted(counts):","        prefix += counts[value]","        if low is None and prefix > low_rank:","            low = value","        if low is not None:","            in_range += counts[value]","        if prefix > high_rank:","            high = value","            break","    print(low, in_range, high - low + 1)"],"explanations":{"1":"Counter 以資料值作為鍵並計次。","2":"islice 可從同一個迭代器只消耗目前這組的 n 筆。","3":"使用緩衝輸入降低大量資料逐列處理的開銷。","4":"依空白切成欄位，取用時才轉整數。","5":"每輪先取得一組的筆數，剩下的欄位由 islice 消耗。","6":"每種數字只留一份次數，重複筆數仍保留。","7":"排名從 0 算；奇數兩者重合，偶數落在中間相鄰兩格。","8":"表示已經走過幾筆資料。走訪前為零筆。","9":"尚未遇到含有左端排名的數值桶。","10":"只累加從左端桶到右端桶的原資料筆數。","11":"對不同數值升冪掃描，以次數模擬排序後的順序。","12":"此桶處理完後，最後一筆排名是 prefix-1。","13":"第一個累計超過左排名的桶就是左端。","14":"記住最小的最優整數。","15":"進入最優區間後，整桶的資料值都在區間中。","16":"包含重複值與端點的整桶次數。","17":"掃到涵蓋右端排名的桶時，區間已完整。","18":"此值是最大最優整數。","19":"右端之外的值不用計入。","20":"第三欄數含首尾的整數，因此需要加一。"},"watch":["low_rank","high_rank","prefix","low","high","value","in_range"],"cases":[{"name":"偶數中位數有間距","input":"4\n1\n1\n5\n7\n","output":"1 3 5\n","frames":[{"line":1,"changes":{},"read":0,"written":0},{"line":2,"changes":{},"read":0,"written":0},{"line":3,"changes":{},"read":0,"written":0},{"line":4,"changes":{},"read":10,"written":0},{"line":5,"changes":{},"read":10,"written":0,"branch":["for",true]},{"line":6,"changes":{},"read":10,"written":0},{"line":7,"changes":{"low_rank":"1","high_rank":"2"},"read":10,"written":0},{"line":8,"changes":{"prefix":"0"},"read":10,"written":0},{"line":9,"changes":{"low":"None"},"read":10,"written":0},{"line":10,"changes":{"in_range":"0"},"read":10,"written":0},{"line":11,"changes":{"value":"1"},"read":10,"written":0,"branch":["for",true]},{"line":12,"changes":{"prefix":"2"},"read":10,"written":0},{"line":13,"changes":{},"read":10,"written":0,"branch":["if",true]},{"line":14,"changes":{"low":"1"},"read":10,"written":0},{"line":15,"changes":{},"read":10,"written":0,"branch":["if",true]},{"line":16,"changes":{"in_range":"2"},"read":10,"written":0},{"line":17,"changes":{},"read":10,"written":0,"branch":["if",false]},{"line":11,"changes":{"value":"5"},"read":10,"written":0,"branch":["for",true]},{"line":12,"changes":{"prefix":"3"},"read":10,"written":0},{"line":13,"changes":{},"read":10,"written":0,"branch":["if",false]},{"line":15,"changes":{},"read":10,"written":0,"branch":["if",true]},{"line":16,"changes":{"in_range":"3"},"read":10,"written":0},{"line":17,"changes":{},"read":10,"written":0,"branch":["if",true]},{"line":18,"changes":{"high":"5"},"read":10,"written":0},{"line":19,"changes":{},"read":10,"written":0},{"line":20,"changes":{},"read":10,"written":6},{"line":5,"changes":{},"read":10,"written":6,"branch":["for",false]}]},{"name":"單點","input":"1\n0\n","output":"0 1 1\n","frames":[{"line":1,"changes":{},"read":0,"written":0},{"line":2,"changes":{},"read":0,"written":0},{"line":3,"changes":{},"read":0,"written":0},{"line":4,"changes":{},"read":4,"written":0},{"line":5,"changes":{},"read":4,"written":0,"branch":["for",true]},{"line":6,"changes":{},"read":4,"written":0},{"line":7,"changes":{"low_rank":"0","high_rank":"0"},"read":4,"written":0},{"line":8,"changes":{"prefix":"0"},"read":4,"written":0},{"line":9,"changes":{"low":"None"},"read":4,"written":0},{"line":10,"changes":{"in_range":"0"},"read":4,"written":0},{"line":11,"changes":{"value":"0"},"read":4,"written":0,"branch":["for",true]},{"line":12,"changes":{"prefix":"1"},"read":4,"written":0},{"line":13,"changes":{},"read":4,"written":0,"branch":["if",true]},{"line":14,"changes":{"low":"0"},"read":4,"written":0},{"line":15,"changes":{},"read":4,"written":0,"branch":["if",true]},{"line":16,"changes":{"in_range":"1"},"read":4,"written":0},{"line":17,"changes":{},"read":4,"written":0,"branch":["if",true]},{"line":18,"changes":{"high":"0"},"read":4,"written":0},{"line":19,"changes":{},"read":4,"written":0},{"line":20,"changes":{},"read":4,"written":6},{"line":5,"changes":{},"read":4,"written":6,"branch":["for",false]}]}]}</script>
+</section>
 <p>用上面的自編輸入實際執行同一支程式。表中的狀態是該行<strong>執行後</strong>的變化，
 箭頭左、右分別是舊值、新值。進入或跳過區塊表示下一步是否走到該條件或迴圈的主體，
 輸出欄的 <code>\n</code> 代表換行。遇到長串列時只列出有助於追蹤的摘要。</p>

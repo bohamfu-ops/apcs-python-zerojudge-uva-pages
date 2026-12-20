@@ -7,6 +7,8 @@
   <title>等差和與二分查找日期｜APCS Python</title>
   <link rel="stylesheet" href="../course.css?v=a39d170d81">
   <script defer src="../course.js"></script>
+  <link rel="stylesheet" href="../trace.css?v=d2c8dbab86">
+  <script defer src="../trace.js?v=d2c8dbab86"></script>
 </head>
 <body class="reading">
   <a class="skip" href="#main">跳到內容</a>
@@ -29,7 +31,7 @@
         <span>正式評測 AC</span></div>
       </header>
       <div class="lesson-layout"><aside><nav class="lesson-toc" aria-label="本題內容">
-      <strong>本題內容</strong><a href="#problem">讀題</a><a href="#approach">解題策略</a><a href="#practice">先自己試</a><a href="#python">Python 3 完整程式</a><a href="#line-by-line">逐行說明</a><a href="#trace">逐步執行</a><a href="#pitfalls">常見錯誤</a></nav></aside>
+      <strong>本題內容</strong><a href="#problem">讀題</a><a href="#approach">解題策略</a><a href="#practice">先自己試</a><a href="#python">Python 3 完整程式</a><a href="#line-by-line">逐行說明</a><a href="#trace">逐步執行與動畫</a><a href="#pitfalls">常見錯誤</a></nav></aside>
       <div class="lesson-text"><h2 id="problem">讀題</h2>
 <p>首團有 S 人，接下來每團人數多 1。K 人的團住 K 天，本團最後一天晚上才退房。求第 D 天住的是幾人團。</p>
 <ul>
@@ -146,6 +148,52 @@
 </tbody>
 </table></div>
 <h2 id="trace">逐步執行</h2>
+<section class="trace-player" id="code-animation" aria-labelledby="animation-title">
+  <div class="trace-header">
+    <div><span class="trace-brand">B-Labz</span><h3 id="animation-title">程式解析動畫</h3></div>
+    <label>測資 <select data-trace="case"></select></label>
+  </div>
+  <div class="trace-controls" role="group" aria-label="動畫播放控制">
+    <button type="button" data-trace="reset" aria-label="回到起點">回到起點</button>
+    <button type="button" data-trace="prev">上一步</button>
+    <button type="button" class="trace-play" data-trace="play">播放</button>
+    <button type="button" data-trace="next">下一步</button>
+    <label>速度 <select data-trace="speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label>
+  </div>
+  <div class="trace-progress"><input type="range" min="0" value="0" data-trace="progress" aria-label="跳至指定步驟"><output data-trace="count"></output></div>
+  <div class="trace-panels">
+    <div class="trace-panel">
+      <h4>說明</h4>
+      <div class="trace-explanation" data-trace="explanation" role="status"></div>
+    </div>
+    <div class="trace-panel">
+      <h4>視覺化</h4>
+      <div class="trace-board" tabindex="0" role="region" aria-label="輸入、變數與輸出">
+        <div class="trace-unit"><h5>標準輸入</h5><div class="trace-stream trace-input" data-trace="input"></div></div>
+        <div class="trace-unit trace-variables"><h5>變數狀態</h5><div class="trace-values" data-trace="values" tabindex="0" role="region" aria-label="追蹤中的變數"></div></div>
+        <div class="trace-unit"><h5>標準輸出</h5><div class="trace-stream trace-output" data-trace="output"></div></div>
+      </div>
+    </div>
+    <div class="trace-panel">
+      <h4>程式碼 <span>Python 3</span></h4>
+      <div class="trace-code" data-trace="code" tabindex="0" role="region" aria-label="附行號的 Python 程式碼"><div class="trace-line"><span class="trace-line-number">1</span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sys</span><span class="w"> </span><span class="kn">import</span> <span class="n">stdin</span></code></div>
+<div class="trace-line"><span class="trace-line-number">2</span><code><span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">stdin</span><span class="p">:</span></code></div>
+<div class="trace-line"><span class="trace-line-number">3</span><code>    <span class="n">start</span><span class="p">,</span> <span class="n">day</span> <span class="o">=</span> <span class="nb">map</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="n">line</span><span class="o">.</span><span class="n">split</span><span class="p">())</span></code></div>
+<div class="trace-line"><span class="trace-line-number">4</span><code>    <span class="n">low</span> <span class="o">=</span> <span class="n">start</span></code></div>
+<div class="trace-line"><span class="trace-line-number">5</span><code>    <span class="n">high</span> <span class="o">=</span> <span class="n">start</span> <span class="o">+</span> <span class="n">day</span> <span class="o">-</span> <span class="mi">1</span></code></div>
+<div class="trace-line"><span class="trace-line-number">6</span><code>    <span class="k">while</span> <span class="n">low</span> <span class="o">&lt;</span> <span class="n">high</span><span class="p">:</span></code></div>
+<div class="trace-line"><span class="trace-line-number">7</span><code>        <span class="n">middle</span> <span class="o">=</span> <span class="p">(</span><span class="n">low</span> <span class="o">+</span> <span class="n">high</span><span class="p">)</span> <span class="o">//</span> <span class="mi">2</span></code></div>
+<div class="trace-line"><span class="trace-line-number">8</span><code>        <span class="n">days_through_middle</span> <span class="o">=</span> <span class="p">(</span><span class="n">start</span> <span class="o">+</span> <span class="n">middle</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">middle</span> <span class="o">-</span> <span class="n">start</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">//</span> <span class="mi">2</span></code></div>
+<div class="trace-line"><span class="trace-line-number">9</span><code>        <span class="k">if</span> <span class="n">days_through_middle</span> <span class="o">&gt;=</span> <span class="n">day</span><span class="p">:</span></code></div>
+<div class="trace-line"><span class="trace-line-number">10</span><code>            <span class="n">high</span> <span class="o">=</span> <span class="n">middle</span></code></div>
+<div class="trace-line"><span class="trace-line-number">11</span><code>        <span class="k">else</span><span class="p">:</span></code></div>
+<div class="trace-line"><span class="trace-line-number">12</span><code>            <span class="n">low</span> <span class="o">=</span> <span class="n">middle</span> <span class="o">+</span> <span class="mi">1</span></code></div>
+<div class="trace-line"><span class="trace-line-number">13</span><code>    <span class="nb">print</span><span class="p">(</span><span class="n">low</span><span class="p">)</span></code></div></div>
+    </div>
+  </div>
+  <noscript>開啟 JavaScript 即可使用動畫。下方也有逐步執行表。</noscript>
+  <script type="application/json" data-trace="data">{"problem":"e555","lines":["from sys import stdin","for line in stdin:","    start, day = map(int, line.split())","    low = start","    high = start + day - 1","    while low \u003c high:","        middle = (low + high) // 2","        days_through_middle = (start + middle) * (middle - start + 1) // 2","        if days_through_middle >= day:","            high = middle","        else:","            low = middle + 1","    print(low)"],"explanations":{"1":"使用標準輸入逐列處理未知組數的日期查詢。","2":"每列是一筆獨立的旅館排程。","3":"依序取得首團人數 S、從 1 起算的查詢日 D。","4":"任何候選團人數都不會比第一團小。","5":"從首團起算的第 day 團前後，累計至少涵蓋 day 天。","6":"左右界未相遇，表示還可能有多個候選團。","7":"用整數除法取中間的團人數。","8":"這是加總首團至 middle 團的住宿天數。先乘後除，保留等差和的整數值。","9":"截至中間團已涵蓋目標日，包含剛好等於退房日的情況。","10":"中間團仍可能是第一個可行團，所以保留在右界。","11":"天數仍太少，較小的團也不可能覆蓋目標日期。","12":"排除中間團及更早的所有團，確保區間嚴格縮小。","13":"相遇處是第一個涵蓋 D 的團，low 本身就是團人數。"},"watch":["start","day","low","high","middle","days_through_middle"],"cases":[{"name":"剛好退房日","input":"2 5\n","output":"3\n","frames":[{"line":1,"changes":{},"read":0,"written":0},{"line":2,"changes":{},"read":4,"written":0,"branch":["for",true]},{"line":3,"changes":{"start":"2","day":"5"},"read":4,"written":0},{"line":4,"changes":{"low":"2"},"read":4,"written":0},{"line":5,"changes":{"high":"6"},"read":4,"written":0},{"line":6,"changes":{},"read":4,"written":0,"branch":["while",true]},{"line":7,"changes":{"middle":"4"},"read":4,"written":0},{"line":8,"changes":{"days_through_middle":"9"},"read":4,"written":0},{"line":9,"changes":{},"read":4,"written":0,"branch":["if",true]},{"line":10,"changes":{"high":"4"},"read":4,"written":0},{"line":6,"changes":{},"read":4,"written":0,"branch":["while",true]},{"line":7,"changes":{"middle":"3"},"read":4,"written":0},{"line":8,"changes":{"days_through_middle":"5"},"read":4,"written":0},{"line":9,"changes":{},"read":4,"written":0,"branch":["if",true]},{"line":10,"changes":{"high":"3"},"read":4,"written":0},{"line":6,"changes":{},"read":4,"written":0,"branch":["while",true]},{"line":7,"changes":{"middle":"2"},"read":4,"written":0},{"line":8,"changes":{"days_through_middle":"2"},"read":4,"written":0},{"line":9,"changes":{},"read":4,"written":0,"branch":["if",false]},{"line":12,"changes":{"low":"3"},"read":4,"written":0},{"line":6,"changes":{},"read":4,"written":0,"branch":["while",false]},{"line":13,"changes":{},"read":4,"written":2},{"line":2,"changes":{},"read":4,"written":2,"branch":["for",false]}]},{"name":"隔天換團","input":"2 6\n","output":"4\n","frames":[{"line":1,"changes":{},"read":0,"written":0},{"line":2,"changes":{},"read":4,"written":0,"branch":["for",true]},{"line":3,"changes":{"start":"2","day":"6"},"read":4,"written":0},{"line":4,"changes":{"low":"2"},"read":4,"written":0},{"line":5,"changes":{"high":"7"},"read":4,"written":0},{"line":6,"changes":{},"read":4,"written":0,"branch":["while",true]},{"line":7,"changes":{"middle":"4"},"read":4,"written":0},{"line":8,"changes":{"days_through_middle":"9"},"read":4,"written":0},{"line":9,"changes":{},"read":4,"written":0,"branch":["if",true]},{"line":10,"changes":{"high":"4"},"read":4,"written":0},{"line":6,"changes":{},"read":4,"written":0,"branch":["while",true]},{"line":7,"changes":{"middle":"3"},"read":4,"written":0},{"line":8,"changes":{"days_through_middle":"5"},"read":4,"written":0},{"line":9,"changes":{},"read":4,"written":0,"branch":["if",false]},{"line":12,"changes":{"low":"4"},"read":4,"written":0},{"line":6,"changes":{},"read":4,"written":0,"branch":["while",false]},{"line":13,"changes":{},"read":4,"written":2},{"line":2,"changes":{},"read":4,"written":2,"branch":["for",false]}]}]}</script>
+</section>
 <p>用上面的自編輸入實際執行同一支程式。表中的狀態是該行<strong>執行後</strong>的變化，
 箭頭左、右分別是舊值、新值。進入或跳過區塊表示下一步是否走到該條件或迴圈的主體，
 輸出欄的 <code>\n</code> 代表換行。遇到長串列時只列出有助於追蹤的摘要。</p>

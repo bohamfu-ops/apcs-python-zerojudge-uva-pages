@@ -7,6 +7,8 @@
   <title>交換論證與精確分數排序｜APCS Python</title>
   <link rel="stylesheet" href="../course.css?v=a39d170d81">
   <script defer src="../course.js"></script>
+  <link rel="stylesheet" href="../trace.css?v=d2c8dbab86">
+  <script defer src="../trace.js?v=d2c8dbab86"></script>
 </head>
 <body class="reading">
   <a class="skip" href="#main">跳到內容</a>
@@ -29,7 +31,7 @@
         <span>正式評測 AC</span></div>
       </header>
       <div class="lesson-layout"><aside><nav class="lesson-toc" aria-label="本題內容">
-      <strong>本題內容</strong><a href="#problem">讀題</a><a href="#approach">解題策略</a><a href="#practice">先自己試</a><a href="#python">Python 3 完整程式</a><a href="#line-by-line">逐行說明</a><a href="#trace">逐步執行</a><a href="#pitfalls">常見錯誤</a></nav></aside>
+      <strong>本題內容</strong><a href="#problem">讀題</a><a href="#approach">解題策略</a><a href="#practice">先自己試</a><a href="#python">Python 3 完整程式</a><a href="#line-by-line">逐行說明</a><a href="#trace">逐步執行與動畫</a><a href="#pitfalls">常見錯誤</a></nav></aside>
       <div class="lesson-text"><h2 id="problem">讀題</h2>
 <p>每項工作有耗時和每日罰金。安排順序，讓累計等待成本最低。平手選工作編號較前的排列。</p>
 <ul>
@@ -156,6 +158,53 @@
 </tbody>
 </table></div>
 <h2 id="trace">逐步執行</h2>
+<section class="trace-player" id="code-animation" aria-labelledby="animation-title">
+  <div class="trace-header">
+    <div><span class="trace-brand">B-Labz</span><h3 id="animation-title">程式解析動畫</h3></div>
+    <label>測資 <select data-trace="case"></select></label>
+  </div>
+  <div class="trace-controls" role="group" aria-label="動畫播放控制">
+    <button type="button" data-trace="reset" aria-label="回到起點">回到起點</button>
+    <button type="button" data-trace="prev">上一步</button>
+    <button type="button" class="trace-play" data-trace="play">播放</button>
+    <button type="button" data-trace="next">下一步</button>
+    <label>速度 <select data-trace="speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label>
+  </div>
+  <div class="trace-progress"><input type="range" min="0" value="0" data-trace="progress" aria-label="跳至指定步驟"><output data-trace="count"></output></div>
+  <div class="trace-panels">
+    <div class="trace-panel">
+      <h4>說明</h4>
+      <div class="trace-explanation" data-trace="explanation" role="status"></div>
+    </div>
+    <div class="trace-panel">
+      <h4>視覺化</h4>
+      <div class="trace-board" tabindex="0" role="region" aria-label="輸入、變數與輸出">
+        <div class="trace-unit"><h5>標準輸入</h5><div class="trace-stream trace-input" data-trace="input"></div></div>
+        <div class="trace-unit trace-variables"><h5>變數狀態</h5><div class="trace-values" data-trace="values" tabindex="0" role="region" aria-label="追蹤中的變數"></div></div>
+        <div class="trace-unit"><h5>標準輸出</h5><div class="trace-stream trace-output" data-trace="output"></div></div>
+      </div>
+    </div>
+    <div class="trace-panel">
+      <h4>程式碼 <span>Python 3</span></h4>
+      <div class="trace-code" data-trace="code" tabindex="0" role="region" aria-label="附行號的 Python 程式碼"><div class="trace-line"><span class="trace-line-number">1</span><code><span class="kn">from</span><span class="w"> </span><span class="nn">fractions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fraction</span></code></div>
+<div class="trace-line"><span class="trace-line-number">2</span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sys</span><span class="w"> </span><span class="kn">import</span> <span class="n">stdin</span></code></div>
+<div class="trace-line"><span class="trace-line-number">3</span><code><span class="n">data</span> <span class="o">=</span> <span class="nb">map</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="n">stdin</span><span class="o">.</span><span class="n">buffer</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">split</span><span class="p">())</span></code></div>
+<div class="trace-line"><span class="trace-line-number">4</span><code><span class="n">cases</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">data</span><span class="p">)</span></code></div>
+<div class="trace-line"><span class="trace-line-number">5</span><code><span class="k">for</span> <span class="n">case_no</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">cases</span><span class="p">):</span></code></div>
+<div class="trace-line"><span class="trace-line-number">6</span><code>    <span class="n">n</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">data</span><span class="p">)</span></code></div>
+<div class="trace-line"><span class="trace-line-number">7</span><code>    <span class="n">jobs</span> <span class="o">=</span> <span class="p">[]</span></code></div>
+<div class="trace-line"><span class="trace-line-number">8</span><code>    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">n</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span></code></div>
+<div class="trace-line"><span class="trace-line-number">9</span><code>        <span class="n">days</span><span class="p">,</span> <span class="n">fine</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">data</span><span class="p">),</span> <span class="nb">next</span><span class="p">(</span><span class="n">data</span><span class="p">)</span></code></div>
+<div class="trace-line"><span class="trace-line-number">10</span><code>        <span class="n">jobs</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">i</span><span class="p">,</span> <span class="n">days</span><span class="p">,</span> <span class="n">fine</span><span class="p">))</span></code></div>
+<div class="trace-line"><span class="trace-line-number">11</span><code>    <span class="n">jobs</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">job</span><span class="p">:</span> <span class="p">(</span><span class="o">-</span><span class="n">Fraction</span><span class="p">(</span><span class="n">job</span><span class="p">[</span><span class="mi">2</span><span class="p">],</span> <span class="n">job</span><span class="p">[</span><span class="mi">1</span><span class="p">]),</span> <span class="n">job</span><span class="p">[</span><span class="mi">0</span><span class="p">]))</span></code></div>
+<div class="trace-line"><span class="trace-line-number">12</span><code>    <span class="k">if</span> <span class="n">case_no</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span></code></div>
+<div class="trace-line"><span class="trace-line-number">13</span><code>        <span class="nb">print</span><span class="p">()</span></code></div>
+<div class="trace-line"><span class="trace-line-number">14</span><code>    <span class="nb">print</span><span class="p">(</span><span class="o">*</span><span class="p">(</span><span class="n">job</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">job</span> <span class="ow">in</span> <span class="n">jobs</span><span class="p">))</span></code></div></div>
+    </div>
+  </div>
+  <noscript>開啟 JavaScript 即可使用動畫。下方也有逐步執行表。</noscript>
+  <script type="application/json" data-trace="data">{"problem":"a673","lines":["from fractions import Fraction","from sys import stdin","data = map(int, stdin.buffer.read().split())","cases = next(data)","for case_no in range(cases):","    n = next(data)","    jobs = []","    for i in range(1, n + 1):","        days, fine = next(data), next(data)","        jobs.append((i, days, fine))","    jobs.sort(key=lambda job: (-Fraction(job[2], job[1]), job[0]))","    if case_no > 0:","        print()","    print(*(job[0] for job in jobs))"],"explanations":{"1":"使用精確有理數比較罰金比率，避免浮點相等判斷。","2":"利用整份輸入按空白切分，省去逐列找分隔空白。","3":"所有有效欄位都是整數。","4":"第一個欄位代表要輸出的組數。","5":"用從 0 起算的組索引判斷是否需要輸出分隔空列。","6":"本組工作數量。","7":"每個工作保存編號、時間、罰金三欄。","8":"題目要求報出從 1 起算的原編號。","9":"工作所需天數以及每天的罰金。","10":"一起保存這三欄，排序後仍能得知原編號。","11":"負罰金比率升冪等於原比率降冪，平手時比原編號。","12":"第二組開始才需要在前面加入空白列。","13":"輸出組間分隔空列。","14":"取排序後的原編號，以空白隔開。"},"watch":["n","jobs","days","fine","case_no"],"cases":[{"name":"較高罰金比率","input":"1\n\n2\n2 2\n1 5\n","output":"2 1\n","frames":[{"line":1,"changes":{},"read":0,"written":0},{"line":2,"changes":{},"read":0,"written":0},{"line":3,"changes":{},"read":13,"written":0},{"line":4,"changes":{},"read":13,"written":0},{"line":5,"changes":{"case_no":"0"},"read":13,"written":0,"branch":["for",true]},{"line":6,"changes":{"n":"2"},"read":13,"written":0},{"line":7,"changes":{"jobs":{"kind":"list","size":0,"items":[]}},"read":13,"written":0},{"line":8,"changes":{},"read":13,"written":0,"branch":["for",true]},{"line":9,"changes":{"days":"2","fine":"2"},"read":13,"written":0},{"line":10,"changes":{"jobs":{"kind":"list","size":1,"items":[{"kind":"tuple","size":3,"items":["1","2","2"]}]}},"read":13,"written":0},{"line":8,"changes":{},"read":13,"written":0,"branch":["for",true]},{"line":9,"changes":{"days":"1","fine":"5"},"read":13,"written":0},{"line":10,"changes":{"jobs":{"kind":"list","size":2,"items":[{"kind":"tuple","size":3,"items":["1","2","2"]},{"kind":"tuple","size":3,"items":["2","1","5"]}]}},"read":13,"written":0},{"line":8,"changes":{},"read":13,"written":0,"branch":["for",false]},{"line":11,"changes":{"jobs":{"kind":"list","size":2,"items":[{"kind":"tuple","size":3,"items":["2","1","5"]},{"kind":"tuple","size":3,"items":["1","2","2"]}]}},"read":13,"written":0},{"line":12,"changes":{},"read":13,"written":0,"branch":["if",false]},{"line":14,"changes":{},"read":13,"written":4},{"line":5,"changes":{},"read":13,"written":4,"branch":["for",false]}]},{"name":"平手與分隔","input":"2\n\n3\n2 4\n1 2\n3 6\n\n1\n4 1\n","output":"1 2 3\n\n1\n","frames":[{"line":1,"changes":{},"read":0,"written":0},{"line":2,"changes":{},"read":0,"written":0},{"line":3,"changes":{},"read":24,"written":0},{"line":4,"changes":{},"read":24,"written":0},{"line":5,"changes":{"case_no":"0"},"read":24,"written":0,"branch":["for",true]},{"line":6,"changes":{"n":"3"},"read":24,"written":0},{"line":7,"changes":{"jobs":{"kind":"list","size":0,"items":[]}},"read":24,"written":0},{"line":8,"changes":{},"read":24,"written":0,"branch":["for",true]},{"line":9,"changes":{"days":"2","fine":"4"},"read":24,"written":0},{"line":10,"changes":{"jobs":{"kind":"list","size":1,"items":[{"kind":"tuple","size":3,"items":["1","2","4"]}]}},"read":24,"written":0},{"line":8,"changes":{},"read":24,"written":0,"branch":["for",true]},{"line":9,"changes":{"days":"1","fine":"2"},"read":24,"written":0},{"line":10,"changes":{"jobs":{"kind":"list","size":2,"items":[{"kind":"tuple","size":3,"items":["1","2","4"]},{"kind":"tuple","size":3,"items":["2","1","2"]}]}},"read":24,"written":0},{"line":8,"changes":{},"read":24,"written":0,"branch":["for",true]},{"line":9,"changes":{"days":"3","fine":"6"},"read":24,"written":0},{"line":10,"changes":{"jobs":{"kind":"list","size":3,"items":[{"kind":"tuple","size":3,"items":["1","2","4"]},{"kind":"tuple","size":3,"items":["2","1","2"]},{"kind":"tuple","size":3,"items":["3","3","6"]}]}},"read":24,"written":0},{"line":8,"changes":{},"read":24,"written":0,"branch":["for",false]},{"line":11,"changes":{},"read":24,"written":0},{"line":12,"changes":{},"read":24,"written":0,"branch":["if",false]},{"line":14,"changes":{},"read":24,"written":6},{"line":5,"changes":{"case_no":"1"},"read":24,"written":6,"branch":["for",true]},{"line":6,"changes":{"n":"1"},"read":24,"written":6},{"line":7,"changes":{"jobs":{"kind":"list","size":0,"items":[]}},"read":24,"written":6},{"line":8,"changes":{},"read":24,"written":6,"branch":["for",true]},{"line":9,"changes":{"days":"4","fine":"1"},"read":24,"written":6},{"line":10,"changes":{"jobs":{"kind":"list","size":1,"items":[{"kind":"tuple","size":3,"items":["1","4","1"]}]}},"read":24,"written":6},{"line":8,"changes":{},"read":24,"written":6,"branch":["for",false]},{"line":11,"changes":{},"read":24,"written":6},{"line":12,"changes":{},"read":24,"written":6,"branch":["if",true]},{"line":13,"changes":{},"read":24,"written":7},{"line":14,"changes":{},"read":24,"written":9},{"line":5,"changes":{},"read":24,"written":9,"branch":["for",false]}]}]}</script>
+</section>
 <p>用上面的自編輸入實際執行同一支程式。表中的狀態是該行<strong>執行後</strong>的變化，
 箭頭左、右分別是舊值、新值。進入或跳過區塊表示下一步是否走到該條件或迴圈的主體，
 輸出欄的 <code>\n</code> 代表換行。遇到長串列時只列出有助於追蹤的摘要。</p>

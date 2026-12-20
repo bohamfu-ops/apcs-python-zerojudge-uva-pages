@@ -7,6 +7,8 @@
   <title>字典計數與字典序輸出｜APCS Python</title>
   <link rel="stylesheet" href="../course.css?v=a39d170d81">
   <script defer src="../course.js"></script>
+  <link rel="stylesheet" href="../trace.css?v=d2c8dbab86">
+  <script defer src="../trace.js?v=d2c8dbab86"></script>
 </head>
 <body class="reading">
   <a class="skip" href="#main">跳到內容</a>
@@ -29,7 +31,7 @@
         <span>正式評測 AC</span></div>
       </header>
       <div class="lesson-layout"><aside><nav class="lesson-toc" aria-label="本題內容">
-      <strong>本題內容</strong><a href="#problem">讀題</a><a href="#approach">解題策略</a><a href="#practice">先自己試</a><a href="#python">Python 3 完整程式</a><a href="#line-by-line">逐行說明</a><a href="#trace">逐步執行</a><a href="#pitfalls">常見錯誤</a></nav></aside>
+      <strong>本題內容</strong><a href="#problem">讀題</a><a href="#approach">解題策略</a><a href="#practice">先自己試</a><a href="#python">Python 3 完整程式</a><a href="#line-by-line">逐行說明</a><a href="#trace">逐步執行與動畫</a><a href="#pitfalls">常見錯誤</a></nav></aside>
       <div class="lesson-text"><h2 id="problem">讀題</h2>
 <p>每列是一筆由國名與人名組成的紀錄。統計每個國名出現幾次。</p>
 <ul>
@@ -114,6 +116,46 @@ Peru 2
 </tbody>
 </table></div>
 <h2 id="trace">逐步執行</h2>
+<section class="trace-player" id="code-animation" aria-labelledby="animation-title">
+  <div class="trace-header">
+    <div><span class="trace-brand">B-Labz</span><h3 id="animation-title">程式解析動畫</h3></div>
+    <label>測資 <select data-trace="case"></select></label>
+  </div>
+  <div class="trace-controls" role="group" aria-label="動畫播放控制">
+    <button type="button" data-trace="reset" aria-label="回到起點">回到起點</button>
+    <button type="button" data-trace="prev">上一步</button>
+    <button type="button" class="trace-play" data-trace="play">播放</button>
+    <button type="button" data-trace="next">下一步</button>
+    <label>速度 <select data-trace="speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label>
+  </div>
+  <div class="trace-progress"><input type="range" min="0" value="0" data-trace="progress" aria-label="跳至指定步驟"><output data-trace="count"></output></div>
+  <div class="trace-panels">
+    <div class="trace-panel">
+      <h4>說明</h4>
+      <div class="trace-explanation" data-trace="explanation" role="status"></div>
+    </div>
+    <div class="trace-panel">
+      <h4>視覺化</h4>
+      <div class="trace-board" tabindex="0" role="region" aria-label="輸入、變數與輸出">
+        <div class="trace-unit"><h5>標準輸入</h5><div class="trace-stream trace-input" data-trace="input"></div></div>
+        <div class="trace-unit trace-variables"><h5>變數狀態</h5><div class="trace-values" data-trace="values" tabindex="0" role="region" aria-label="追蹤中的變數"></div></div>
+        <div class="trace-unit"><h5>標準輸出</h5><div class="trace-stream trace-output" data-trace="output"></div></div>
+      </div>
+    </div>
+    <div class="trace-panel">
+      <h4>程式碼 <span>Python 3</span></h4>
+      <div class="trace-code" data-trace="code" tabindex="0" role="region" aria-label="附行號的 Python 程式碼"><div class="trace-line"><span class="trace-line-number">1</span><code><span class="n">records</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="nb">input</span><span class="p">())</span></code></div>
+<div class="trace-line"><span class="trace-line-number">2</span><code><span class="n">counts</span> <span class="o">=</span> <span class="p">{}</span></code></div>
+<div class="trace-line"><span class="trace-line-number">3</span><code><span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">records</span><span class="p">):</span></code></div>
+<div class="trace-line"><span class="trace-line-number">4</span><code>    <span class="n">country</span><span class="p">,</span> <span class="n">_name</span> <span class="o">=</span> <span class="nb">input</span><span class="p">()</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="n">maxsplit</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span></code></div>
+<div class="trace-line"><span class="trace-line-number">5</span><code>    <span class="n">counts</span><span class="p">[</span><span class="n">country</span><span class="p">]</span> <span class="o">=</span> <span class="n">counts</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">country</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span></code></div>
+<div class="trace-line"><span class="trace-line-number">6</span><code><span class="k">for</span> <span class="n">country</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">counts</span><span class="p">):</span></code></div>
+<div class="trace-line"><span class="trace-line-number">7</span><code>    <span class="nb">print</span><span class="p">(</span><span class="n">country</span><span class="p">,</span> <span class="n">counts</span><span class="p">[</span><span class="n">country</span><span class="p">])</span></code></div></div>
+    </div>
+  </div>
+  <noscript>開啟 JavaScript 即可使用動畫。下方也有逐步執行表。</noscript>
+  <script type="application/json" data-trace="data">{"problem":"a743","lines":["records = int(input())","counts = {}","for _ in range(records):","    country, _name = input().split(maxsplit=1)","    counts[country] = counts.get(country, 0) + 1","for country in sorted(counts):","    print(country, counts[country])"],"explanations":{"1":"取得接下來應讀的紀錄筆數。","2":"字典以國名為鍵，初始時沒有任何國名。","3":"每一輪恰好消耗一筆紀錄。","4":"split 只切一次，姓名裡包含的空格仍留在右欄。","5":"首次遇到時從零加一，之後沿用該國累計次數。","6":"sorted 取出所有國名並依字典序排列。","7":"依規定用一個空白隔開國名與次數。"},"watch":["country","counts","_name"],"cases":[{"name":"排序及重複","input":"3\nPeru Ana del Rio\nEgypt Z N\nPeru Mei\n","output":"Egypt 1\nPeru 2\n","frames":[{"line":1,"changes":{},"read":2,"written":0},{"line":2,"changes":{"counts":{"kind":"dict","size":0,"items":[]}},"read":2,"written":0},{"line":3,"changes":{},"read":2,"written":0,"branch":["for",true]},{"line":4,"changes":{"country":"'Peru'","_name":"'Ana del Rio'"},"read":19,"written":0},{"line":5,"changes":{"counts":{"kind":"dict","size":1,"items":[{"kind":"tuple","size":2,"items":["'Peru'","1"]}]}},"read":19,"written":0},{"line":3,"changes":{},"read":19,"written":0,"branch":["for",true]},{"line":4,"changes":{"country":"'Egypt'","_name":"'Z N'"},"read":29,"written":0},{"line":5,"changes":{"counts":{"kind":"dict","size":2,"items":[{"kind":"tuple","size":2,"items":["'Peru'","1"]},{"kind":"tuple","size":2,"items":["'Egypt'","1"]}]}},"read":29,"written":0},{"line":3,"changes":{},"read":29,"written":0,"branch":["for",true]},{"line":4,"changes":{"country":"'Peru'","_name":"'Mei'"},"read":38,"written":0},{"line":5,"changes":{"counts":{"kind":"dict","size":2,"items":[{"kind":"tuple","size":2,"items":["'Peru'","2"]},{"kind":"tuple","size":2,"items":["'Egypt'","1"]}]}},"read":38,"written":0},{"line":3,"changes":{},"read":38,"written":0,"branch":["for",false]},{"line":6,"changes":{"country":"'Egypt'"},"read":38,"written":0,"branch":["for",true]},{"line":7,"changes":{},"read":38,"written":8},{"line":6,"changes":{"country":"'Peru'"},"read":38,"written":8,"branch":["for",true]},{"line":7,"changes":{},"read":38,"written":15},{"line":6,"changes":{},"read":38,"written":15,"branch":["for",false]}]},{"name":"單筆","input":"1\nJapan Aoi\n","output":"Japan 1\n","frames":[{"line":1,"changes":{},"read":2,"written":0},{"line":2,"changes":{"counts":{"kind":"dict","size":0,"items":[]}},"read":2,"written":0},{"line":3,"changes":{},"read":2,"written":0,"branch":["for",true]},{"line":4,"changes":{"country":"'Japan'","_name":"'Aoi'"},"read":12,"written":0},{"line":5,"changes":{"counts":{"kind":"dict","size":1,"items":[{"kind":"tuple","size":2,"items":["'Japan'","1"]}]}},"read":12,"written":0},{"line":3,"changes":{},"read":12,"written":0,"branch":["for",false]},{"line":6,"changes":{},"read":12,"written":0,"branch":["for",true]},{"line":7,"changes":{},"read":12,"written":8},{"line":6,"changes":{},"read":12,"written":8,"branch":["for",false]}]}]}</script>
+</section>
 <p>用上面的自編輸入實際執行同一支程式。表中的狀態是該行<strong>執行後</strong>的變化，
 箭頭左、右分別是舊值、新值。進入或跳過區塊表示下一步是否走到該條件或迴圈的主體，
 輸出欄的 <code>\n</code> 代表換行。遇到長串列時只列出有助於追蹤的摘要。</p>
