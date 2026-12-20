@@ -25,7 +25,7 @@
         <p class="full-title">Division of Nlogonia</p>
         <div class="article-meta"><span>Foundation L05–L08</span>
         <a href="https://zerojudge.tw/ShowProblem?problemid=f436">ZeroJudge f436 ↗</a>
-        <span>正式評測 待送評</span></div>
+        <span>正式評測 AC</span></div>
       </header>
       <div class="lesson-text"><h2>讀題</h2>
 <p>給定一個分界點。每筆查詢要判斷另一個點在它的哪一方，或是否落在分界線上。</p>
@@ -47,8 +47,8 @@
 divisa
 </code></pre>
 <h2>解題策略</h2>
-<p>把中心想成新的原點。x 與中心相等或 y 與中心相等時，點在十字線上。排除相等之後，y 的大小決定北 N 或南 S，x 的大小決定東 E 或西 O，依南北再東西的順序組合。</p>
-<p><strong>複雜度</strong>　總查詢次數為 Q，時間 O(Q)，額外空間 O(1)。</p>
+<p>把中心想成新的原點。x 與中心相等或 y 與中心相等時，點在十字線上。排除相等後，y 的大小決定北 N 或南 S，x 的大小決定東 E 或西 O，依南北再東西的順序組合。大量查詢時，先從緩衝區讀取整份輸入，把整數視為一個接一個的資料欄位。每筆答案先放進串列，最後一次寫出，減少逐行輸入與輸出的開銷。</p>
+<p><strong>複雜度</strong>　若輸入長 B 個位元組，共 Q 筆查詢，時間 O(B+Q)，輸入與答案合計需要 O(B+Q) 空間。</p>
 <h2>先自己試</h2>
 <p>中心 (4,−1)，查詢點 (3,−1) 與 (5,−3) 分別印什麼？</p>
 <details>
@@ -56,19 +56,23 @@ divisa
 <p>前者 y 等於中心而印 <code>divisa</code>。後者在中心右下，因此印 <code>SE</code>。</p>
 </details>
 <h2>Python 3 完整程式</h2>
-<div class="code-block"><div class="code-heading"><span>Python 3</span><button type="button" class="copy-code" hidden>複製程式</button></div><pre><code class="python"><span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
-    <span class="n">queries</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="nb">input</span><span class="p">())</span>
+<div class="code-block"><div class="code-heading"><span>Python 3</span><button type="button" class="copy-code" hidden>複製程式</button></div><pre><code class="python"><span class="kn">from</span><span class="w"> </span><span class="nn">sys</span><span class="w"> </span><span class="kn">import</span> <span class="n">stdin</span><span class="p">,</span> <span class="n">stdout</span>
+<span class="n">values</span> <span class="o">=</span> <span class="nb">map</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="n">stdin</span><span class="o">.</span><span class="n">buffer</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">split</span><span class="p">())</span>
+<span class="n">answers</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">queries</span> <span class="ow">in</span> <span class="n">values</span><span class="p">:</span>
     <span class="k">if</span> <span class="n">queries</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
         <span class="k">break</span>
-    <span class="n">cx</span><span class="p">,</span> <span class="n">cy</span> <span class="o">=</span> <span class="nb">map</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">input</span><span class="p">()</span><span class="o">.</span><span class="n">split</span><span class="p">())</span>
+    <span class="n">cx</span><span class="p">,</span> <span class="n">cy</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">values</span><span class="p">),</span> <span class="nb">next</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
     <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">queries</span><span class="p">):</span>
-        <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="nb">map</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">input</span><span class="p">()</span><span class="o">.</span><span class="n">split</span><span class="p">())</span>
+        <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">values</span><span class="p">),</span> <span class="nb">next</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">x</span> <span class="o">==</span> <span class="n">cx</span> <span class="ow">or</span> <span class="n">y</span> <span class="o">==</span> <span class="n">cy</span><span class="p">:</span>
-            <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;divisa&quot;</span><span class="p">)</span>
+            <span class="n">answers</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">&quot;divisa&quot;</span><span class="p">)</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="n">vertical</span> <span class="o">=</span> <span class="s2">&quot;N&quot;</span> <span class="k">if</span> <span class="n">y</span> <span class="o">&gt;</span> <span class="n">cy</span> <span class="k">else</span> <span class="s2">&quot;S&quot;</span>
             <span class="n">horizontal</span> <span class="o">=</span> <span class="s2">&quot;E&quot;</span> <span class="k">if</span> <span class="n">x</span> <span class="o">&gt;</span> <span class="n">cx</span> <span class="k">else</span> <span class="s2">&quot;O&quot;</span>
-            <span class="nb">print</span><span class="p">(</span><span class="n">vertical</span> <span class="o">+</span> <span class="n">horizontal</span><span class="p">)</span>
+            <span class="n">answers</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">vertical</span> <span class="o">+</span> <span class="n">horizontal</span><span class="p">)</span>
+<span class="k">if</span> <span class="n">answers</span><span class="p">:</span>
+    <span class="n">stdout</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">&quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">answers</span><span class="p">)</span> <span class="o">+</span> <span class="s2">&quot;</span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">)</span>
 </code></pre></div>
 <h2>逐行說明</h2>
 <div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
@@ -82,68 +86,88 @@ divisa
 <tbody>
 <tr>
 <td style="text-align:right">1</td>
-<td><code>while True:</code></td>
-<td>查詢群組數未知，用停止值來決定何時離開外層迴圈。</td>
+<td><code>from sys import stdin, stdout</code></td>
+<td>取得標準輸入與輸出串流，以便使用緩衝輸入和批次輸出。</td>
 </tr>
 <tr>
 <td style="text-align:right">2</td>
-<td><code>queries = int(input())</code></td>
-<td>先讀一列得到本組查詢數，這有可能是全檔停止值。</td>
+<td><code>values = map(int, stdin.buffer.read().split())</code></td>
+<td>從位元組緩衝區一次讀入，split 按空白拆成欄位。map 會在取用欄位時轉成整數。</td>
 </tr>
 <tr>
 <td style="text-align:right">3</td>
+<td><code>answers = []</code></td>
+<td>以串列依輸入順序存放各筆答案，最後合併輸出。</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td><code>for queries in values:</code></td>
+<td>外層每次從同一個迭代器取一個數作為組首。內層取完本組後，下一個值才是新組首。</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
 <td><code>if queries == 0:</code></td>
 <td>題目用 0 宣告輸入用完，所以此時不會再有中心座標。</td>
 </tr>
 <tr>
-<td style="text-align:right">4</td>
+<td style="text-align:right">6</td>
 <td><code>break</code></td>
 <td>離開整個分組迴圈。</td>
 </tr>
 <tr>
-<td style="text-align:right">5</td>
-<td><code>cx, cy = map(int, input().split())</code></td>
-<td>讀入本組共同使用的分界點。</td>
+<td style="text-align:right">7</td>
+<td><code>cx, cy = next(values), next(values)</code></td>
+<td>每次呼叫 next 取下個整數。連取兩次得到分界點的 x、y 座標。</td>
 </tr>
 <tr>
-<td style="text-align:right">6</td>
+<td style="text-align:right">8</td>
 <td><code>for _ in range(queries):</code></td>
 <td>接下來恰好讀取 queries 個點，每個點都用同一個中心。</td>
 </tr>
 <tr>
-<td style="text-align:right">7</td>
-<td><code>x, y = map(int, input().split())</code></td>
-<td>讀目前的查詢點，可分別和 cx、cy 比較。</td>
+<td style="text-align:right">9</td>
+<td><code>x, y = next(values), next(values)</code></td>
+<td>同一個迭代器再取目前的 x、y，讀完兩個值才分類。</td>
 </tr>
 <tr>
-<td style="text-align:right">8</td>
+<td style="text-align:right">10</td>
 <td><code>if x == cx or y == cy:</code></td>
 <td>任一座標相等就落在一條分界線上，因此使用 or。</td>
 </tr>
 <tr>
-<td style="text-align:right">9</td>
-<td><code>print(&quot;divisa&quot;)</code></td>
-<td>包含中心本身，所有分界情形都輸出這個字。</td>
+<td style="text-align:right">11</td>
+<td><code>answers.append(&quot;divisa&quot;)</code></td>
+<td>包含中心本身，所有在分界線上的點都把這個字加到答案串列。</td>
 </tr>
 <tr>
-<td style="text-align:right">10</td>
+<td style="text-align:right">12</td>
 <td><code>else:</code></td>
 <td>其餘情況均已排除等於中心座標的可能，可以直接選方位。</td>
 </tr>
 <tr>
-<td style="text-align:right">11</td>
+<td style="text-align:right">13</td>
 <td><code>vertical = &quot;N&quot; if y &gt; cy else &quot;S&quot;</code></td>
 <td>條件運算式在條件為真時選左邊的 N，否則選 S，得到南北方位。</td>
 </tr>
 <tr>
-<td style="text-align:right">12</td>
+<td style="text-align:right">14</td>
 <td><code>horizontal = &quot;E&quot; if x &gt; cx else &quot;O&quot;</code></td>
 <td>向右是東 E，向左依題目使用西 O。</td>
 </tr>
 <tr>
-<td style="text-align:right">13</td>
-<td><code>print(vertical + horizontal)</code></td>
-<td>先南北、再東西，合併成一個兩字母的輸出。</td>
+<td style="text-align:right">15</td>
+<td><code>answers.append(vertical + horizontal)</code></td>
+<td>先南北、再東西，合成一筆兩字母的答案。</td>
+</tr>
+<tr>
+<td style="text-align:right">16</td>
+<td><code>if answers:</code></td>
+<td>只有存在查詢結果才寫出文字。若輸入只有停止值，就留空。</td>
+</tr>
+<tr>
+<td style="text-align:right">17</td>
+<td><code>stdout.write(&quot;\n&quot;.join(answers) + &quot;\n&quot;)</code></td>
+<td>用換行連接各筆答案，補最後一個換行，一次寫出。</td>
 </tr>
 </tbody>
 </table></div>
@@ -152,7 +176,7 @@ divisa
 箭頭左、右分別是舊值、新值。進入或跳過區塊表示下一步是否走到該條件或迴圈的主體，
 輸出欄的 <code>\n</code> 代表換行。遇到長串列時只列出有助於追蹤的摘要。</p>
 <details>
-<summary>展開完整追蹤（19 步）</summary>
+<summary>展開完整追蹤（22 步）</summary>
 <div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
 <thead>
 <tr>
@@ -166,73 +190,73 @@ divisa
 <tr>
 <td style="text-align:right">1</td>
 <td style="text-align:right">1</td>
-<td>進入區塊</td>
+<td>追蹤中的值維持原樣</td>
 <td>—</td>
 </tr>
 <tr>
 <td style="text-align:right">2</td>
 <td style="text-align:right">2</td>
-<td><code>queries</code> <code>2</code></td>
+<td>追蹤中的值維持原樣</td>
 <td>—</td>
 </tr>
 <tr>
 <td style="text-align:right">3</td>
 <td style="text-align:right">3</td>
-<td>跳過區塊</td>
+<td><code>answers</code> <code>[]</code></td>
 <td>—</td>
 </tr>
 <tr>
 <td style="text-align:right">4</td>
-<td style="text-align:right">5</td>
-<td><code>cx</code> <code>2</code>，<code>cy</code> <code>3</code></td>
+<td style="text-align:right">4</td>
+<td>進入區塊，<code>queries</code> <code>2</code></td>
 <td>—</td>
 </tr>
 <tr>
 <td style="text-align:right">5</td>
-<td style="text-align:right">6</td>
-<td>進入區塊</td>
-<td>—</td>
-</tr>
-<tr>
-<td style="text-align:right">6</td>
-<td style="text-align:right">7</td>
-<td><code>x</code> <code>5</code>，<code>y</code> <code>6</code></td>
-<td>—</td>
-</tr>
-<tr>
-<td style="text-align:right">7</td>
-<td style="text-align:right">8</td>
+<td style="text-align:right">5</td>
 <td>跳過區塊</td>
 <td>—</td>
 </tr>
 <tr>
+<td style="text-align:right">6</td>
+<td style="text-align:right">7</td>
+<td><code>cx</code> <code>2</code>，<code>cy</code> <code>3</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">7</td>
 <td style="text-align:right">8</td>
-<td style="text-align:right">11</td>
-<td><code>vertical</code> <code>'N'</code></td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">8</td>
+<td style="text-align:right">9</td>
+<td><code>x</code> <code>5</code>，<code>y</code> <code>6</code></td>
 <td>—</td>
 </tr>
 <tr>
 <td style="text-align:right">9</td>
-<td style="text-align:right">12</td>
-<td><code>horizontal</code> <code>'E'</code></td>
+<td style="text-align:right">10</td>
+<td>跳過區塊</td>
 <td>—</td>
 </tr>
 <tr>
 <td style="text-align:right">10</td>
 <td style="text-align:right">13</td>
-<td>追蹤中的值維持原樣</td>
-<td><code>'NE\n'</code></td>
+<td><code>vertical</code> <code>'N'</code></td>
+<td>—</td>
 </tr>
 <tr>
 <td style="text-align:right">11</td>
-<td style="text-align:right">6</td>
-<td>進入區塊</td>
+<td style="text-align:right">14</td>
+<td><code>horizontal</code> <code>'E'</code></td>
 <td>—</td>
 </tr>
 <tr>
 <td style="text-align:right">12</td>
-<td style="text-align:right">7</td>
-<td><code>x</code> <code>5</code> → <code>2</code>，<code>y</code> <code>6</code> → <code>1</code></td>
+<td style="text-align:right">15</td>
+<td><code>answers</code> <code>[]</code> → <code>['NE']</code></td>
 <td>—</td>
 </tr>
 <tr>
@@ -244,38 +268,56 @@ divisa
 <tr>
 <td style="text-align:right">14</td>
 <td style="text-align:right">9</td>
-<td>追蹤中的值維持原樣</td>
-<td><code>'divisa\n'</code></td>
+<td><code>x</code> <code>5</code> → <code>2</code>，<code>y</code> <code>6</code> → <code>1</code></td>
+<td>—</td>
 </tr>
 <tr>
 <td style="text-align:right">15</td>
-<td style="text-align:right">6</td>
-<td>跳過區塊</td>
+<td style="text-align:right">10</td>
+<td>進入區塊</td>
 <td>—</td>
 </tr>
 <tr>
 <td style="text-align:right">16</td>
-<td style="text-align:right">1</td>
-<td>進入區塊</td>
+<td style="text-align:right">11</td>
+<td><code>answers</code> <code>['NE']</code> → <code>['NE', 'divisa']</code></td>
 <td>—</td>
 </tr>
 <tr>
 <td style="text-align:right">17</td>
-<td style="text-align:right">2</td>
-<td><code>queries</code> <code>2</code> → <code>0</code></td>
+<td style="text-align:right">8</td>
+<td>跳過區塊</td>
 <td>—</td>
 </tr>
 <tr>
 <td style="text-align:right">18</td>
-<td style="text-align:right">3</td>
-<td>進入區塊</td>
+<td style="text-align:right">4</td>
+<td>進入區塊，<code>queries</code> <code>2</code> → <code>0</code></td>
 <td>—</td>
 </tr>
 <tr>
 <td style="text-align:right">19</td>
-<td style="text-align:right">4</td>
+<td style="text-align:right">5</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">20</td>
+<td style="text-align:right">6</td>
 <td>追蹤中的值維持原樣</td>
 <td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">21</td>
+<td style="text-align:right">16</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">22</td>
+<td style="text-align:right">17</td>
+<td>追蹤中的值維持原樣</td>
+<td><code>'NE\ndivisa\n'</code></td>
 </tr>
 </tbody>
 </table></div>
