@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="APCS Python 與 ZeroJudge UVa 教材，逐行讀程式、追蹤輸入輸出。">
+  <meta name="description" content="APCS Python 與 ZeroJudge UVa 共 50 題，從開發基礎走到圖搜尋與動態規劃。">
   <title>等差和與二分查找日期｜APCS Python</title>
   <link rel="stylesheet" href="../course.css">
   <script defer src="../course.js"></script>
@@ -11,23 +11,26 @@
 <body class="reading">
   <a class="skip" href="#main">跳到內容</a>
   <header class="top"><div class="container top-inner">
-    <a class="brand" href="../index.html"><span aria-hidden="true">[ ]</span> APCS Python</a>
+    <a class="brand" href="../index.html"><span class="brand-initial" aria-hidden="true">AP</span> APCS Python</a>
     <nav aria-label="網站導覽">
       <a href="../index.html#curriculum">題目目錄</a>
+      <a href="../index.html#advanced">進階 30 題</a>
       <a href="https://zerojudge.tw/Problems?tabid=UVA">ZeroJudge 題庫<span aria-hidden="true"> ↗</span></a>
     </nav>
   </div></header>
   <main id="main"><article class="container article">
       <header class="article-header">
         <a class="back" href="../index.html#curriculum">← 題目目錄</a>
-        <p class="overline">20／20 · 挑戰選修</p>
+        <p class="overline">LESSON 20 / 50 · 挑戰選修</p>
         <h1>等差和與二分查找日期</h1>
         <p class="full-title">The Hotel with Infinite Rooms</p>
         <div class="article-meta"><span>Foundation L06、L12 後延伸</span>
         <a href="https://zerojudge.tw/ShowProblem?problemid=e555">ZeroJudge e555 ↗</a>
         <span>正式評測 AC</span></div>
       </header>
-      <div class="lesson-text"><h2>讀題</h2>
+      <div class="lesson-layout"><aside><nav class="lesson-toc" aria-label="本題內容">
+      <strong>本題內容</strong><a href="#problem">讀題</a><a href="#approach">解題策略</a><a href="#practice">先自己試</a><a href="#python">Python 3 完整程式</a><a href="#line-by-line">逐行說明</a><a href="#trace">逐步執行</a><a href="#pitfalls">常見錯誤</a></nav></aside>
+      <div class="lesson-text"><h2 id="problem">讀題</h2>
 <p>首團有 S 人，接下來每團人數多 1。K 人的團住 K 天，本團最後一天晚上才退房。求第 D 天住的是幾人團。</p>
 <ul>
 <li><strong>輸入</strong>　每列一對整數 S、D，讀到 EOF。1 ≤ S ≤ 10000，1 ≤ D &lt; 10¹⁵。</li>
@@ -41,16 +44,16 @@
 <p>預期輸出</p>
 <pre><code>3
 </code></pre>
-<h2>解題策略</h2>
+<h2 id="approach">解題策略</h2>
 <p>若目前試到 K 人團，從第一團到 K 人團共有 K−S+1 團。利用等差和求累計天數 (S+K)×(K−S+1)//2。這個累計量隨 K 嚴格上升，所以只要找第一個使累計天數 ≥ D 的 K。每團至少住一天，K=S+D−1 時一定已經過至少 D 天，適合當二分搜尋的保證上界。</p>
 <p><strong>複雜度</strong>　每組用 D 個候選區間切半，時間 O(1+log D)，額外空間 O(1)。依序加總需要逐團掃描，遇到 10¹⁵ 附近的 D 可能要走數千萬團。</p>
-<h2>先自己試</h2>
+<h2 id="practice">先自己試</h2>
 <p>S=4 時，第 9 天和第 10 天各是哪一團？</p>
 <details>
 <summary>展開練習解答</summary>
 <p>4 人團住第 1～4 天，5 人團住第 5～9 天，6 人團從第 10 天起。答案依序是 5、6。</p>
 </details>
-<h2>Python 3 完整程式</h2>
+<h2 id="python">Python 3 完整程式</h2>
 <div class="code-block"><div class="code-heading"><span>Python 3</span><button type="button" class="copy-code" hidden>複製程式</button></div><pre><code class="python"><span class="kn">from</span><span class="w"> </span><span class="nn">sys</span><span class="w"> </span><span class="kn">import</span> <span class="n">stdin</span>
 <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">stdin</span><span class="p">:</span>
     <span class="n">start</span><span class="p">,</span> <span class="n">day</span> <span class="o">=</span> <span class="nb">map</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="n">line</span><span class="o">.</span><span class="n">split</span><span class="p">())</span>
@@ -65,7 +68,7 @@
             <span class="n">low</span> <span class="o">=</span> <span class="n">middle</span> <span class="o">+</span> <span class="mi">1</span>
     <span class="nb">print</span><span class="p">(</span><span class="n">low</span><span class="p">)</span>
 </code></pre></div>
-<h2>逐行說明</h2>
+<h2 id="line-by-line">逐行說明</h2>
 <div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
 <thead>
 <tr>
@@ -142,7 +145,7 @@
 </tr>
 </tbody>
 </table></div>
-<h2>逐步執行</h2>
+<h2 id="trace">逐步執行</h2>
 <p>用上面的自編輸入實際執行同一支程式。表中的狀態是該行<strong>執行後</strong>的變化，
 箭頭左、右分別是舊值、新值。進入或跳過區塊表示下一步是否走到該條件或迴圈的主體，
 輸出欄的 <code>\n</code> 代表換行。遇到長串列時只列出有助於追蹤的摘要。</p>
@@ -299,7 +302,7 @@
 </tbody>
 </table></div>
 </details>
-<h2>常見錯誤</h2>
+<h2 id="pitfalls">常見錯誤</h2>
 <div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
 <thead>
 <tr>
@@ -321,8 +324,8 @@
 </tr>
 </tbody>
 </table></div>
-</div>
-      <nav class="lesson-nav" aria-label="切換題目"><a href="d492.html">← 上一題</a><a href="../index.html#curriculum">回到目錄 →</a></nav>
+</div></div>
+      <nav class="lesson-nav" aria-label="切換題目"><a href="d492.html">← 上一題</a><a href="a743.html">下一題 →</a></nav>
       </article></main>
   <footer><div class="container">APCS Python <span>·</span> ZeroJudge UVa 練習</div></footer>
 </body>

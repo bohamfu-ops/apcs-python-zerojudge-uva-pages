@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="APCS Python 與 ZeroJudge UVa 共 50 題，從開發基礎走到圖搜尋與動態規劃。">
+  <title>方向索引、越界與永久記號｜APCS Python</title>
+  <link rel="stylesheet" href="../course.css">
+  <script defer src="../course.js"></script>
+</head>
+<body class="reading">
+  <a class="skip" href="#main">跳到內容</a>
+  <header class="top"><div class="container top-inner">
+    <a class="brand" href="../index.html"><span class="brand-initial" aria-hidden="true">AP</span> APCS Python</a>
+    <nav aria-label="網站導覽">
+      <a href="../index.html#curriculum">題目目錄</a>
+      <a href="../index.html#advanced">進階 30 題</a>
+      <a href="https://zerojudge.tw/Problems?tabid=UVA">ZeroJudge 題庫<span aria-hidden="true"> ↗</span></a>
+    </nav>
+  </div></header>
+  <main id="main"><article class="container article">
+      <header class="article-header">
+        <a class="back" href="../index.html#curriculum">← 題目目錄</a>
+        <p class="overline">LESSON 29 / 50 · 進階模擬</p>
+        <h1>方向索引、越界與永久記號</h1>
+        <p class="full-title">Mutant Flatworld Expolrers</p>
+        <div class="article-meta"><span>Foundation L06、L11 後延伸</span>
+        <a href="https://zerojudge.tw/ShowProblem?problemid=c082">ZeroJudge c082 ↗</a>
+        <span>正式評測 AC</span></div>
+      </header>
+      <div class="lesson-layout"><aside><nav class="lesson-toc" aria-label="本題內容">
+      <strong>本題內容</strong><a href="#problem">讀題</a><a href="#approach">解題策略</a><a href="#practice">先自己試</a><a href="#python">Python 3 完整程式</a><a href="#line-by-line">逐行說明</a><a href="#trace">逐步執行</a><a href="#pitfalls">常見錯誤</a></nav></aside>
+      <div class="lesson-text"><h2 id="problem">讀題</h2>
+<p>依序模擬機器人的左轉、右轉和前進。第一次從某座標越界時留下記號，以後站在該點的機器人忽略會越界的前進。</p>
+<ul>
+<li><strong>輸入</strong>　第一列是矩形右上座標，左下角為 (0,0)。每個機器人有起點與方向列、指令列，讀到 EOF。</li>
+<li><strong>輸出</strong>　印每個機器人的最後座標及方向。掉出去的機器人保留越界前最後位置，另外印 LOST。</li>
+</ul>
+<h3>先在紙上算</h3>
+<p>第一個機器人在 (1,1) 朝北越界。第二個同位置朝東的第一個 F 也會越界，所以忽略，再右轉往南前進。</p>
+<p>自編輸入</p>
+<pre><code>1 1
+1 1 N
+F
+1 1 E
+FRF
+</code></pre>
+<p>預期輸出</p>
+<pre><code>1 1 N LOST
+1 0 S
+</code></pre>
+<h2 id="approach">解題策略</h2>
+<p>方向按 N、E、S、W 排成循環，右加一、左減一。前進時先算候選點。候選仍在地圖內即可移動；候選越界時只檢查目前的座標記號，若首次越界就停下本機器人。</p>
+<p><strong>複雜度</strong>　指令總長 m，平均時間 O(m)，額外空間 O(s)，s 為留記號的座標數。</p>
+<h2 id="practice">先自己試</h2>
+<p>若 (0,0) 已有記號，位置在 (0,0) 朝東且右界是 2，F 會發生什麼？</p>
+<details>
+<summary>展開練習解答</summary>
+<p>(1,0) 是合法位置，所以正常前進，記號不影響。</p>
+</details>
+<h2 id="python">Python 3 完整程式</h2>
+<div class="code-block"><div class="code-heading"><span>Python 3</span><button type="button" class="copy-code" hidden>複製程式</button></div><pre><code class="python"><span class="kn">from</span><span class="w"> </span><span class="nn">sys</span><span class="w"> </span><span class="kn">import</span> <span class="n">stdin</span>
+<span class="n">max_x</span><span class="p">,</span> <span class="n">max_y</span> <span class="o">=</span> <span class="nb">map</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="n">stdin</span><span class="o">.</span><span class="n">readline</span><span class="p">()</span><span class="o">.</span><span class="n">split</span><span class="p">())</span>
+<span class="n">directions</span> <span class="o">=</span> <span class="s2">&quot;NESW&quot;</span>
+<span class="n">offsets</span> <span class="o">=</span> <span class="p">((</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
+<span class="n">scents</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+<span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">stdin</span><span class="p">:</span>
+    <span class="n">x_text</span><span class="p">,</span> <span class="n">y_text</span><span class="p">,</span> <span class="n">facing</span> <span class="o">=</span> <span class="n">line</span><span class="o">.</span><span class="n">split</span><span class="p">()</span>
+    <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">x_text</span><span class="p">),</span> <span class="nb">int</span><span class="p">(</span><span class="n">y_text</span><span class="p">)</span>
+    <span class="n">heading</span> <span class="o">=</span> <span class="n">directions</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">facing</span><span class="p">)</span>
+    <span class="n">lost</span> <span class="o">=</span> <span class="kc">False</span>
+    <span class="k">for</span> <span class="n">action</span> <span class="ow">in</span> <span class="n">stdin</span><span class="o">.</span><span class="n">readline</span><span class="p">()</span><span class="o">.</span><span class="n">strip</span><span class="p">():</span>
+        <span class="k">if</span> <span class="n">action</span> <span class="o">==</span> <span class="s2">&quot;L&quot;</span><span class="p">:</span>
+            <span class="n">heading</span> <span class="o">=</span> <span class="p">(</span><span class="n">heading</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">%</span> <span class="mi">4</span>
+        <span class="k">elif</span> <span class="n">action</span> <span class="o">==</span> <span class="s2">&quot;R&quot;</span><span class="p">:</span>
+            <span class="n">heading</span> <span class="o">=</span> <span class="p">(</span><span class="n">heading</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">%</span> <span class="mi">4</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">dx</span><span class="p">,</span> <span class="n">dy</span> <span class="o">=</span> <span class="n">offsets</span><span class="p">[</span><span class="n">heading</span><span class="p">]</span>
+            <span class="n">nx</span><span class="p">,</span> <span class="n">ny</span> <span class="o">=</span> <span class="n">x</span> <span class="o">+</span> <span class="n">dx</span><span class="p">,</span> <span class="n">y</span> <span class="o">+</span> <span class="n">dy</span>
+            <span class="k">if</span> <span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">nx</span> <span class="o">&lt;=</span> <span class="n">max_x</span> <span class="ow">and</span> <span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">ny</span> <span class="o">&lt;=</span> <span class="n">max_y</span><span class="p">:</span>
+                <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="n">nx</span><span class="p">,</span> <span class="n">ny</span>
+            <span class="k">elif</span> <span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">scents</span><span class="p">:</span>
+                <span class="n">scents</span><span class="o">.</span><span class="n">add</span><span class="p">((</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">))</span>
+                <span class="n">lost</span> <span class="o">=</span> <span class="kc">True</span>
+                <span class="k">break</span>
+    <span class="n">suffix</span> <span class="o">=</span> <span class="s2">&quot; LOST&quot;</span> <span class="k">if</span> <span class="n">lost</span> <span class="k">else</span> <span class="s2">&quot;&quot;</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">x</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">y</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">directions</span><span class="p">[</span><span class="n">heading</span><span class="p">]</span><span class="si">}{</span><span class="n">suffix</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</code></pre></div>
+<h2 id="line-by-line">逐行說明</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
+<thead>
+<tr>
+<th style="text-align:right">行號</th>
+<th>程式碼</th>
+<th>這行做什麼、為什麼需要</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td><code>from sys import stdin</code></td>
+<td>讓機器人資料能以 EOF 當作結束。</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td><code>max_x, max_y = map(int, stdin.readline().split())</code></td>
+<td>矩形右上角也是合法邊界。</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td><code>directions = &quot;NESW&quot;</code></td>
+<td>以順時針順序編碼四個朝向。</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td><code>offsets = ((0, 1), (1, 0), (0, -1), (-1, 0))</code></td>
+<td>各方向前進一格的 x、y 位移。</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td><code>scents = set()</code></td>
+<td>跨機器人保留掉落前的座標。</td>
+</tr>
+<tr>
+<td style="text-align:right">6</td>
+<td><code>for line in stdin:</code></td>
+<td>每輪先讀一個機器人的初始位置、方向。</td>
+</tr>
+<tr>
+<td style="text-align:right">7</td>
+<td><code>x_text, y_text, facing = line.split()</code></td>
+<td>前兩欄是座標，第三欄是一個方向字母。</td>
+</tr>
+<tr>
+<td style="text-align:right">8</td>
+<td><code>x, y = int(x_text), int(y_text)</code></td>
+<td>將座標轉整數才可加減。</td>
+</tr>
+<tr>
+<td style="text-align:right">9</td>
+<td><code>heading = directions.index(facing)</code></td>
+<td>找出該方向在順時針循環中的索引。</td>
+</tr>
+<tr>
+<td style="text-align:right">10</td>
+<td><code>lost = False</code></td>
+<td>新的機器人一開始在地圖內。</td>
+</tr>
+<tr>
+<td style="text-align:right">11</td>
+<td><code>for action in stdin.readline().strip():</code></td>
+<td>接下來一列按原順序處理。</td>
+</tr>
+<tr>
+<td style="text-align:right">12</td>
+<td><code>if action == &quot;L&quot;:</code></td>
+<td>左轉是沿方向串列逆向走一格。</td>
+</tr>
+<tr>
+<td style="text-align:right">13</td>
+<td><code>heading = (heading - 1) % 4</code></td>
+<td>取餘數可讓 0 左轉安全地回到 3。</td>
+</tr>
+<tr>
+<td style="text-align:right">14</td>
+<td><code>elif action == &quot;R&quot;:</code></td>
+<td>右轉沿順時針走一格。</td>
+</tr>
+<tr>
+<td style="text-align:right">15</td>
+<td><code>heading = (heading + 1) % 4</code></td>
+<td>3 的下一個方向是 0。</td>
+</tr>
+<tr>
+<td style="text-align:right">16</td>
+<td><code>else:</code></td>
+<td>剩下的合法指令是 F，要測試前進。</td>
+</tr>
+<tr>
+<td style="text-align:right">17</td>
+<td><code>dx, dy = offsets[heading]</code></td>
+<td>取出當前方向的座標位移。</td>
+</tr>
+<tr>
+<td style="text-align:right">18</td>
+<td><code>nx, ny = x + dx, y + dy</code></td>
+<td>先算候選格，暫時保留目前位置。</td>
+</tr>
+<tr>
+<td style="text-align:right">19</td>
+<td><code>if 0 &lt;= nx &lt;= max_x and 0 &lt;= ny &lt;= max_y:</code></td>
+<td>兩軸都落在閉區間內時可以移動。</td>
+</tr>
+<tr>
+<td style="text-align:right">20</td>
+<td><code>x, y = nx, ny</code></td>
+<td>更新成已確認有效的新座標。</td>
+</tr>
+<tr>
+<td style="text-align:right">21</td>
+<td><code>elif (x, y) not in scents:</code></td>
+<td>越界時只有尚未留下記號的出發格會造成掉落。</td>
+</tr>
+<tr>
+<td style="text-align:right">22</td>
+<td><code>scents.add((x, y))</code></td>
+<td>記下目前格供之後的機器人參考。</td>
+</tr>
+<tr>
+<td style="text-align:right">23</td>
+<td><code>lost = True</code></td>
+<td>記下掉落狀態；x、y 仍是越界前位置。</td>
+</tr>
+<tr>
+<td style="text-align:right">24</td>
+<td><code>break</code></td>
+<td>這個機器人剩下的指令全部停止執行。</td>
+</tr>
+<tr>
+<td style="text-align:right">25</td>
+<td><code>suffix = &quot; LOST&quot; if lost else &quot;&quot;</code></td>
+<td>只有掉落時在方向後增加空白與 LOST。</td>
+</tr>
+<tr>
+<td style="text-align:right">26</td>
+<td><code>print(f&quot;{x} {y} {directions[heading]}{suffix}&quot;)</code></td>
+<td>按規定輸出最後座標、方向和狀態。</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="trace">逐步執行</h2>
+<p>用上面的自編輸入實際執行同一支程式。表中的狀態是該行<strong>執行後</strong>的變化，
+箭頭左、右分別是舊值、新值。進入或跳過區塊表示下一步是否走到該條件或迴圈的主體，
+輸出欄的 <code>\n</code> 代表換行。遇到長串列時只列出有助於追蹤的摘要。</p>
+<details>
+<summary>展開完整追蹤（49 步）</summary>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
+<thead>
+<tr>
+<th style="text-align:right">步驟</th>
+<th style="text-align:right">行號</th>
+<th>區塊選擇與變數變化</th>
+<th>本步新增輸出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td style="text-align:right">1</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td style="text-align:right">2</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td style="text-align:right">3</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td style="text-align:right">4</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td style="text-align:right">5</td>
+<td><code>scents</code> <code>set()</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">6</td>
+<td style="text-align:right">6</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">7</td>
+<td style="text-align:right">7</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">8</td>
+<td style="text-align:right">8</td>
+<td><code>x</code> <code>1</code>，<code>y</code> <code>1</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">9</td>
+<td style="text-align:right">9</td>
+<td><code>heading</code> <code>0</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">10</td>
+<td style="text-align:right">10</td>
+<td><code>lost</code> <code>False</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">11</td>
+<td style="text-align:right">11</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">12</td>
+<td style="text-align:right">12</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">13</td>
+<td style="text-align:right">14</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">14</td>
+<td style="text-align:right">17</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">15</td>
+<td style="text-align:right">18</td>
+<td><code>nx</code> <code>1</code>，<code>ny</code> <code>2</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">16</td>
+<td style="text-align:right">19</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">17</td>
+<td style="text-align:right">21</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">18</td>
+<td style="text-align:right">22</td>
+<td><code>scents</code> <code>set()</code> → <code>{(1, 1)}</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">19</td>
+<td style="text-align:right">23</td>
+<td><code>lost</code> <code>False</code> → <code>True</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">20</td>
+<td style="text-align:right">24</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">21</td>
+<td style="text-align:right">25</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">22</td>
+<td style="text-align:right">26</td>
+<td>追蹤中的值維持原樣</td>
+<td><code>'1 1 N LOST\n'</code></td>
+</tr>
+<tr>
+<td style="text-align:right">23</td>
+<td style="text-align:right">6</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">24</td>
+<td style="text-align:right">7</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">25</td>
+<td style="text-align:right">8</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">26</td>
+<td style="text-align:right">9</td>
+<td><code>heading</code> <code>0</code> → <code>1</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">27</td>
+<td style="text-align:right">10</td>
+<td><code>lost</code> <code>True</code> → <code>False</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">28</td>
+<td style="text-align:right">11</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">29</td>
+<td style="text-align:right">12</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">30</td>
+<td style="text-align:right">14</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">31</td>
+<td style="text-align:right">17</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">32</td>
+<td style="text-align:right">18</td>
+<td><code>nx</code> <code>1</code> → <code>2</code>，<code>ny</code> <code>2</code> → <code>1</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">33</td>
+<td style="text-align:right">19</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">34</td>
+<td style="text-align:right">21</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">35</td>
+<td style="text-align:right">11</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">36</td>
+<td style="text-align:right">12</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">37</td>
+<td style="text-align:right">14</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">38</td>
+<td style="text-align:right">15</td>
+<td><code>heading</code> <code>1</code> → <code>2</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">39</td>
+<td style="text-align:right">11</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">40</td>
+<td style="text-align:right">12</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">41</td>
+<td style="text-align:right">14</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">42</td>
+<td style="text-align:right">17</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">43</td>
+<td style="text-align:right">18</td>
+<td><code>nx</code> <code>2</code> → <code>1</code>，<code>ny</code> <code>1</code> → <code>0</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">44</td>
+<td style="text-align:right">19</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">45</td>
+<td style="text-align:right">20</td>
+<td><code>y</code> <code>1</code> → <code>0</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">46</td>
+<td style="text-align:right">11</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">47</td>
+<td style="text-align:right">25</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">48</td>
+<td style="text-align:right">26</td>
+<td>追蹤中的值維持原樣</td>
+<td><code>'1 0 S\n'</code></td>
+</tr>
+<tr>
+<td style="text-align:right">49</td>
+<td style="text-align:right">6</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<h2 id="pitfalls">常見錯誤</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
+<thead>
+<tr>
+<th>容易寫錯的做法</th>
+<th>反例</th>
+<th>為什麼會錯</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>把記號放到候選點</td>
+<td>從 (1,1) 往北掉落</td>
+<td>題目要辨認出發格 (1,1)，候選點已在地圖外。</td>
+</tr>
+<tr>
+<td>有記號時停用所有 F</td>
+<td>同地點改往地圖裡前進</td>
+<td>記號只抑制會越界的那一次。</td>
+</tr>
+</tbody>
+</table></div>
+</div></div>
+      <nav class="lesson-nav" aria-label="切換題目"><a href="e516.html">← 上一題</a><a href="d750.html">下一題 →</a></nav>
+      </article></main>
+  <footer><div class="container">APCS Python <span>·</span> ZeroJudge UVa 練習</div></footer>
+</body>
+</html>

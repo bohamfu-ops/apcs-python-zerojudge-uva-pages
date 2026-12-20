@@ -1,0 +1,643 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="APCS Python 與 ZeroJudge UVa 共 50 題，從開發基礎走到圖搜尋與動態規劃。">
+  <title>無向圖與 BFS 二著色｜APCS Python</title>
+  <link rel="stylesheet" href="../course.css">
+  <script defer src="../course.js"></script>
+</head>
+<body class="reading">
+  <a class="skip" href="#main">跳到內容</a>
+  <header class="top"><div class="container top-inner">
+    <a class="brand" href="../index.html"><span class="brand-initial" aria-hidden="true">AP</span> APCS Python</a>
+    <nav aria-label="網站導覽">
+      <a href="../index.html#curriculum">題目目錄</a>
+      <a href="../index.html#advanced">進階 30 題</a>
+      <a href="https://zerojudge.tw/Problems?tabid=UVA">ZeroJudge 題庫<span aria-hidden="true"> ↗</span></a>
+    </nav>
+  </div></header>
+  <main id="main"><article class="container article">
+      <header class="article-header">
+        <a class="back" href="../index.html#curriculum">← 題目目錄</a>
+        <p class="overline">LESSON 39 / 50 · 圖搜尋</p>
+        <h1>無向圖與 BFS 二著色</h1>
+        <p class="full-title">Bicoloring</p>
+        <div class="article-meta"><span>Foundation L12 後延伸</span>
+        <a href="https://zerojudge.tw/ShowProblem?problemid=d768">ZeroJudge d768 ↗</a>
+        <span>正式評測 AC</span></div>
+      </header>
+      <div class="lesson-layout"><aside><nav class="lesson-toc" aria-label="本題內容">
+      <strong>本題內容</strong><a href="#problem">讀題</a><a href="#approach">解題策略</a><a href="#practice">先自己試</a><a href="#python">Python 3 完整程式</a><a href="#line-by-line">逐行說明</a><a href="#trace">逐步執行</a><a href="#pitfalls">常見錯誤</a></nav></aside>
+      <div class="lesson-text"><h2 id="problem">讀題</h2>
+<p>判斷無向圖是否能用兩種顏色塗成每條邊兩端顏色不同。</p>
+<ul>
+<li><strong>輸入</strong>　每組先給節點數 n（2 至 199），再給邊數和每條邊的兩個端點，n=0 結束。</li>
+<li><strong>輸出</strong>　可以時印 BICOLORABLE.，出現衝突時印 NOT BICOLORABLE.。</li>
+</ul>
+<h3>先在紙上算</h3>
+<p>三角形中從 0 出發，1 和 2 都染成相反色，但 1、2 又有一條邊，造成衝突。</p>
+<p>自編輸入</p>
+<pre><code>3
+3
+0 1
+1 2
+2 0
+0
+</code></pre>
+<p>預期輸出</p>
+<pre><code>NOT BICOLORABLE.
+</code></pre>
+<h2 id="approach">解題策略</h2>
+<p>對每個連通分量起點指定顏色 0，再沿每條邊把未染色鄰點設為相反顏色。若已染色的兩端相同，就表示目前的約束無法同時滿足。</p>
+<p><strong>複雜度</strong>　V 個點、E 條邊各走固定次，時間 O(V+E)，額外空間 O(V+E)。</p>
+<h2 id="practice">先自己試</h2>
+<p>一條路的顏色交替為 0、1、0、1。若把首尾接起來，會衝突嗎？</p>
+<details>
+<summary>展開練習解答</summary>
+<p>首尾顏色不同，四邊環仍可以二著色。</p>
+</details>
+<h2 id="python">Python 3 完整程式</h2>
+<div class="code-block"><div class="code-heading"><span>Python 3</span><button type="button" class="copy-code" hidden>複製程式</button></div><pre><code class="python"><span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">deque</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sys</span><span class="w"> </span><span class="kn">import</span> <span class="n">stdin</span>
+<span class="k">for</span> <span class="n">header</span> <span class="ow">in</span> <span class="n">stdin</span><span class="p">:</span>
+    <span class="n">size</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">header</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">size</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">break</span>
+    <span class="n">graph</span> <span class="o">=</span> <span class="p">[[]</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">size</span><span class="p">)]</span>
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">stdin</span><span class="o">.</span><span class="n">readline</span><span class="p">())):</span>
+        <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="nb">map</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="n">stdin</span><span class="o">.</span><span class="n">readline</span><span class="p">()</span><span class="o">.</span><span class="n">split</span><span class="p">())</span>
+        <span class="n">graph</span><span class="p">[</span><span class="n">a</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">b</span><span class="p">)</span>
+        <span class="n">graph</span><span class="p">[</span><span class="n">b</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">a</span><span class="p">)</span>
+    <span class="n">colors</span> <span class="o">=</span> <span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="n">size</span>
+    <span class="n">ok</span> <span class="o">=</span> <span class="kc">True</span>
+    <span class="k">for</span> <span class="n">start</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">size</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">colors</span><span class="p">[</span><span class="n">start</span><span class="p">]</span> <span class="o">!=</span> <span class="o">-</span><span class="mi">1</span><span class="p">:</span>
+            <span class="k">continue</span>
+        <span class="n">colors</span><span class="p">[</span><span class="n">start</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="n">queue</span> <span class="o">=</span> <span class="n">deque</span><span class="p">([</span><span class="n">start</span><span class="p">])</span>
+        <span class="k">while</span> <span class="n">queue</span> <span class="ow">and</span> <span class="n">ok</span><span class="p">:</span>
+            <span class="n">node</span> <span class="o">=</span> <span class="n">queue</span><span class="o">.</span><span class="n">popleft</span><span class="p">()</span>
+            <span class="k">for</span> <span class="n">neighbor</span> <span class="ow">in</span> <span class="n">graph</span><span class="p">[</span><span class="n">node</span><span class="p">]:</span>
+                <span class="k">if</span> <span class="n">colors</span><span class="p">[</span><span class="n">neighbor</span><span class="p">]</span> <span class="o">==</span> <span class="o">-</span><span class="mi">1</span><span class="p">:</span>
+                    <span class="n">colors</span><span class="p">[</span><span class="n">neighbor</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">colors</span><span class="p">[</span><span class="n">node</span><span class="p">]</span>
+                    <span class="n">queue</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">neighbor</span><span class="p">)</span>
+                <span class="k">elif</span> <span class="n">colors</span><span class="p">[</span><span class="n">neighbor</span><span class="p">]</span> <span class="o">==</span> <span class="n">colors</span><span class="p">[</span><span class="n">node</span><span class="p">]:</span>
+                    <span class="n">ok</span> <span class="o">=</span> <span class="kc">False</span>
+                    <span class="k">break</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">ok</span><span class="p">:</span>
+            <span class="k">break</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;BICOLORABLE.&quot;</span> <span class="k">if</span> <span class="n">ok</span> <span class="k">else</span> <span class="s2">&quot;NOT BICOLORABLE.&quot;</span><span class="p">)</span>
+</code></pre></div>
+<h2 id="line-by-line">逐行說明</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
+<thead>
+<tr>
+<th style="text-align:right">行號</th>
+<th>程式碼</th>
+<th>這行做什麼、為什麼需要</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td><code>from collections import deque</code></td>
+<td>以 deque 走訪每個分量。</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td><code>from sys import stdin</code></td>
+<td>逐組讀取圖的描述。</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td><code>for header in stdin:</code></td>
+<td>外層取節點數，圖結尾靠停止值辨認。</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td><code>size = int(header)</code></td>
+<td>節點用 0 到 size-1 編號。</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td><code>if size == 0:</code></td>
+<td>0 表示輸入結束。</td>
+</tr>
+<tr>
+<td style="text-align:right">6</td>
+<td><code>break</code></td>
+<td>結束讀取圖。</td>
+</tr>
+<tr>
+<td style="text-align:right">7</td>
+<td><code>graph = [[] for _ in range(size)]</code></td>
+<td>每個節點各有一份獨立的鄰接串列。</td>
+</tr>
+<tr>
+<td style="text-align:right">8</td>
+<td><code>for _ in range(int(stdin.readline())):</code></td>
+<td>讀取下一列所指定的邊數。</td>
+</tr>
+<tr>
+<td style="text-align:right">9</td>
+<td><code>a, b = map(int, stdin.readline().split())</code></td>
+<td>每列把兩個端點轉為索引。</td>
+</tr>
+<tr>
+<td style="text-align:right">10</td>
+<td><code>graph[a].append(b)</code></td>
+<td>無向邊可從 a 走到 b。</td>
+</tr>
+<tr>
+<td style="text-align:right">11</td>
+<td><code>graph[b].append(a)</code></td>
+<td>同一條邊也可反向走。</td>
+</tr>
+<tr>
+<td style="text-align:right">12</td>
+<td><code>colors = [-1] * size</code></td>
+<td>-1 表示未染色，0 與 1 表示兩種顏色。</td>
+</tr>
+<tr>
+<td style="text-align:right">13</td>
+<td><code>ok = True</code></td>
+<td>初始尚未找到相鄰同色的端點。</td>
+</tr>
+<tr>
+<td style="text-align:right">14</td>
+<td><code>for start in range(size):</code></td>
+<td>遇到未碰過的分量時重新啟動 BFS。</td>
+</tr>
+<tr>
+<td style="text-align:right">15</td>
+<td><code>if colors[start] != -1:</code></td>
+<td>已染色的點早已交給前面的分量處理。</td>
+</tr>
+<tr>
+<td style="text-align:right">16</td>
+<td><code>continue</code></td>
+<td>避免從同一分量再次建立佇列。</td>
+</tr>
+<tr>
+<td style="text-align:right">17</td>
+<td><code>colors[start] = 0</code></td>
+<td>每個分量可以自行選任一種起始色。</td>
+</tr>
+<tr>
+<td style="text-align:right">18</td>
+<td><code>queue = deque([start])</code></td>
+<td>先由這個分量的起點展開。</td>
+</tr>
+<tr>
+<td style="text-align:right">19</td>
+<td><code>while queue and ok:</code></td>
+<td>有點待處理且沒有衝突時才繼續。</td>
+</tr>
+<tr>
+<td style="text-align:right">20</td>
+<td><code>node = queue.popleft()</code></td>
+<td>取出目前點。</td>
+</tr>
+<tr>
+<td style="text-align:right">21</td>
+<td><code>for neighbor in graph[node]:</code></td>
+<td>沿圖上的每一條鄰接邊檢查約束。</td>
+</tr>
+<tr>
+<td style="text-align:right">22</td>
+<td><code>if colors[neighbor] == -1:</code></td>
+<td>還沒染色時可直接依目前點決定。</td>
+</tr>
+<tr>
+<td style="text-align:right">23</td>
+<td><code>colors[neighbor] = 1 - colors[node]</code></td>
+<td>顏色只有 0 和 1，因此用 1 減可取相反顏色。</td>
+</tr>
+<tr>
+<td style="text-align:right">24</td>
+<td><code>queue.append(neighbor)</code></td>
+<td>將新染色的點加入以檢查它的鄰邊。</td>
+</tr>
+<tr>
+<td style="text-align:right">25</td>
+<td><code>elif colors[neighbor] == colors[node]:</code></td>
+<td>兩端已染成相同顏色，這條邊構成衝突。</td>
+</tr>
+<tr>
+<td style="text-align:right">26</td>
+<td><code>ok = False</code></td>
+<td>記住整張圖無法二著色。</td>
+</tr>
+<tr>
+<td style="text-align:right">27</td>
+<td><code>break</code></td>
+<td>不必再檢查目前節點剩下的邊。</td>
+</tr>
+<tr>
+<td style="text-align:right">28</td>
+<td><code>if not ok:</code></td>
+<td>任一分量衝突就能判定整張圖。</td>
+</tr>
+<tr>
+<td style="text-align:right">29</td>
+<td><code>break</code></td>
+<td>停止其餘分量的染色。</td>
+</tr>
+<tr>
+<td style="text-align:right">30</td>
+<td><code>print(&quot;BICOLORABLE.&quot; if ok else &quot;NOT BICOLORABLE.&quot;)</code></td>
+<td>使用題目指定的大寫及句點。</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="trace">逐步執行</h2>
+<p>用上面的自編輸入實際執行同一支程式。表中的狀態是該行<strong>執行後</strong>的變化，
+箭頭左、右分別是舊值、新值。進入或跳過區塊表示下一步是否走到該條件或迴圈的主體，
+輸出欄的 <code>\n</code> 代表換行。遇到長串列時只列出有助於追蹤的摘要。</p>
+<details>
+<summary>展開完整追蹤（57 步）</summary>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
+<thead>
+<tr>
+<th style="text-align:right">步驟</th>
+<th style="text-align:right">行號</th>
+<th>區塊選擇與變數變化</th>
+<th>本步新增輸出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td style="text-align:right">1</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td style="text-align:right">2</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td style="text-align:right">3</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td style="text-align:right">4</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td style="text-align:right">5</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">6</td>
+<td style="text-align:right">7</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">7</td>
+<td style="text-align:right">7</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">8</td>
+<td style="text-align:right">7</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">9</td>
+<td style="text-align:right">7</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">10</td>
+<td style="text-align:right">8</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">11</td>
+<td style="text-align:right">9</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">12</td>
+<td style="text-align:right">10</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">13</td>
+<td style="text-align:right">11</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">14</td>
+<td style="text-align:right">8</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">15</td>
+<td style="text-align:right">9</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">16</td>
+<td style="text-align:right">10</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">17</td>
+<td style="text-align:right">11</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">18</td>
+<td style="text-align:right">8</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">19</td>
+<td style="text-align:right">9</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">20</td>
+<td style="text-align:right">10</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">21</td>
+<td style="text-align:right">11</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">22</td>
+<td style="text-align:right">8</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">23</td>
+<td style="text-align:right">12</td>
+<td><code>colors</code> <code>[-1, -1, -1]</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">24</td>
+<td style="text-align:right">13</td>
+<td><code>ok</code> <code>True</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">25</td>
+<td style="text-align:right">14</td>
+<td>進入區塊，<code>start</code> <code>0</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">26</td>
+<td style="text-align:right">15</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">27</td>
+<td style="text-align:right">17</td>
+<td><code>colors</code> <code>[-1, -1, -1]</code> → <code>[0, -1, -1]</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">28</td>
+<td style="text-align:right">18</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">29</td>
+<td style="text-align:right">19</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">30</td>
+<td style="text-align:right">20</td>
+<td><code>node</code> <code>0</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">31</td>
+<td style="text-align:right">21</td>
+<td>進入區塊，<code>neighbor</code> <code>1</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">32</td>
+<td style="text-align:right">22</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">33</td>
+<td style="text-align:right">23</td>
+<td><code>colors</code> <code>[0, -1, -1]</code> → <code>[0, 1, -1]</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">34</td>
+<td style="text-align:right">24</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">35</td>
+<td style="text-align:right">21</td>
+<td>進入區塊，<code>neighbor</code> <code>1</code> → <code>2</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">36</td>
+<td style="text-align:right">22</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">37</td>
+<td style="text-align:right">23</td>
+<td><code>colors</code> <code>[0, 1, -1]</code> → <code>[0, 1, 1]</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">38</td>
+<td style="text-align:right">24</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">39</td>
+<td style="text-align:right">21</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">40</td>
+<td style="text-align:right">19</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">41</td>
+<td style="text-align:right">20</td>
+<td><code>node</code> <code>0</code> → <code>1</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">42</td>
+<td style="text-align:right">21</td>
+<td>進入區塊，<code>neighbor</code> <code>2</code> → <code>0</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">43</td>
+<td style="text-align:right">22</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">44</td>
+<td style="text-align:right">25</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">45</td>
+<td style="text-align:right">21</td>
+<td>進入區塊，<code>neighbor</code> <code>0</code> → <code>2</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">46</td>
+<td style="text-align:right">22</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">47</td>
+<td style="text-align:right">25</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">48</td>
+<td style="text-align:right">26</td>
+<td><code>ok</code> <code>True</code> → <code>False</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">49</td>
+<td style="text-align:right">27</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">50</td>
+<td style="text-align:right">19</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">51</td>
+<td style="text-align:right">28</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">52</td>
+<td style="text-align:right">29</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">53</td>
+<td style="text-align:right">30</td>
+<td>追蹤中的值維持原樣</td>
+<td><code>'NOT BICOLORABLE.\n'</code></td>
+</tr>
+<tr>
+<td style="text-align:right">54</td>
+<td style="text-align:right">3</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">55</td>
+<td style="text-align:right">4</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">56</td>
+<td style="text-align:right">5</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">57</td>
+<td style="text-align:right">6</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<h2 id="pitfalls">常見錯誤</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
+<thead>
+<tr>
+<th>容易寫錯的做法</th>
+<th>反例</th>
+<th>為什麼會錯</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>只存 a 到 b 的鄰接</td>
+<td>輸入邊 1 0</td>
+<td>無向邊要求兩端都能傳遞約束。</td>
+</tr>
+<tr>
+<td>每次造訪直接覆寫鄰點色</td>
+<td>三角形</td>
+<td>會抹掉先前的顏色，無法偵測衝突。</td>
+</tr>
+</tbody>
+</table></div>
+</div></div>
+      <nav class="lesson-nav" aria-label="切換題目"><a href="c117.html">← 上一題</a><a href="c124.html">下一題 →</a></nav>
+      </article></main>
+  <footer><div class="container">APCS Python <span>·</span> ZeroJudge UVa 練習</div></footer>
+</body>
+</html>

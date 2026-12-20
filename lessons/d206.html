@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="APCS Python 與 ZeroJudge UVa 共 50 題，從開發基礎走到圖搜尋與動態規劃。">
+  <title>列帶壓縮與最大和子矩形｜APCS Python</title>
+  <link rel="stylesheet" href="../course.css">
+  <script defer src="../course.js"></script>
+</head>
+<body class="reading">
+  <a class="skip" href="#main">跳到內容</a>
+  <header class="top"><div class="container top-inner">
+    <a class="brand" href="../index.html"><span class="brand-initial" aria-hidden="true">AP</span> APCS Python</a>
+    <nav aria-label="網站導覽">
+      <a href="../index.html#curriculum">題目目錄</a>
+      <a href="../index.html#advanced">進階 30 題</a>
+      <a href="https://zerojudge.tw/Problems?tabid=UVA">ZeroJudge 題庫<span aria-hidden="true"> ↗</span></a>
+    </nav>
+  </div></header>
+  <main id="main"><article class="container article">
+      <header class="article-header">
+        <a class="back" href="../index.html#curriculum">← 題目目錄</a>
+        <p class="overline">LESSON 50 / 50 · 動態規劃</p>
+        <h1>列帶壓縮與最大和子矩形</h1>
+        <p class="full-title">Maximum Sum</p>
+        <div class="article-meta"><span>Foundation L11、L12 後延伸</span>
+        <a href="https://zerojudge.tw/ShowProblem?problemid=d206">ZeroJudge d206 ↗</a>
+        <span>正式評測 AC</span></div>
+      </header>
+      <div class="lesson-layout"><aside><nav class="lesson-toc" aria-label="本題內容">
+      <strong>本題內容</strong><a href="#problem">讀題</a><a href="#approach">解題策略</a><a href="#practice">先自己試</a><a href="#python">Python 3 完整程式</a><a href="#line-by-line">逐行說明</a><a href="#trace">逐步執行</a><a href="#pitfalls">常見錯誤</a></nav></aside>
+      <div class="lesson-text"><h2 id="problem">讀題</h2>
+<p>在 N×N 整數矩陣中找最大總和的非空、軸對齊子矩形。</p>
+<ul>
+<li><strong>輸入</strong>　每組先給 N（最多 100），再給 N² 個整數，可以任意跨行。讀到 EOF。</li>
+<li><strong>輸出</strong>　每組印最大子矩形和。全部為負時仍至少選一格。</li>
+</ul>
+<h3>先在紙上算</h3>
+<p>第一列 [1,−2]、第二列 [3,4]。底列單獨可得 7，比把兩列整塊取入的 6 更好。</p>
+<p>自編輸入</p>
+<pre><code>2
+1 -2
+3 4
+</code></pre>
+<p>預期輸出</p>
+<pre><code>7
+</code></pre>
+<h2 id="approach">解題策略</h2>
+<p>固定上列後逐次下移下列。每一欄的列帶總和放進一維陣列，矩形的左右邊界變成一維連續區段。對每個列帶做允許負值的 Kadane，對所有列帶取最大。</p>
+<p><strong>複雜度</strong>　上、下邊界合計 O(N²) 種，每個列帶掃 N 欄，時間 O(N³)，矩陣空間 O(N²)。</p>
+<h2 id="practice">先自己試</h2>
+<p>固定 top=1，bottom 從 1 移到 2 時，band 輸入了哪些新的值？</p>
+<details>
+<summary>展開練習解答</summary>
+<p>對每一欄加上列 2 的該欄值，因此 band 改成列 1 與列 2 的逐欄總和。</p>
+</details>
+<h2 id="python">Python 3 完整程式</h2>
+<div class="code-block"><div class="code-heading"><span>Python 3</span><button type="button" class="copy-code" hidden>複製程式</button></div><pre><code class="python"><span class="kn">from</span><span class="w"> </span><span class="nn">sys</span><span class="w"> </span><span class="kn">import</span> <span class="n">stdin</span>
+<span class="n">data</span> <span class="o">=</span> <span class="nb">map</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="n">stdin</span><span class="o">.</span><span class="n">buffer</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">split</span><span class="p">())</span>
+<span class="k">for</span> <span class="n">size</span> <span class="ow">in</span> <span class="n">data</span><span class="p">:</span>
+    <span class="n">matrix</span> <span class="o">=</span> <span class="p">[[</span><span class="nb">next</span><span class="p">(</span><span class="n">data</span><span class="p">)</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">size</span><span class="p">)]</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">size</span><span class="p">)]</span>
+    <span class="n">best</span> <span class="o">=</span> <span class="n">matrix</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>
+    <span class="k">for</span> <span class="n">top</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">size</span><span class="p">):</span>
+        <span class="n">band</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">size</span>
+        <span class="k">for</span> <span class="n">bottom</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">top</span><span class="p">,</span> <span class="n">size</span><span class="p">):</span>
+            <span class="n">row</span> <span class="o">=</span> <span class="n">matrix</span><span class="p">[</span><span class="n">bottom</span><span class="p">]</span>
+            <span class="n">ending</span> <span class="o">=</span> <span class="mi">0</span>
+            <span class="k">for</span> <span class="n">column</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">row</span><span class="p">):</span>
+                <span class="n">band</span><span class="p">[</span><span class="n">column</span><span class="p">]</span> <span class="o">+=</span> <span class="n">value</span>
+                <span class="n">current</span> <span class="o">=</span> <span class="n">band</span><span class="p">[</span><span class="n">column</span><span class="p">]</span>
+                <span class="n">ending</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">current</span><span class="p">,</span> <span class="n">ending</span> <span class="o">+</span> <span class="n">current</span><span class="p">)</span>
+                <span class="n">best</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">best</span><span class="p">,</span> <span class="n">ending</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">best</span><span class="p">)</span>
+</code></pre></div>
+<h2 id="line-by-line">逐行說明</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
+<thead>
+<tr>
+<th style="text-align:right">行號</th>
+<th>程式碼</th>
+<th>這行做什麼、為什麼需要</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td><code>from sys import stdin</code></td>
+<td>使用標準輸入取得所有欄位，數字可能跨行。</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td><code>data = map(int, stdin.buffer.read().split())</code></td>
+<td>把空白分隔的資料流逐一轉成整數。</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td><code>for size in data:</code></td>
+<td>每組先讀矩陣的邊長。</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td><code>matrix = [[next(data) for _ in range(size)] for _ in range(size)]</code></td>
+<td>順序取得 N² 筆，依題意組成 N 列。</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td><code>best = matrix[0][0]</code></td>
+<td>非空矩形一定存在，初值取一個合法單格。</td>
+</tr>
+<tr>
+<td style="text-align:right">6</td>
+<td><code>for top in range(size):</code></td>
+<td>試每個可能的上邊界。</td>
+</tr>
+<tr>
+<td style="text-align:right">7</td>
+<td><code>band = [0] * size</code></td>
+<td>改上界就重新建立逐欄總和。</td>
+</tr>
+<tr>
+<td style="text-align:right">8</td>
+<td><code>for bottom in range(top, size):</code></td>
+<td>每次讓固定上界的列帶往下擴充一列。</td>
+</tr>
+<tr>
+<td style="text-align:right">9</td>
+<td><code>row = matrix[bottom]</code></td>
+<td>本輪新加入的是這一整列。</td>
+</tr>
+<tr>
+<td style="text-align:right">10</td>
+<td><code>ending = 0</code></td>
+<td>下方即將更新標準的一維最大段狀態。</td>
+</tr>
+<tr>
+<td style="text-align:right">11</td>
+<td><code>for column, value in enumerate(row):</code></td>
+<td>從左到右同時更新逐欄總和與最大子段。</td>
+</tr>
+<tr>
+<td style="text-align:right">12</td>
+<td><code>band[column] += value</code></td>
+<td>將新底列的該欄值加進本欄，代表 top 到 bottom 的加總。</td>
+</tr>
+<tr>
+<td style="text-align:right">13</td>
+<td><code>current = band[column]</code></td>
+<td>壓縮後這一欄即是一維陣列當前值。</td>
+</tr>
+<tr>
+<td style="text-align:right">14</td>
+<td><code>ending = max(current, ending + current)</code></td>
+<td>選只從本欄起算，或接續左邊的最佳段。</td>
+</tr>
+<tr>
+<td style="text-align:right">15</td>
+<td><code>best = max(best, ending)</code></td>
+<td>一維段對應一塊真實矩形，可納入全域最大值。</td>
+</tr>
+<tr>
+<td style="text-align:right">16</td>
+<td><code>print(best)</code></td>
+<td>所有可能列帶都檢查過後，印出非空矩形最大和。</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="trace">逐步執行</h2>
+<p>用上面的自編輸入實際執行同一支程式。表中的狀態是該行<strong>執行後</strong>的變化，
+箭頭左、右分別是舊值、新值。進入或跳過區塊表示下一步是否走到該條件或迴圈的主體，
+輸出欄的 <code>\n</code> 代表換行。遇到長串列時只列出有助於追蹤的摘要。</p>
+<details>
+<summary>展開完整追蹤（62 步）</summary>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
+<thead>
+<tr>
+<th style="text-align:right">步驟</th>
+<th style="text-align:right">行號</th>
+<th>區塊選擇與變數變化</th>
+<th>本步新增輸出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td style="text-align:right">1</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td style="text-align:right">2</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td style="text-align:right">3</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td style="text-align:right">4</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td style="text-align:right">4</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">6</td>
+<td style="text-align:right">4</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">7</td>
+<td style="text-align:right">4</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">8</td>
+<td style="text-align:right">4</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">9</td>
+<td style="text-align:right">4</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">10</td>
+<td style="text-align:right">4</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">11</td>
+<td style="text-align:right">5</td>
+<td><code>best</code> <code>1</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">12</td>
+<td style="text-align:right">6</td>
+<td>進入區塊，<code>top</code> <code>0</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">13</td>
+<td style="text-align:right">7</td>
+<td><code>band</code> <code>[0, 0]</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">14</td>
+<td style="text-align:right">8</td>
+<td>進入區塊，<code>bottom</code> <code>0</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">15</td>
+<td style="text-align:right">9</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">16</td>
+<td style="text-align:right">10</td>
+<td><code>ending</code> <code>0</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">17</td>
+<td style="text-align:right">11</td>
+<td>進入區塊，<code>column</code> <code>0</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">18</td>
+<td style="text-align:right">12</td>
+<td><code>band</code> <code>[0, 0]</code> → <code>[1, 0]</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">19</td>
+<td style="text-align:right">13</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">20</td>
+<td style="text-align:right">14</td>
+<td><code>ending</code> <code>0</code> → <code>1</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">21</td>
+<td style="text-align:right">15</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">22</td>
+<td style="text-align:right">11</td>
+<td>進入區塊，<code>column</code> <code>0</code> → <code>1</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">23</td>
+<td style="text-align:right">12</td>
+<td><code>band</code> <code>[1, 0]</code> → <code>[1, -2]</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">24</td>
+<td style="text-align:right">13</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">25</td>
+<td style="text-align:right">14</td>
+<td><code>ending</code> <code>1</code> → <code>-1</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">26</td>
+<td style="text-align:right">15</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">27</td>
+<td style="text-align:right">11</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">28</td>
+<td style="text-align:right">8</td>
+<td>進入區塊，<code>bottom</code> <code>0</code> → <code>1</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">29</td>
+<td style="text-align:right">9</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">30</td>
+<td style="text-align:right">10</td>
+<td><code>ending</code> <code>-1</code> → <code>0</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">31</td>
+<td style="text-align:right">11</td>
+<td>進入區塊，<code>column</code> <code>1</code> → <code>0</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">32</td>
+<td style="text-align:right">12</td>
+<td><code>band</code> <code>[1, -2]</code> → <code>[4, -2]</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">33</td>
+<td style="text-align:right">13</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">34</td>
+<td style="text-align:right">14</td>
+<td><code>ending</code> <code>0</code> → <code>4</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">35</td>
+<td style="text-align:right">15</td>
+<td><code>best</code> <code>1</code> → <code>4</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">36</td>
+<td style="text-align:right">11</td>
+<td>進入區塊，<code>column</code> <code>0</code> → <code>1</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">37</td>
+<td style="text-align:right">12</td>
+<td><code>band</code> <code>[4, -2]</code> → <code>[4, 2]</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">38</td>
+<td style="text-align:right">13</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">39</td>
+<td style="text-align:right">14</td>
+<td><code>ending</code> <code>4</code> → <code>6</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">40</td>
+<td style="text-align:right">15</td>
+<td><code>best</code> <code>4</code> → <code>6</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">41</td>
+<td style="text-align:right">11</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">42</td>
+<td style="text-align:right">8</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">43</td>
+<td style="text-align:right">6</td>
+<td>進入區塊，<code>top</code> <code>0</code> → <code>1</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">44</td>
+<td style="text-align:right">7</td>
+<td><code>band</code> <code>[4, 2]</code> → <code>[0, 0]</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">45</td>
+<td style="text-align:right">8</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">46</td>
+<td style="text-align:right">9</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">47</td>
+<td style="text-align:right">10</td>
+<td><code>ending</code> <code>6</code> → <code>0</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">48</td>
+<td style="text-align:right">11</td>
+<td>進入區塊，<code>column</code> <code>1</code> → <code>0</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">49</td>
+<td style="text-align:right">12</td>
+<td><code>band</code> <code>[0, 0]</code> → <code>[3, 0]</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">50</td>
+<td style="text-align:right">13</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">51</td>
+<td style="text-align:right">14</td>
+<td><code>ending</code> <code>0</code> → <code>3</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">52</td>
+<td style="text-align:right">15</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">53</td>
+<td style="text-align:right">11</td>
+<td>進入區塊，<code>column</code> <code>0</code> → <code>1</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">54</td>
+<td style="text-align:right">12</td>
+<td><code>band</code> <code>[3, 0]</code> → <code>[3, 4]</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">55</td>
+<td style="text-align:right">13</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">56</td>
+<td style="text-align:right">14</td>
+<td><code>ending</code> <code>3</code> → <code>7</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">57</td>
+<td style="text-align:right">15</td>
+<td><code>best</code> <code>6</code> → <code>7</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">58</td>
+<td style="text-align:right">11</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">59</td>
+<td style="text-align:right">8</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">60</td>
+<td style="text-align:right">6</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">61</td>
+<td style="text-align:right">16</td>
+<td>追蹤中的值維持原樣</td>
+<td><code>'7\n'</code></td>
+</tr>
+<tr>
+<td style="text-align:right">62</td>
+<td style="text-align:right">3</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<h2 id="pitfalls">常見錯誤</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
+<thead>
+<tr>
+<th>容易寫錯的做法</th>
+<th>反例</th>
+<th>為什麼會錯</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>best 從零開始</td>
+<td>全是負數的矩陣</td>
+<td>會錯誤地選擇空矩形；題目至少要選一格。</td>
+</tr>
+<tr>
+<td>只算每列的一維最大段</td>
+<td>中央欄三列 4、2、5</td>
+<td>最大矩形跨三列，單獨每列最多只能得到 5。</td>
+</tr>
+</tbody>
+</table></div>
+</div></div>
+      <nav class="lesson-nav" aria-label="切換題目"><a href="c001.html">← 上一題</a><a href="../index.html#curriculum">回到目錄 →</a></nav>
+      </article></main>
+  <footer><div class="container">APCS Python <span>·</span> ZeroJudge UVa 練習</div></footer>
+</body>
+</html>

@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="APCS Python 與 ZeroJudge UVa 共 50 題，從開發基礎走到圖搜尋與動態規劃。">
+  <title>最長共同子序列與滾動列｜APCS Python</title>
+  <link rel="stylesheet" href="../course.css">
+  <script defer src="../course.js"></script>
+</head>
+<body class="reading">
+  <a class="skip" href="#main">跳到內容</a>
+  <header class="top"><div class="container top-inner">
+    <a class="brand" href="../index.html"><span class="brand-initial" aria-hidden="true">AP</span> APCS Python</a>
+    <nav aria-label="網站導覽">
+      <a href="../index.html#curriculum">題目目錄</a>
+      <a href="../index.html#advanced">進階 30 題</a>
+      <a href="https://zerojudge.tw/Problems?tabid=UVA">ZeroJudge 題庫<span aria-hidden="true"> ↗</span></a>
+    </nav>
+  </div></header>
+  <main id="main"><article class="container article">
+      <header class="article-header">
+        <a class="back" href="../index.html#curriculum">← 題目目錄</a>
+        <p class="overline">LESSON 49 / 50 · 動態規劃</p>
+        <h1>最長共同子序列與滾動列</h1>
+        <p class="full-title">Longest Common Subsequence</p>
+        <div class="article-meta"><span>Foundation L12 後延伸</span>
+        <a href="https://zerojudge.tw/ShowProblem?problemid=c001">ZeroJudge c001 ↗</a>
+        <span>正式評測 AC</span></div>
+      </header>
+      <div class="lesson-layout"><aside><nav class="lesson-toc" aria-label="本題內容">
+      <strong>本題內容</strong><a href="#problem">讀題</a><a href="#approach">解題策略</a><a href="#practice">先自己試</a><a href="#python">Python 3 完整程式</a><a href="#line-by-line">逐行說明</a><a href="#trace">逐步執行</a><a href="#pitfalls">常見錯誤</a></nav></aside>
+      <div class="lesson-text"><h2 id="problem">讀題</h2>
+<p>給兩列字元，找可以在兩邊刪除一些字元後得到的最長相同序列，輸出長度。</p>
+<ul>
+<li><strong>輸入</strong>　每兩列是一組，每列最多 1000 個字元。使用整行，保留可能在資料裡的空格。</li>
+<li><strong>輸出</strong>　每組輸出最長共同子序列的長度。</li>
+</ul>
+<h3>先在紙上算</h3>
+<p>abc 與 axc 可以選 a、c，不需相鄰，答案是 2。</p>
+<p>自編輸入</p>
+<pre><code>abc
+axc
+</code></pre>
+<p>預期輸出</p>
+<pre><code>2
+</code></pre>
+<h2 id="approach">解題策略</h2>
+<p>DP 的一格代表兩個前綴的最長共同子序列。尾字元相同時可沿左上加一；不同時至少略過其中一個尾字元，取上方或左方較大。只需要保留前一列。</p>
+<p><strong>複雜度</strong>　長度 n、m 的一對字串，時間 O(nm)。把較短的當欄，額外空間 O(min(n,m))。</p>
+<h2 id="practice">先自己試</h2>
+<p>a 與 b 的尾字相同時，為何要看左上格？</p>
+<details>
+<summary>展開練習解答</summary>
+<p>要各消耗兩個前綴的最後一個字元，所以兩個前綴都同時縮短一格。</p>
+</details>
+<h2 id="python">Python 3 完整程式</h2>
+<div class="code-block"><div class="code-heading"><span>Python 3</span><button type="button" class="copy-code" hidden>複製程式</button></div><pre><code class="python"><span class="kn">from</span><span class="w"> </span><span class="nn">sys</span><span class="w"> </span><span class="kn">import</span> <span class="n">stdin</span>
+<span class="k">for</span> <span class="n">first</span> <span class="ow">in</span> <span class="n">stdin</span><span class="p">:</span>
+    <span class="n">second</span> <span class="o">=</span> <span class="n">stdin</span><span class="o">.</span><span class="n">readline</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">second</span> <span class="o">==</span> <span class="s2">&quot;&quot;</span><span class="p">:</span>
+        <span class="k">break</span>
+    <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">first</span><span class="o">.</span><span class="n">rstrip</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">),</span> <span class="n">second</span><span class="o">.</span><span class="n">rstrip</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">b</span><span class="p">):</span>
+        <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">b</span><span class="p">,</span> <span class="n">a</span>
+    <span class="n">previous</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">b</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">left</span> <span class="ow">in</span> <span class="n">a</span><span class="p">:</span>
+        <span class="n">current</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="k">for</span> <span class="n">column</span><span class="p">,</span> <span class="n">right</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">b</span><span class="p">,</span> <span class="mi">1</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">left</span> <span class="o">==</span> <span class="n">right</span><span class="p">:</span>
+                <span class="n">current</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">previous</span><span class="p">[</span><span class="n">column</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">current</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="n">previous</span><span class="p">[</span><span class="n">column</span><span class="p">],</span> <span class="n">current</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]))</span>
+        <span class="n">previous</span> <span class="o">=</span> <span class="n">current</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">previous</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
+</code></pre></div>
+<h2 id="line-by-line">逐行說明</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
+<thead>
+<tr>
+<th style="text-align:right">行號</th>
+<th>程式碼</th>
+<th>這行做什麼、為什麼需要</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td><code>from sys import stdin</code></td>
+<td>連續讀成對的完整輸入列。</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td><code>for first in stdin:</code></td>
+<td>每筆先讀到左方字串的那一列。</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td><code>second = stdin.readline()</code></td>
+<td>再取同一組右方的完整列。</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td><code>if second == &quot;&quot;:</code></td>
+<td>沒有第二列時零長度 EOF，避免處理不完整資料。</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td><code>break</code></td>
+<td>停止讀入這組。</td>
+</tr>
+<tr>
+<td style="text-align:right">6</td>
+<td><code>a, b = first.rstrip(&quot;\n&quot;), second.rstrip(&quot;\n&quot;)</code></td>
+<td>移除換行，保留字串內空白。</td>
+</tr>
+<tr>
+<td style="text-align:right">7</td>
+<td><code>if len(a) &lt; len(b):</code></td>
+<td>長的當作資料列方向，短的當欄。</td>
+</tr>
+<tr>
+<td style="text-align:right">8</td>
+<td><code>a, b = b, a</code></td>
+<td>對調不影響兩個字串之間的最長共同子序列。</td>
+</tr>
+<tr>
+<td style="text-align:right">9</td>
+<td><code>previous = [0] * (len(b) + 1)</code></td>
+<td>空的 a 前綴與任何 b 前綴都只共有零個字元。</td>
+</tr>
+<tr>
+<td style="text-align:right">10</td>
+<td><code>for left in a:</code></td>
+<td>逐個加入 a 的下一個尾字元。</td>
+</tr>
+<tr>
+<td style="text-align:right">11</td>
+<td><code>current = [0]</code></td>
+<td>與空的 b 前綴比較永遠是零。</td>
+</tr>
+<tr>
+<td style="text-align:right">12</td>
+<td><code>for column, right in enumerate(b, 1):</code></td>
+<td>節點欄號比字元索引多一，因為第零欄保留給空字串。</td>
+</tr>
+<tr>
+<td style="text-align:right">13</td>
+<td><code>if left == right:</code></td>
+<td>兩邊最後一個字元同樣，可以配對一次。</td>
+</tr>
+<tr>
+<td style="text-align:right">14</td>
+<td><code>current.append(previous[column - 1] + 1)</code></td>
+<td>從左上角的短前綴長度加一。</td>
+</tr>
+<tr>
+<td style="text-align:right">15</td>
+<td><code>else:</code></td>
+<td>兩個不同尾字元不可能一起被匹配。</td>
+</tr>
+<tr>
+<td style="text-align:right">16</td>
+<td><code>current.append(max(previous[column], current[-1]))</code></td>
+<td>前列同欄代表略過 left，本列左一代表略過 right。</td>
+</tr>
+<tr>
+<td style="text-align:right">17</td>
+<td><code>previous = current</code></td>
+<td>本輪算完的列變成下一輪的上方。</td>
+</tr>
+<tr>
+<td style="text-align:right">18</td>
+<td><code>print(previous[-1])</code></td>
+<td>最後一格即為完整兩字串的答案。</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="trace">逐步執行</h2>
+<p>用上面的自編輸入實際執行同一支程式。表中的狀態是該行<strong>執行後</strong>的變化，
+箭頭左、右分別是舊值、新值。進入或跳過區塊表示下一步是否走到該條件或迴圈的主體，
+輸出欄的 <code>\n</code> 代表換行。遇到長串列時只列出有助於追蹤的摘要。</p>
+<details>
+<summary>展開完整追蹤（49 步）</summary>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
+<thead>
+<tr>
+<th style="text-align:right">步驟</th>
+<th style="text-align:right">行號</th>
+<th>區塊選擇與變數變化</th>
+<th>本步新增輸出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td style="text-align:right">1</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td style="text-align:right">2</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td style="text-align:right">3</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td style="text-align:right">4</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td style="text-align:right">6</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">6</td>
+<td style="text-align:right">7</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">7</td>
+<td style="text-align:right">9</td>
+<td><code>previous</code> <code>[0, 0, 0, 0]</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">8</td>
+<td style="text-align:right">10</td>
+<td>進入區塊，<code>left</code> <code>'a'</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">9</td>
+<td style="text-align:right">11</td>
+<td><code>current</code> <code>[0]</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">10</td>
+<td style="text-align:right">12</td>
+<td>進入區塊，<code>right</code> <code>'a'</code>，<code>column</code> <code>1</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">11</td>
+<td style="text-align:right">13</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">12</td>
+<td style="text-align:right">14</td>
+<td><code>current</code> <code>[0]</code> → <code>[0, 1]</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">13</td>
+<td style="text-align:right">12</td>
+<td>進入區塊，<code>right</code> <code>'a'</code> → <code>'x'</code>，<code>column</code> <code>1</code> → <code>2</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">14</td>
+<td style="text-align:right">13</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">15</td>
+<td style="text-align:right">16</td>
+<td><code>current</code> <code>[0, 1]</code> → <code>[0, 1, 1]</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">16</td>
+<td style="text-align:right">12</td>
+<td>進入區塊，<code>right</code> <code>'x'</code> → <code>'c'</code>，<code>column</code> <code>2</code> → <code>3</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">17</td>
+<td style="text-align:right">13</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">18</td>
+<td style="text-align:right">16</td>
+<td><code>current</code> <code>[0, 1, 1]</code> → <code>[0, 1, 1, 1]</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">19</td>
+<td style="text-align:right">12</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">20</td>
+<td style="text-align:right">17</td>
+<td><code>previous</code> <code>[0, 0, 0, 0]</code> → <code>[0, 1, 1, 1]</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">21</td>
+<td style="text-align:right">10</td>
+<td>進入區塊，<code>left</code> <code>'a'</code> → <code>'b'</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">22</td>
+<td style="text-align:right">11</td>
+<td><code>current</code> <code>[0, 1, 1, 1]</code> → <code>[0]</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">23</td>
+<td style="text-align:right">12</td>
+<td>進入區塊，<code>right</code> <code>'c'</code> → <code>'a'</code>，<code>column</code> <code>3</code> → <code>1</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">24</td>
+<td style="text-align:right">13</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">25</td>
+<td style="text-align:right">16</td>
+<td><code>current</code> <code>[0]</code> → <code>[0, 1]</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">26</td>
+<td style="text-align:right">12</td>
+<td>進入區塊，<code>right</code> <code>'a'</code> → <code>'x'</code>，<code>column</code> <code>1</code> → <code>2</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">27</td>
+<td style="text-align:right">13</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">28</td>
+<td style="text-align:right">16</td>
+<td><code>current</code> <code>[0, 1]</code> → <code>[0, 1, 1]</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">29</td>
+<td style="text-align:right">12</td>
+<td>進入區塊，<code>right</code> <code>'x'</code> → <code>'c'</code>，<code>column</code> <code>2</code> → <code>3</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">30</td>
+<td style="text-align:right">13</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">31</td>
+<td style="text-align:right">16</td>
+<td><code>current</code> <code>[0, 1, 1]</code> → <code>[0, 1, 1, 1]</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">32</td>
+<td style="text-align:right">12</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">33</td>
+<td style="text-align:right">17</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">34</td>
+<td style="text-align:right">10</td>
+<td>進入區塊，<code>left</code> <code>'b'</code> → <code>'c'</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">35</td>
+<td style="text-align:right">11</td>
+<td><code>current</code> <code>[0, 1, 1, 1]</code> → <code>[0]</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">36</td>
+<td style="text-align:right">12</td>
+<td>進入區塊，<code>right</code> <code>'c'</code> → <code>'a'</code>，<code>column</code> <code>3</code> → <code>1</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">37</td>
+<td style="text-align:right">13</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">38</td>
+<td style="text-align:right">16</td>
+<td><code>current</code> <code>[0]</code> → <code>[0, 1]</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">39</td>
+<td style="text-align:right">12</td>
+<td>進入區塊，<code>right</code> <code>'a'</code> → <code>'x'</code>，<code>column</code> <code>1</code> → <code>2</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">40</td>
+<td style="text-align:right">13</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">41</td>
+<td style="text-align:right">16</td>
+<td><code>current</code> <code>[0, 1]</code> → <code>[0, 1, 1]</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">42</td>
+<td style="text-align:right">12</td>
+<td>進入區塊，<code>right</code> <code>'x'</code> → <code>'c'</code>，<code>column</code> <code>2</code> → <code>3</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">43</td>
+<td style="text-align:right">13</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">44</td>
+<td style="text-align:right">14</td>
+<td><code>current</code> <code>[0, 1, 1]</code> → <code>[0, 1, 1, 2]</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">45</td>
+<td style="text-align:right">12</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">46</td>
+<td style="text-align:right">17</td>
+<td><code>previous</code> <code>[0, 1, 1, 1]</code> → <code>[0, 1, 1, 2]</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">47</td>
+<td style="text-align:right">10</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">48</td>
+<td style="text-align:right">18</td>
+<td>追蹤中的值維持原樣</td>
+<td><code>'2\n'</code></td>
+</tr>
+<tr>
+<td style="text-align:right">49</td>
+<td style="text-align:right">2</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<h2 id="pitfalls">常見錯誤</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
+<thead>
+<tr>
+<th>容易寫錯的做法</th>
+<th>反例</th>
+<th>為什麼會錯</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>尾字不同就重設為零</td>
+<td>abc 與 abx</td>
+<td>即使尾字不同，仍有 ab 可以保留。</td>
+</tr>
+<tr>
+<td>拿共同子字串解</td>
+<td>abc 與 axc</td>
+<td>共同子序列的 a、c 可隔開，長度是 2。</td>
+</tr>
+</tbody>
+</table></div>
+</div></div>
+      <nav class="lesson-nav" aria-label="切換題目"><a href="f440.html">← 上一題</a><a href="d206.html">下一題 →</a></nav>
+      </article></main>
+  <footer><div class="container">APCS Python <span>·</span> ZeroJudge UVa 練習</div></footer>
+</body>
+</html>

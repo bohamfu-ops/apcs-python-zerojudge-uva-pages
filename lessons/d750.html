@@ -1,0 +1,728 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="APCS Python 與 ZeroJudge UVa 共 50 題，從開發基礎走到圖搜尋與動態規劃。">
+  <title>餘數、奇偶與三層排序鍵｜APCS Python</title>
+  <link rel="stylesheet" href="../course.css">
+  <script defer src="../course.js"></script>
+</head>
+<body class="reading">
+  <a class="skip" href="#main">跳到內容</a>
+  <header class="top"><div class="container top-inner">
+    <a class="brand" href="../index.html"><span class="brand-initial" aria-hidden="true">AP</span> APCS Python</a>
+    <nav aria-label="網站導覽">
+      <a href="../index.html#curriculum">題目目錄</a>
+      <a href="../index.html#advanced">進階 30 題</a>
+      <a href="https://zerojudge.tw/Problems?tabid=UVA">ZeroJudge 題庫<span aria-hidden="true"> ↗</span></a>
+    </nav>
+  </div></header>
+  <main id="main"><article class="container article">
+      <header class="article-header">
+        <a class="back" href="../index.html#curriculum">← 題目目錄</a>
+        <p class="overline">LESSON 30 / 50 · 進階模擬</p>
+        <h1>餘數、奇偶與三層排序鍵</h1>
+        <p class="full-title">Sort! Sort!! and Sort!!!</p>
+        <div class="article-meta"><span>Foundation L09、L12 後延伸</span>
+        <a href="https://zerojudge.tw/ShowProblem?problemid=d750">ZeroJudge d750 ↗</a>
+        <span>正式評測 AC</span></div>
+      </header>
+      <div class="lesson-layout"><aside><nav class="lesson-toc" aria-label="本題內容">
+      <strong>本題內容</strong><a href="#problem">讀題</a><a href="#approach">解題策略</a><a href="#practice">先自己試</a><a href="#python">Python 3 完整程式</a><a href="#line-by-line">逐行說明</a><a href="#trace">逐步執行</a><a href="#pitfalls">常見錯誤</a></nav></aside>
+      <div class="lesson-text"><h2 id="problem">讀題</h2>
+<p>先按除數 M 的帶符號餘數升冪。餘數相同時，奇數在前且由大到小，偶數在後且由小到大。</p>
+<ul>
+<li><strong>輸入</strong>　每組表頭 N、M 均不超過 10000，後面 N 列有 32 位元有號整數。0 0 是結束列。</li>
+<li><strong>輸出</strong>　每組先印原表頭，再印排序後的每個數。最後的 0 0 也要輸出。</li>
+</ul>
+<h3>先在紙上算</h3>
+<p>M=3 時，−5 與 −2 的餘數都是 −2，奇數 −5 在前。餘數 −1 的數要排在餘數 0 前。</p>
+<p>自編輸入</p>
+<pre><code>8 3
+-4
+-1
+-5
+-2
+3
+6
+9
+0
+0 0
+</code></pre>
+<p>預期輸出</p>
+<pre><code>8 3
+-5
+-2
+-1
+-4
+9
+3
+0
+6
+0 0
+</code></pre>
+<h2 id="approach">解題策略</h2>
+<p>先對絕對值取餘，再還原原數符號。排序鍵第一項是餘數，第二項用 0 表示奇數、1 表示偶數，第三項給奇數負值、偶數原值。</p>
+<p><strong>複雜度</strong>　每組排序 O(n log n)，保存資料和排序鍵共 O(n) 空間。</p>
+<h2 id="practice">先自己試</h2>
+<p>M=1 時，數字 7、2、3、0 的順序？</p>
+<details>
+<summary>展開練習解答</summary>
+<p>餘數全為 0，先排奇數 7、3，再排偶數 0、2。</p>
+</details>
+<h2 id="python">Python 3 完整程式</h2>
+<div class="code-block"><div class="code-heading"><span>Python 3</span><button type="button" class="copy-code" hidden>複製程式</button></div><pre><code class="python"><span class="kn">from</span><span class="w"> </span><span class="nn">sys</span><span class="w"> </span><span class="kn">import</span> <span class="n">stdin</span>
+<span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">stdin</span><span class="p">:</span>
+    <span class="n">n</span><span class="p">,</span> <span class="n">modulus</span> <span class="o">=</span> <span class="nb">map</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="n">line</span><span class="o">.</span><span class="n">split</span><span class="p">())</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">modulus</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">n</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">modulus</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">break</span>
+    <span class="n">ranked</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
+        <span class="n">value</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">stdin</span><span class="o">.</span><span class="n">readline</span><span class="p">())</span>
+        <span class="n">remainder</span> <span class="o">=</span> <span class="nb">abs</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="o">%</span> <span class="n">modulus</span>
+        <span class="k">if</span> <span class="n">value</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">remainder</span> <span class="o">=</span> <span class="o">-</span><span class="n">remainder</span>
+        <span class="n">odd</span> <span class="o">=</span> <span class="n">value</span> <span class="o">%</span> <span class="mi">2</span> <span class="o">!=</span> <span class="mi">0</span>
+        <span class="n">ranked</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">remainder</span><span class="p">,</span> <span class="mi">0</span> <span class="k">if</span> <span class="n">odd</span> <span class="k">else</span> <span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="n">value</span> <span class="k">if</span> <span class="n">odd</span> <span class="k">else</span> <span class="n">value</span><span class="p">,</span> <span class="n">value</span><span class="p">))</span>
+    <span class="n">ranked</span><span class="o">.</span><span class="n">sort</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">_rem</span><span class="p">,</span> <span class="n">_parity</span><span class="p">,</span> <span class="n">_order</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">ranked</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+</code></pre></div>
+<h2 id="line-by-line">逐行說明</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
+<thead>
+<tr>
+<th style="text-align:right">行號</th>
+<th>程式碼</th>
+<th>這行做什麼、為什麼需要</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td><code>from sys import stdin</code></td>
+<td>輸入表頭和數值都由同一串流讀取。</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td><code>for line in stdin:</code></td>
+<td>外層只取群組表頭，內層負責三層排序。</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td><code>n, modulus = map(int, line.split())</code></td>
+<td>取得數量與取餘的除數。</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td><code>print(n, modulus)</code></td>
+<td>每一組都要回印表頭，停止列也包含在規格中。</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td><code>if n == 0 and modulus == 0:</code></td>
+<td>不能拿 0 當除數，表頭印完就停止。</td>
+</tr>
+<tr>
+<td style="text-align:right">6</td>
+<td><code>break</code></td>
+<td>結束全部群組。</td>
+</tr>
+<tr>
+<td style="text-align:right">7</td>
+<td><code>ranked = []</code></td>
+<td>收集排序鍵及原數，每組重新建立。</td>
+</tr>
+<tr>
+<td style="text-align:right">8</td>
+<td><code>for _ in range(n):</code></td>
+<td>每筆整數各製作一個四欄紀錄。</td>
+</tr>
+<tr>
+<td style="text-align:right">9</td>
+<td><code>value = int(stdin.readline())</code></td>
+<td>讀入原始整數。</td>
+</tr>
+<tr>
+<td style="text-align:right">10</td>
+<td><code>remainder = abs(value) % modulus</code></td>
+<td>先算正的餘數大小。</td>
+</tr>
+<tr>
+<td style="text-align:right">11</td>
+<td><code>if value &lt; 0:</code></td>
+<td>題目規定負數的餘數符號要跟原數走。</td>
+</tr>
+<tr>
+<td style="text-align:right">12</td>
+<td><code>remainder = -remainder</code></td>
+<td>例如 -4 除以 3 的餘數是 -1。</td>
+</tr>
+<tr>
+<td style="text-align:right">13</td>
+<td><code>odd = value % 2 != 0</code></td>
+<td>奇偶只檢查能不能整除，負奇數也成立。</td>
+</tr>
+<tr>
+<td style="text-align:right">14</td>
+<td><code>ranked.append((remainder, 0 if odd else 1, -value if odd else value, value))</code></td>
+<td>前三欄定義順序，最後一欄保留真正要印的值。</td>
+</tr>
+<tr>
+<td style="text-align:right">15</td>
+<td><code>ranked.sort()</code></td>
+<td>tuple 逐欄比較，第一個不同欄位決定先後。</td>
+</tr>
+<tr>
+<td style="text-align:right">16</td>
+<td><code>for _rem, _parity, _order, value in ranked:</code></td>
+<td>從排序後各列取回原數值。</td>
+</tr>
+<tr>
+<td style="text-align:right">17</td>
+<td><code>print(value)</code></td>
+<td>每個數一列，不輸出排序用的欄位。</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="trace">逐步執行</h2>
+<p>用上面的自編輸入實際執行同一支程式。表中的狀態是該行<strong>執行後</strong>的變化，
+箭頭左、右分別是舊值、新值。進入或跳過區塊表示下一步是否走到該條件或迴圈的主體，
+輸出欄的 <code>\n</code> 代表換行。遇到長串列時只列出有助於追蹤的摘要。</p>
+<details>
+<summary>展開完整追蹤（82 步）</summary>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
+<thead>
+<tr>
+<th style="text-align:right">步驟</th>
+<th style="text-align:right">行號</th>
+<th>區塊選擇與變數變化</th>
+<th>本步新增輸出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td style="text-align:right">1</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td style="text-align:right">2</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td style="text-align:right">3</td>
+<td><code>n</code> <code>8</code>，<code>modulus</code> <code>3</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td style="text-align:right">4</td>
+<td>追蹤中的值維持原樣</td>
+<td><code>'8 3\n'</code></td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td style="text-align:right">5</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">6</td>
+<td style="text-align:right">7</td>
+<td><code>ranked</code> <code>[]</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">7</td>
+<td style="text-align:right">8</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">8</td>
+<td style="text-align:right">9</td>
+<td><code>value</code> <code>-4</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">9</td>
+<td style="text-align:right">10</td>
+<td><code>remainder</code> <code>1</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">10</td>
+<td style="text-align:right">11</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">11</td>
+<td style="text-align:right">12</td>
+<td><code>remainder</code> <code>1</code> → <code>-1</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">12</td>
+<td style="text-align:right">13</td>
+<td><code>odd</code> <code>False</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">13</td>
+<td style="text-align:right">14</td>
+<td><code>ranked</code> <code>[]</code> → <code>[(-1, 1, -4, -4)]</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">14</td>
+<td style="text-align:right">8</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">15</td>
+<td style="text-align:right">9</td>
+<td><code>value</code> <code>-4</code> → <code>-1</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">16</td>
+<td style="text-align:right">10</td>
+<td><code>remainder</code> <code>-1</code> → <code>1</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">17</td>
+<td style="text-align:right">11</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">18</td>
+<td style="text-align:right">12</td>
+<td><code>remainder</code> <code>1</code> → <code>-1</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">19</td>
+<td style="text-align:right">13</td>
+<td><code>odd</code> <code>False</code> → <code>True</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">20</td>
+<td style="text-align:right">14</td>
+<td><code>ranked</code> <code>[(-1, 1, -4, -4)]</code> → <code>[(-1, 1, -4, -4), (-1, 0, 1, -1)]</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">21</td>
+<td style="text-align:right">8</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">22</td>
+<td style="text-align:right">9</td>
+<td><code>value</code> <code>-1</code> → <code>-5</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">23</td>
+<td style="text-align:right">10</td>
+<td><code>remainder</code> <code>-1</code> → <code>2</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">24</td>
+<td style="text-align:right">11</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">25</td>
+<td style="text-align:right">12</td>
+<td><code>remainder</code> <code>2</code> → <code>-2</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">26</td>
+<td style="text-align:right">13</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">27</td>
+<td style="text-align:right">14</td>
+<td><code>ranked</code> <code>[(-1, 1, -4, -4), (-1, 0, 1, -1)]</code> → <code>[(-1, 1, -4, -4), (-1, 0, 1, -1), (-2, 0, 5, -5)]</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">28</td>
+<td style="text-align:right">8</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">29</td>
+<td style="text-align:right">9</td>
+<td><code>value</code> <code>-5</code> → <code>-2</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">30</td>
+<td style="text-align:right">10</td>
+<td><code>remainder</code> <code>-2</code> → <code>2</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">31</td>
+<td style="text-align:right">11</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">32</td>
+<td style="text-align:right">12</td>
+<td><code>remainder</code> <code>2</code> → <code>-2</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">33</td>
+<td style="text-align:right">13</td>
+<td><code>odd</code> <code>True</code> → <code>False</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">34</td>
+<td style="text-align:right">14</td>
+<td><code>ranked</code> <code>[(-1, 1, -4, -4), (-1, 0, 1, -1), (-2, 0, 5, -5)]</code> → <code>[(-1, 1, -4, -4), (-1, 0, 1, -1), (-2, 0, 5, -5), (-2, 1, -2, -2)]</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">35</td>
+<td style="text-align:right">8</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">36</td>
+<td style="text-align:right">9</td>
+<td><code>value</code> <code>-2</code> → <code>3</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">37</td>
+<td style="text-align:right">10</td>
+<td><code>remainder</code> <code>-2</code> → <code>0</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">38</td>
+<td style="text-align:right">11</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">39</td>
+<td style="text-align:right">13</td>
+<td><code>odd</code> <code>False</code> → <code>True</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">40</td>
+<td style="text-align:right">14</td>
+<td><code>ranked</code> <code>[(-1, 1, -4, -4), (-1, 0, 1, -1), (-2, 0, 5, -5), (-2, 1, -2, -2)]</code> → <code>[(-1, 1, -4, -4), (-1, 0, 1, -1), (-2, 0, 5, -5), (-2, 1, -2, -2), (0, 0, -3, 3)]</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">41</td>
+<td style="text-align:right">8</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">42</td>
+<td style="text-align:right">9</td>
+<td><code>value</code> <code>3</code> → <code>6</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">43</td>
+<td style="text-align:right">10</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">44</td>
+<td style="text-align:right">11</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">45</td>
+<td style="text-align:right">13</td>
+<td><code>odd</code> <code>True</code> → <code>False</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">46</td>
+<td style="text-align:right">14</td>
+<td><code>ranked</code> <code>[(-1, 1, -4, -4), (-1, 0, 1, -1), (-2, 0, 5, -5), (-2, 1, -2, -2), (0, 0, -3, 3)]</code> → <code>[(-1, 1, -4, -4), (-1, 0, 1, -1), (-2, 0, 5, -5), (-2, 1, -2, -2), (0, 0, -3, 3), (0, 1, 6, 6)]</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">47</td>
+<td style="text-align:right">8</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">48</td>
+<td style="text-align:right">9</td>
+<td><code>value</code> <code>6</code> → <code>9</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">49</td>
+<td style="text-align:right">10</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">50</td>
+<td style="text-align:right">11</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">51</td>
+<td style="text-align:right">13</td>
+<td><code>odd</code> <code>False</code> → <code>True</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">52</td>
+<td style="text-align:right">14</td>
+<td><code>ranked</code> <code>[(-1, 1, -4, -4), (-1, 0, 1, -1), (-2, 0, 5, -5), (-2, 1, -2, -2), (0, 0, -3, 3), (0, 1, 6, 6)]</code> → <code>[(-1, 1, -4, -4), (-1, 0, 1, -1), (-2, 0, 5, -5), (-2, 1, -2, -2), (0, 0, -3, 3), (0, 1, 6, 6), (0, 0, -9, 9)]</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">53</td>
+<td style="text-align:right">8</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">54</td>
+<td style="text-align:right">9</td>
+<td><code>value</code> <code>9</code> → <code>0</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">55</td>
+<td style="text-align:right">10</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">56</td>
+<td style="text-align:right">11</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">57</td>
+<td style="text-align:right">13</td>
+<td><code>odd</code> <code>True</code> → <code>False</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">58</td>
+<td style="text-align:right">14</td>
+<td><code>ranked</code> <code>[(-1, 1, -4, -4), (-1, 0, 1, -1), (-2, 0, 5, -5), (-2, 1, -2, -2), (0, 0, -3, 3), (0, 1, 6, 6), (0, 0, -9, 9)]</code> → <code>[(-1, 1, -4, -4), (-1, 0, 1, -1), (-2, 0, 5, -5), (-2, 1, -2, -2), (0, 0, -3, 3), (0, 1, 6, 6), (0, 0, -9, 9), (⋯</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">59</td>
+<td style="text-align:right">8</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">60</td>
+<td style="text-align:right">15</td>
+<td><code>ranked</code> <code>[(-1, 1, -4, -4), (-1, 0, 1, -1), (-2, 0, 5, -5), (-2, 1, -2, -2), (0, 0, -3, 3), (0, 1, 6, 6), (0, 0, -9, 9), (⋯</code> → <code>[(-2, 0, 5, -5), (-2, 1, -2, -2), (-1, 0, 1, -1), (-1, 1, -4, -4), (0, 0, -9, 9), (0, 0, -3, 3), (0, 1, 0, 0), (⋯</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">61</td>
+<td style="text-align:right">16</td>
+<td>進入區塊，<code>value</code> <code>0</code> → <code>-5</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">62</td>
+<td style="text-align:right">17</td>
+<td>追蹤中的值維持原樣</td>
+<td><code>'-5\n'</code></td>
+</tr>
+<tr>
+<td style="text-align:right">63</td>
+<td style="text-align:right">16</td>
+<td>進入區塊，<code>value</code> <code>-5</code> → <code>-2</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">64</td>
+<td style="text-align:right">17</td>
+<td>追蹤中的值維持原樣</td>
+<td><code>'-2\n'</code></td>
+</tr>
+<tr>
+<td style="text-align:right">65</td>
+<td style="text-align:right">16</td>
+<td>進入區塊，<code>value</code> <code>-2</code> → <code>-1</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">66</td>
+<td style="text-align:right">17</td>
+<td>追蹤中的值維持原樣</td>
+<td><code>'-1\n'</code></td>
+</tr>
+<tr>
+<td style="text-align:right">67</td>
+<td style="text-align:right">16</td>
+<td>進入區塊，<code>value</code> <code>-1</code> → <code>-4</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">68</td>
+<td style="text-align:right">17</td>
+<td>追蹤中的值維持原樣</td>
+<td><code>'-4\n'</code></td>
+</tr>
+<tr>
+<td style="text-align:right">69</td>
+<td style="text-align:right">16</td>
+<td>進入區塊，<code>value</code> <code>-4</code> → <code>9</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">70</td>
+<td style="text-align:right">17</td>
+<td>追蹤中的值維持原樣</td>
+<td><code>'9\n'</code></td>
+</tr>
+<tr>
+<td style="text-align:right">71</td>
+<td style="text-align:right">16</td>
+<td>進入區塊，<code>value</code> <code>9</code> → <code>3</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">72</td>
+<td style="text-align:right">17</td>
+<td>追蹤中的值維持原樣</td>
+<td><code>'3\n'</code></td>
+</tr>
+<tr>
+<td style="text-align:right">73</td>
+<td style="text-align:right">16</td>
+<td>進入區塊，<code>value</code> <code>3</code> → <code>0</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">74</td>
+<td style="text-align:right">17</td>
+<td>追蹤中的值維持原樣</td>
+<td><code>'0\n'</code></td>
+</tr>
+<tr>
+<td style="text-align:right">75</td>
+<td style="text-align:right">16</td>
+<td>進入區塊，<code>value</code> <code>0</code> → <code>6</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">76</td>
+<td style="text-align:right">17</td>
+<td>追蹤中的值維持原樣</td>
+<td><code>'6\n'</code></td>
+</tr>
+<tr>
+<td style="text-align:right">77</td>
+<td style="text-align:right">16</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">78</td>
+<td style="text-align:right">2</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">79</td>
+<td style="text-align:right">3</td>
+<td><code>n</code> <code>8</code> → <code>0</code>，<code>modulus</code> <code>3</code> → <code>0</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">80</td>
+<td style="text-align:right">4</td>
+<td>追蹤中的值維持原樣</td>
+<td><code>'0 0\n'</code></td>
+</tr>
+<tr>
+<td style="text-align:right">81</td>
+<td style="text-align:right">5</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">82</td>
+<td style="text-align:right">6</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<h2 id="pitfalls">常見錯誤</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
+<thead>
+<tr>
+<th>容易寫錯的做法</th>
+<th>反例</th>
+<th>為什麼會錯</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>直接使用 value % M</td>
+<td>-4 和 3</td>
+<td>Python 給 2，題目規則要 −1。</td>
+</tr>
+<tr>
+<td>所有同餘數的數都升冪</td>
+<td>同餘數 9、3</td>
+<td>奇數兩兩比較時，大的要在前。</td>
+</tr>
+</tbody>
+</table></div>
+</div></div>
+      <nav class="lesson-nav" aria-label="切換題目"><a href="c082.html">← 上一題</a><a href="b304.html">下一題 →</a></nav>
+      </article></main>
+  <footer><div class="container">APCS Python <span>·</span> ZeroJudge UVa 練習</div></footer>
+</body>
+</html>

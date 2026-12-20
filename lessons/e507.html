@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="APCS Python 與 ZeroJudge UVa 教材，逐行讀程式、追蹤輸入輸出。">
+  <meta name="description" content="APCS Python 與 ZeroJudge UVa 共 50 題，從開發基礎走到圖搜尋與動態規劃。">
   <title>字元重複次數與雙列配對｜APCS Python</title>
   <link rel="stylesheet" href="../course.css">
   <script defer src="../course.js"></script>
@@ -11,23 +11,26 @@
 <body class="reading">
   <a class="skip" href="#main">跳到內容</a>
   <header class="top"><div class="container top-inner">
-    <a class="brand" href="../index.html"><span aria-hidden="true">[ ]</span> APCS Python</a>
+    <a class="brand" href="../index.html"><span class="brand-initial" aria-hidden="true">AP</span> APCS Python</a>
     <nav aria-label="網站導覽">
       <a href="../index.html#curriculum">題目目錄</a>
+      <a href="../index.html#advanced">進階 30 題</a>
       <a href="https://zerojudge.tw/Problems?tabid=UVA">ZeroJudge 題庫<span aria-hidden="true"> ↗</span></a>
     </nav>
   </div></header>
   <main id="main"><article class="container article">
       <header class="article-header">
         <a class="back" href="../index.html#curriculum">← 題目目錄</a>
-        <p class="overline">14／20 · 串列與字串</p>
+        <p class="overline">LESSON 14 / 50 · 串列與字串</p>
         <h1>字元重複次數與雙列配對</h1>
         <p class="full-title">Common Permutation</p>
         <div class="article-meta"><span>Foundation L10</span>
         <a href="https://zerojudge.tw/ShowProblem?problemid=e507">ZeroJudge e507 ↗</a>
         <span>正式評測 AC</span></div>
       </header>
-      <div class="lesson-text"><h2>讀題</h2>
+      <div class="lesson-layout"><aside><nav class="lesson-toc" aria-label="本題內容">
+      <strong>本題內容</strong><a href="#problem">讀題</a><a href="#approach">解題策略</a><a href="#practice">先自己試</a><a href="#python">Python 3 完整程式</a><a href="#line-by-line">逐行說明</a><a href="#trace">逐步執行</a><a href="#pitfalls">常見錯誤</a></nav></aside>
+      <div class="lesson-text"><h2 id="problem">讀題</h2>
 <p>找出最長的小寫字串，使它的字母重排後可以各自在兩個原字串中形成子序列。若有多種排列，輸出字典順序最小者。</p>
 <ul>
 <li><strong>輸入</strong>　每兩列是一組，依序給字串 a、b，各最多 1000 個小寫字母。讀到 EOF。空的字串列也必須保留在其原本的配對位置。</li>
@@ -42,16 +45,16 @@ abac
 <p>預期輸出</p>
 <pre><code>aab
 </code></pre>
-<h2>解題策略</h2>
+<h2 id="approach">解題策略</h2>
 <p>對單一字母，兩邊都能提供的份數上限是兩個次數的較小值。選好份數後，可依各原字串的出現順序取出，滿足可重排成子序列的條件。把所有字母的上限用滿會最長，再依 a 到 z 拼接便得最小字典序。</p>
 <p><strong>複雜度</strong>　a、b 的長度為 n、m。對固定 26 個字母掃描，時間 O(26(n+m))，若答案長 k，額外空間 O(k+26)。</p>
-<h2>先自己試</h2>
+<h2 id="practice">先自己試</h2>
 <p>第一個字串是 <code>cdccd</code>，第二個是 <code>dcc</code>，輸出什麼？</p>
 <details>
 <summary>展開練習解答</summary>
 <p>共同最多有 2 個 c、1 個 d，字典順序最小的排列是 <code>ccd</code>。</p>
 </details>
-<h2>Python 3 完整程式</h2>
+<h2 id="python">Python 3 完整程式</h2>
 <div class="code-block"><div class="code-heading"><span>Python 3</span><button type="button" class="copy-code" hidden>複製程式</button></div><pre><code class="python"><span class="kn">from</span><span class="w"> </span><span class="nn">sys</span><span class="w"> </span><span class="kn">import</span> <span class="n">stdin</span>
 <span class="n">alphabet</span> <span class="o">=</span> <span class="s2">&quot;abcdefghijklmnopqrstuvwxyz&quot;</span>
 <span class="k">for</span> <span class="n">first_line</span> <span class="ow">in</span> <span class="n">stdin</span><span class="p">:</span>
@@ -64,7 +67,7 @@ abac
             <span class="n">parts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">letter</span> <span class="o">*</span> <span class="n">copies</span><span class="p">)</span>
     <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;&quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">parts</span><span class="p">))</span>
 </code></pre></div>
-<h2>逐行說明</h2>
+<h2 id="line-by-line">逐行說明</h2>
 <div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
 <thead>
 <tr>
@@ -131,7 +134,7 @@ abac
 </tr>
 </tbody>
 </table></div>
-<h2>逐步執行</h2>
+<h2 id="trace">逐步執行</h2>
 <p>用上面的自編輸入實際執行同一支程式。表中的狀態是該行<strong>執行後</strong>的變化，
 箭頭左、右分別是舊值、新值。進入或跳過區塊表示下一步是否走到該條件或迴圈的主體，
 輸出欄的 <code>\n</code> 代表換行。遇到長串列時只列出有助於追蹤的摘要。</p>
@@ -684,7 +687,7 @@ abac
 </tbody>
 </table></div>
 </details>
-<h2>常見錯誤</h2>
+<h2 id="pitfalls">常見錯誤</h2>
 <div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
 <thead>
 <tr>
@@ -706,7 +709,7 @@ abac
 </tr>
 </tbody>
 </table></div>
-</div>
+</div></div>
       <nav class="lesson-nav" aria-label="切換題目"><a href="d235.html">← 上一題</a><a href="c044.html">下一題 →</a></nav>
       </article></main>
   <footer><div class="container">APCS Python <span>·</span> ZeroJudge UVa 練習</div></footer>

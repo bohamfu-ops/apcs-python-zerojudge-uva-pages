@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="APCS Python 與 ZeroJudge UVa 共 50 題，從開發基礎走到圖搜尋與動態規劃。">
+  <title>排序分組與折扣貪心｜APCS Python</title>
+  <link rel="stylesheet" href="../course.css">
+  <script defer src="../course.js"></script>
+</head>
+<body class="reading">
+  <a class="skip" href="#main">跳到內容</a>
+  <header class="top"><div class="container top-inner">
+    <a class="brand" href="../index.html"><span class="brand-initial" aria-hidden="true">AP</span> APCS Python</a>
+    <nav aria-label="網站導覽">
+      <a href="../index.html#curriculum">題目目錄</a>
+      <a href="../index.html#advanced">進階 30 題</a>
+      <a href="https://zerojudge.tw/Problems?tabid=UVA">ZeroJudge 題庫<span aria-hidden="true"> ↗</span></a>
+    </nav>
+  </div></header>
+  <main id="main"><article class="container article">
+      <header class="article-header">
+        <a class="back" href="../index.html#curriculum">← 題目目錄</a>
+        <p class="overline">LESSON 43 / 50 · 貪心與排序</p>
+        <h1>排序分組與折扣貪心</h1>
+        <p class="full-title">Shopaholic</p>
+        <div class="article-meta"><span>Foundation L09 後延伸</span>
+        <a href="https://zerojudge.tw/ShowProblem?problemid=d150">ZeroJudge d150 ↗</a>
+        <span>正式評測 AC</span></div>
+      </header>
+      <div class="lesson-layout"><aside><nav class="lesson-toc" aria-label="本題內容">
+      <strong>本題內容</strong><a href="#problem">讀題</a><a href="#approach">解題策略</a><a href="#practice">先自己試</a><a href="#python">Python 3 完整程式</a><a href="#line-by-line">逐行說明</a><a href="#trace">逐步執行</a><a href="#pitfalls">常見錯誤</a></nav></aside>
+      <div class="lesson-text"><h2 id="problem">讀題</h2>
+<p>每三件商品可免付其中最便宜的一件，求任意分組時最高可省多少。</p>
+<ul>
+<li><strong>輸入</strong>　首列 t（最多 20），每組先給件數 n（最多 20000），再輸入 n 個價格。</li>
+<li><strong>輸出</strong>　每組印最大折扣總額。</li>
+</ul>
+<h3>先在紙上算</h3>
+<p>90、80、70、60、50、40 最佳兩組分別省 70、40，合計 110。</p>
+<p>自編輸入</p>
+<pre><code>1
+6
+60 40 90 80 50 70
+</code></pre>
+<p>預期輸出</p>
+<pre><code>110
+</code></pre>
+<h2 id="approach">解題策略</h2>
+<p>把價格由高到低排，每三件打一組，第三件免費。第 k 個最昂貴的免費品要有至少 3k 件商品不比它便宜，因此最多是排序後第 3k 件；這種分法恰好達到每個上界。</p>
+<p><strong>複雜度</strong>　排序 O(n log n)，取每三件中的折扣 O(n)，額外空間 O(n)。</p>
+<h2 id="practice">先自己試</h2>
+<p>若共有 8 件商品，最多免付幾件？</p>
+<details>
+<summary>展開練習解答</summary>
+<p>兩件。每件免費商品至少消耗完整的三件一組。</p>
+</details>
+<h2 id="python">Python 3 完整程式</h2>
+<div class="code-block"><div class="code-heading"><span>Python 3</span><button type="button" class="copy-code" hidden>複製程式</button></div><pre><code class="python"><span class="kn">from</span><span class="w"> </span><span class="nn">itertools</span><span class="w"> </span><span class="kn">import</span> <span class="n">islice</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sys</span><span class="w"> </span><span class="kn">import</span> <span class="n">stdin</span>
+<span class="n">tokens</span> <span class="o">=</span> <span class="nb">map</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="n">stdin</span><span class="o">.</span><span class="n">buffer</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">split</span><span class="p">())</span>
+<span class="n">cases</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">tokens</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">cases</span><span class="p">):</span>
+    <span class="n">count</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">tokens</span><span class="p">)</span>
+    <span class="n">prices</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">islice</span><span class="p">(</span><span class="n">tokens</span><span class="p">,</span> <span class="n">count</span><span class="p">),</span> <span class="n">reverse</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">saved</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">prices</span><span class="p">[</span><span class="mi">2</span><span class="p">::</span><span class="mi">3</span><span class="p">])</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">saved</span><span class="p">)</span>
+</code></pre></div>
+<h2 id="line-by-line">逐行說明</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
+<thead>
+<tr>
+<th style="text-align:right">行號</th>
+<th>程式碼</th>
+<th>這行做什麼、為什麼需要</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td><code>from itertools import islice</code></td>
+<td>逐組拿出指定數量的價格欄位。</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td><code>from sys import stdin</code></td>
+<td>以緩衝輸入處理較多的商品資料。</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td><code>tokens = map(int, stdin.buffer.read().split())</code></td>
+<td>每個欄位是整數，先切開再在需要時轉換。</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td><code>cases = next(tokens)</code></td>
+<td>第一個欄位是測試筆數。</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td><code>for _ in range(cases):</code></td>
+<td>各組價格及折扣分開計算。</td>
+</tr>
+<tr>
+<td style="text-align:right">6</td>
+<td><code>count = next(tokens)</code></td>
+<td>讀出當前商品數。</td>
+</tr>
+<tr>
+<td style="text-align:right">7</td>
+<td><code>prices = sorted(islice(tokens, count), reverse=True)</code></td>
+<td>取本組價格，由高到低排序以組成三件一組。</td>
+</tr>
+<tr>
+<td style="text-align:right">8</td>
+<td><code>saved = sum(prices[2::3])</code></td>
+<td>從索引 2 開始，步長 3，挑每組第三件免費品。</td>
+</tr>
+<tr>
+<td style="text-align:right">9</td>
+<td><code>print(saved)</code></td>
+<td>把所有免費品價格相加後印出。</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="trace">逐步執行</h2>
+<p>用上面的自編輸入實際執行同一支程式。表中的狀態是該行<strong>執行後</strong>的變化，
+箭頭左、右分別是舊值、新值。進入或跳過區塊表示下一步是否走到該條件或迴圈的主體，
+輸出欄的 <code>\n</code> 代表換行。遇到長串列時只列出有助於追蹤的摘要。</p>
+<details>
+<summary>展開完整追蹤（10 步）</summary>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
+<thead>
+<tr>
+<th style="text-align:right">步驟</th>
+<th style="text-align:right">行號</th>
+<th>區塊選擇與變數變化</th>
+<th>本步新增輸出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td style="text-align:right">1</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td style="text-align:right">2</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td style="text-align:right">3</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td style="text-align:right">4</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td style="text-align:right">5</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">6</td>
+<td style="text-align:right">6</td>
+<td><code>count</code> <code>6</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">7</td>
+<td style="text-align:right">7</td>
+<td><code>prices</code> <code>[90, 80, 70, 60, 50, 40]</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">8</td>
+<td style="text-align:right">8</td>
+<td><code>saved</code> <code>110</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">9</td>
+<td style="text-align:right">9</td>
+<td>追蹤中的值維持原樣</td>
+<td><code>'110\n'</code></td>
+</tr>
+<tr>
+<td style="text-align:right">10</td>
+<td style="text-align:right">5</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<h2 id="pitfalls">常見錯誤</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
+<thead>
+<tr>
+<th>容易寫錯的做法</th>
+<th>反例</th>
+<th>為什麼會錯</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>升冪後也取每組第三件</td>
+<td>60、70、80</td>
+<td>免費的一定是 60，取第三欄 80 不符方案。</td>
+</tr>
+<tr>
+<td>將剩下不足三件也折扣</td>
+<td>兩件 400、300</td>
+<td>還沒有達到優惠條件。</td>
+</tr>
+</tbody>
+</table></div>
+</div></div>
+      <nav class="lesson-nav" aria-label="切換題目"><a href="a465.html">← 上一題</a><a href="a673.html">下一題 →</a></nav>
+      </article></main>
+  <footer><div class="container">APCS Python <span>·</span> ZeroJudge UVa 練習</div></footer>
+</body>
+</html>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="APCS Python 與 ZeroJudge UVa 教材，逐行讀程式、追蹤輸入輸出。">
+  <meta name="description" content="APCS Python 與 ZeroJudge UVa 共 50 題，從開發基礎走到圖搜尋與動態規劃。">
   <title>實作練習｜APCS Python</title>
   <link rel="stylesheet" href="course.css">
   <script defer src="course.js"></script>
@@ -11,26 +11,30 @@
 <body>
   <a class="skip" href="#main">跳到內容</a>
   <header class="top"><div class="container top-inner">
-    <a class="brand" href="index.html"><span aria-hidden="true">[ ]</span> APCS Python</a>
+    <a class="brand" href="index.html"><span class="brand-initial" aria-hidden="true">AP</span> APCS Python</a>
     <nav aria-label="網站導覽">
       <a href="index.html#curriculum">題目目錄</a>
+      <a href="index.html#advanced">進階 30 題</a>
       <a href="https://zerojudge.tw/Problems?tabid=UVA">ZeroJudge 題庫<span aria-hidden="true"> ↗</span></a>
     </nav>
   </div></header>
   <main id="main"><section class="hero"><div class="container hero-inner">
-      <div class="hero-copy"><p class="overline">ZeroJudge UVa · Python 3</p>
-      <h1>APCS <em>實作練習</em></h1>
-      <p class="hero-summary">20 題由淺入深。先手算範例，再用逐行說明追蹤變數、分支和輸出。</p>
-      <a href="lessons/d226.html" class="start">從第一題開始 <span aria-hidden="true">→</span></a></div>
-      <div class="steps" aria-label="練習流程"><ol>
-        <li><span>01</span><strong>讀題</strong><small>確認輸入與輸出</small></li>
-        <li><span>02</span><strong>手算</strong><small>用小例子建立解法</small></li>
-        <li><span>03</span><strong>跑程式</strong><small>查看逐行變化</small></li>
-      </ol></div>
+      <div><p class="overline">PYTHON 3 / ZEROJUDGE UVA</p>
+      <h1><span>APCS</span><em>實作題解</em></h1>
+      <p class="hero-summary">從讀懂題目、逐行追蹤 Python，到獨立寫出圖搜尋與動態規劃。</p>
+      <div class="hero-actions"><a href="lessons/d226.html" class="start">從第一題開始 <span aria-hidden="true">→</span></a>
+      <a href="lessons/a743.html" class="jump">接續第 21 題 <span aria-hidden="true">→</span></a></div></div>
+      <aside class="course-card" aria-label="課程範圍">
+        <div class="course-card-primary"><strong>50</strong><span>道 UVa 題解</span></div>
+        <dl><div><dt>基礎與銜接</dt><dd>01–20</dd></div>
+        <div><dt>進階實作</dt><dd>21–50</dd></div></dl>
+        <p class="judge-summary">ZeroJudge 正式評測 50／50 題 AC</p>
+      </aside>
     </div></section>
     <section class="container curriculum" id="curriculum">
-      <div class="index-heading"><h2>題目目錄</h2><p class="judge-summary">ZeroJudge 正式評測 20／20 題 AC</p>
-      <nav aria-label="選擇單元"><a href="#group-1">基礎</a><a href="#group-2">整數與模擬</a><a href="#group-3">串列與字串</a><a href="#group-4">網格</a><a href="#group-5">挑戰選修</a></nav></div>
+      <div class="index-heading"><h2>題目目錄</h2>
+      <nav aria-label="選擇單元"><a href="#group-1">基礎</a><a href="#group-2">整數與模擬</a><a href="#group-3">串列與字串</a><a href="#group-4">網格</a><a href="#group-5">挑戰選修</a><a href="#group-6">字典與資料整理</a><a href="#group-7">進階模擬</a><a href="#group-8">堆疊與佇列</a><a href="#group-9">圖搜尋</a><a href="#group-10">貪心與排序</a><a href="#group-11">動態規劃</a></nav></div>
+      <div class="track-intro"><span>01—20</span><h2>基礎與銜接</h2></div>
       <section class="unit" id="group-1">
           <div class="unit-heading"><h2>基礎</h2><p>讀入、比較與迴圈</p></div>
           <ol><li><a href="lessons/d226.html">
@@ -121,6 +125,140 @@
               <span class="number">20</span><span class="question">
               <strong>等差和與二分查找日期</strong><span>e555 · The Hotel with Infinite Rooms</span>
               </span><span class="foundation">L06、L12 後延伸</span>
+              <span class="arrow" aria-hidden="true">→</span></a></li></ol></section>
+      <div class="track-intro" id="advanced"><span>21—50</span><h2>進階實作</h2></div>
+      <section class="unit" id="group-6">
+          <div class="unit-heading"><h2>字典與資料整理</h2><p>文字編碼、頻率與中位數</p></div>
+          <ol><li><a href="lessons/a743.html">
+              <span class="number">21</span><span class="question">
+              <strong>字典計數與字典序輸出</strong><span>a743 · List of Conquests</span>
+              </span><span class="foundation">L10 後延伸</span>
+              <span class="arrow" aria-hidden="true">→</span></a></li><li><a href="lessons/c012.html">
+              <span class="number">22</span><span class="question">
+              <strong>多鍵排序與 ASCII 計數</strong><span>c012 · Tell me the frequencies!</span>
+              </span><span class="foundation">L10、L12 後延伸</span>
+              <span class="arrow" aria-hidden="true">→</span></a></li><li><a href="lessons/e641.html">
+              <span class="number">23</span><span class="question">
+              <strong>字元分類與相鄰狀態</strong><span>e641 · Soundex</span>
+              </span><span class="foundation">L10 後延伸</span>
+              <span class="arrow" aria-hidden="true">→</span></a></li><li><a href="lessons/e606.html">
+              <span class="number">24</span><span class="question">
+              <strong>兩個中位數與最小距離區間</strong><span>e606 · A mid-summer nights dream</span>
+              </span><span class="foundation">L09、L12 後延伸</span>
+              <span class="arrow" aria-hidden="true">→</span></a></li><li><a href="lessons/c010.html">
+              <span class="number">25</span><span class="question">
+              <strong>逐筆插入與前綴中位數</strong><span>c010 · What is the Median?</span>
+              </span><span class="foundation">L09、L12 後延伸</span>
+              <span class="arrow" aria-hidden="true">→</span></a></li></ol></section><section class="unit" id="group-7">
+          <div class="unit-heading"><h2>進階模擬</h2><p>循環、方向與複合排序</p></div>
+          <ol><li><a href="lessons/c006.html">
+              <span class="number">26</span><span class="question">
+              <strong>取餘數模擬轉盤</strong><span>c006 · Combination Lock</span>
+              </span><span class="foundation">L04、L06 延伸</span>
+              <span class="arrow" aria-hidden="true">→</span></a></li><li><a href="lessons/c015.html">
+              <span class="number">27</span><span class="question">
+              <strong>反轉、相加與至少一次迴圈</strong><span>c015 · Reverse and Add</span>
+              </span><span class="foundation">L06、L10 延伸</span>
+              <span class="arrow" aria-hidden="true">→</span></a></li><li><a href="lessons/e516.html">
+              <span class="number">28</span><span class="question">
+              <strong>骰子面與同步交換</strong><span>e516 · Die Game</span>
+              </span><span class="foundation">L05、L06 延伸</span>
+              <span class="arrow" aria-hidden="true">→</span></a></li><li><a href="lessons/c082.html">
+              <span class="number">29</span><span class="question">
+              <strong>方向索引、越界與永久記號</strong><span>c082 · Mutant Flatworld Expolrers</span>
+              </span><span class="foundation">L06、L11 後延伸</span>
+              <span class="arrow" aria-hidden="true">→</span></a></li><li><a href="lessons/d750.html">
+              <span class="number">30</span><span class="question">
+              <strong>餘數、奇偶與三層排序鍵</strong><span>d750 · Sort! Sort!! and Sort!!!</span>
+              </span><span class="foundation">L09、L12 後延伸</span>
+              <span class="arrow" aria-hidden="true">→</span></a></li></ol></section><section class="unit" id="group-8">
+          <div class="unit-heading"><h2>堆疊與佇列</h2><p>括號、車廂與多容器</p></div>
+          <ol><li><a href="lessons/b304.html">
+              <span class="number">31</span><span class="question">
+              <strong>堆疊與巢狀括號</strong><span>b304 · Parentheses Balance</span>
+              </span><span class="foundation">L10 後延伸</span>
+              <span class="arrow" aria-hidden="true">→</span></a></li><li><a href="lessons/e155.html">
+              <span class="number">32</span><span class="question">
+              <strong>雙端佇列與牌堆循環</strong><span>e155 · Throwing cards away I</span>
+              </span><span class="foundation">L06 後延伸</span>
+              <span class="arrow" aria-hidden="true">→</span></a></li><li><a href="lessons/c123.html">
+              <span class="number">33</span><span class="question">
+              <strong>堆疊重排與火車進站</strong><span>c123 · Rails</span>
+              </span><span class="foundation">L09 後延伸</span>
+              <span class="arrow" aria-hidden="true">→</span></a></li><li><a href="lessons/e548.html">
+              <span class="number">34</span><span class="question">
+              <strong>平行模擬堆疊、佇列與最大堆</strong><span>e548 · I Can Guess the Data Structure!</span>
+              </span><span class="foundation">L12 後延伸</span>
+              <span class="arrow" aria-hidden="true">→</span></a></li><li><a href="lessons/c073.html">
+              <span class="number">35</span><span class="question">
+              <strong>多個堆疊與四種積木指令</strong><span>c073 · The Blocks Problem</span>
+              </span><span class="foundation">L11、L12 後延伸</span>
+              <span class="arrow" aria-hidden="true">→</span></a></li></ol></section><section class="unit" id="group-9">
+          <div class="unit-heading"><h2>圖搜尋</h2><p>連通塊、BFS 與著色</p></div>
+          <ol><li><a href="lessons/c129.html">
+              <span class="number">36</span><span class="question">
+              <strong>八方向連通區與堆疊搜尋</strong><span>c129 · Oil Deposits</span>
+              </span><span class="foundation">L11 後延伸</span>
+              <span class="arrow" aria-hidden="true">→</span></a></li><li><a href="lessons/d365.html">
+              <span class="number">37</span><span class="question">
+              <strong>四方向同色連通塊與頻率排名</strong><span>d365 · Rank the Languages</span>
+              </span><span class="foundation">L11 後延伸</span>
+              <span class="arrow" aria-hidden="true">→</span></a></li><li><a href="lessons/c117.html">
+              <span class="number">38</span><span class="question">
+              <strong>棋盤 BFS 與最短跳躍數</strong><span>c117 · Knight Moves</span>
+              </span><span class="foundation">L11、L12 後延伸</span>
+              <span class="arrow" aria-hidden="true">→</span></a></li><li><a href="lessons/d768.html">
+              <span class="number">39</span><span class="question">
+              <strong>無向圖與 BFS 二著色</strong><span>d768 · Bicoloring</span>
+              </span><span class="foundation">L12 後延伸</span>
+              <span class="arrow" aria-hidden="true">→</span></a></li><li><a href="lessons/c124.html">
+              <span class="number">40</span><span class="question">
+              <strong>三維 BFS 與樓層座標</strong><span>c124 · Dungeon Master</span>
+              </span><span class="foundation">L12 後延伸</span>
+              <span class="arrow" aria-hidden="true">→</span></a></li></ol></section><section class="unit" id="group-10">
+          <div class="unit-heading"><h2>貪心與排序</h2><p>雙指標、覆蓋與交換論證</p></div>
+          <ol><li><a href="lessons/e624.html">
+              <span class="number">41</span><span class="question">
+              <strong>雙指標與子序列匹配</strong><span>e624 · All in All</span>
+              </span><span class="foundation">L10 後延伸</span>
+              <span class="arrow" aria-hidden="true">→</span></a></li><li><a href="lessons/a465.html">
+              <span class="number">42</span><span class="question">
+              <strong>覆蓋區間與最左貪心</strong><span>a465 · Scarecrow</span>
+              </span><span class="foundation">L06 後延伸</span>
+              <span class="arrow" aria-hidden="true">→</span></a></li><li><a href="lessons/d150.html">
+              <span class="number">43</span><span class="question">
+              <strong>排序分組與折扣貪心</strong><span>d150 · Shopaholic</span>
+              </span><span class="foundation">L09 後延伸</span>
+              <span class="arrow" aria-hidden="true">→</span></a></li><li><a href="lessons/a673.html">
+              <span class="number">44</span><span class="question">
+              <strong>交換論證與精確分數排序</strong><span>a673 · Shoemaker&#x27;s Problem</span>
+              </span><span class="foundation">L12 後延伸</span>
+              <span class="arrow" aria-hidden="true">→</span></a></li><li><a href="lessons/a539.html">
+              <span class="number">45</span><span class="question">
+              <strong>相鄰交換與逆序對</strong><span>a539 · Flip Sort</span>
+              </span><span class="foundation">L08、L09 延伸</span>
+              <span class="arrow" aria-hidden="true">→</span></a></li></ol></section><section class="unit" id="group-11">
+          <div class="unit-heading"><h2>動態規劃</h2><p>背包、子序列與最大和</p></div>
+          <ol><li><a href="lessons/a540.html">
+              <span class="number">46</span><span class="question">
+              <strong>最大連續子段與 Kadane 狀態</strong><span>a540 · The jackpot</span>
+              </span><span class="foundation">L07、L12 後延伸</span>
+              <span class="arrow" aria-hidden="true">→</span></a></li><li><a href="lessons/d253.html">
+              <span class="number">47</span><span class="question">
+              <strong>完全背包與硬幣組合數</strong><span>d253 · Coin Change</span>
+              </span><span class="foundation">L12 後延伸</span>
+              <span class="arrow" aria-hidden="true">→</span></a></li><li><a href="lessons/f440.html">
+              <span class="number">48</span><span class="question">
+              <strong>同重量篩選與 0/1 背包</strong><span>f440 · SuperSale</span>
+              </span><span class="foundation">L12 後延伸</span>
+              <span class="arrow" aria-hidden="true">→</span></a></li><li><a href="lessons/c001.html">
+              <span class="number">49</span><span class="question">
+              <strong>最長共同子序列與滾動列</strong><span>c001 · Longest Common Subsequence</span>
+              </span><span class="foundation">L12 後延伸</span>
+              <span class="arrow" aria-hidden="true">→</span></a></li><li><a href="lessons/d206.html">
+              <span class="number">50</span><span class="question">
+              <strong>列帶壓縮與最大和子矩形</strong><span>d206 · Maximum Sum</span>
+              </span><span class="foundation">L11、L12 後延伸</span>
               <span class="arrow" aria-hidden="true">→</span></a></li></ol></section>
     </section></main>
   <footer><div class="container">APCS Python <span>·</span> ZeroJudge UVa 練習</div></footer>

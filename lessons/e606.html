@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="APCS Python 與 ZeroJudge UVa 共 50 題，從開發基礎走到圖搜尋與動態規劃。">
+  <title>兩個中位數與最小距離區間｜APCS Python</title>
+  <link rel="stylesheet" href="../course.css">
+  <script defer src="../course.js"></script>
+</head>
+<body class="reading">
+  <a class="skip" href="#main">跳到內容</a>
+  <header class="top"><div class="container top-inner">
+    <a class="brand" href="../index.html"><span class="brand-initial" aria-hidden="true">AP</span> APCS Python</a>
+    <nav aria-label="網站導覽">
+      <a href="../index.html#curriculum">題目目錄</a>
+      <a href="../index.html#advanced">進階 30 題</a>
+      <a href="https://zerojudge.tw/Problems?tabid=UVA">ZeroJudge 題庫<span aria-hidden="true"> ↗</span></a>
+    </nav>
+  </div></header>
+  <main id="main"><article class="container article">
+      <header class="article-header">
+        <a class="back" href="../index.html#curriculum">← 題目目錄</a>
+        <p class="overline">LESSON 24 / 50 · 字典與資料整理</p>
+        <h1>兩個中位數與最小距離區間</h1>
+        <p class="full-title">A mid-summer nights dream</p>
+        <div class="article-meta"><span>Foundation L09、L12 後延伸</span>
+        <a href="https://zerojudge.tw/ShowProblem?problemid=e606">ZeroJudge e606 ↗</a>
+        <span>正式評測 AC</span></div>
+      </header>
+      <div class="lesson-layout"><aside><nav class="lesson-toc" aria-label="本題內容">
+      <strong>本題內容</strong><a href="#problem">讀題</a><a href="#approach">解題策略</a><a href="#practice">先自己試</a><a href="#python">Python 3 完整程式</a><a href="#line-by-line">逐行說明</a><a href="#trace">逐步執行</a><a href="#pitfalls">常見錯誤</a></nav></aside>
+      <div class="lesson-text"><h2 id="problem">讀題</h2>
+<p>選整數 A 使所有值與 A 的絕對差總和最小。輸出最小的 A、原資料中能作為最優 A 的筆數、以及所有最優 A 的個數。</p>
+<ul>
+<li><strong>輸入</strong>　多組資料，每組先給 n（1 至 1000000），接下來 n 個非負整數，各小於 65536，讀到 EOF。</li>
+<li><strong>輸出</strong>　每組輸出三個數，依序是最優區間左端、落在該區間的資料數、最優整數總數。</li>
+</ul>
+<h3>先在紙上算</h3>
+<p>[1,1,5,7] 的中間兩數是 1 和 5。落在區間的三筆是 1、1、5，但可選的最優整數有 1 至 5 共五個。</p>
+<p>自編輸入</p>
+<pre><code>4
+1
+1
+5
+7
+</code></pre>
+<p>預期輸出</p>
+<pre><code>1 3 5
+</code></pre>
+<h2 id="approach">解題策略</h2>
+<p>排序後，把最遠的兩端配對。只要 A 介於該配對兩端，就能同時讓兩點距離和最小。最靠中心的一對限制出最窄區間，兩個端點就是中位數。用次數桶累加到中央的排名，避免逐個排序百萬筆。</p>
+<p><strong>複雜度</strong>　n 個資料、k 種值，時間 O(n+k log k)，計數表使用 O(k) 空間，整份緩衝輸入另需 O(B) 空間。</p>
+<h2 id="practice">先自己試</h2>
+<p>排序後兩個中央值都等於 8，但原本出現四個 8，後兩欄是什麼？</p>
+<details>
+<summary>展開練習解答</summary>
+<p>8 的四筆資料都算在第二欄；最優整數只有 8，所以後兩欄為 <code>4 1</code>。</p>
+</details>
+<h2 id="python">Python 3 完整程式</h2>
+<div class="code-block"><div class="code-heading"><span>Python 3</span><button type="button" class="copy-code" hidden>複製程式</button></div><pre><code class="python"><span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">Counter</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">itertools</span><span class="w"> </span><span class="kn">import</span> <span class="n">islice</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sys</span><span class="w"> </span><span class="kn">import</span> <span class="n">stdin</span>
+<span class="n">tokens</span> <span class="o">=</span> <span class="nb">map</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="n">stdin</span><span class="o">.</span><span class="n">buffer</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">split</span><span class="p">())</span>
+<span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">tokens</span><span class="p">:</span>
+    <span class="n">counts</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">(</span><span class="n">islice</span><span class="p">(</span><span class="n">tokens</span><span class="p">,</span> <span class="n">n</span><span class="p">))</span>
+    <span class="n">low_rank</span><span class="p">,</span> <span class="n">high_rank</span> <span class="o">=</span> <span class="p">(</span><span class="n">n</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">//</span> <span class="mi">2</span><span class="p">,</span> <span class="n">n</span> <span class="o">//</span> <span class="mi">2</span>
+    <span class="n">prefix</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">low</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">in_range</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">value</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">counts</span><span class="p">):</span>
+        <span class="n">prefix</span> <span class="o">+=</span> <span class="n">counts</span><span class="p">[</span><span class="n">value</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">low</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">prefix</span> <span class="o">&gt;</span> <span class="n">low_rank</span><span class="p">:</span>
+            <span class="n">low</span> <span class="o">=</span> <span class="n">value</span>
+        <span class="k">if</span> <span class="n">low</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">in_range</span> <span class="o">+=</span> <span class="n">counts</span><span class="p">[</span><span class="n">value</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">prefix</span> <span class="o">&gt;</span> <span class="n">high_rank</span><span class="p">:</span>
+            <span class="n">high</span> <span class="o">=</span> <span class="n">value</span>
+            <span class="k">break</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">low</span><span class="p">,</span> <span class="n">in_range</span><span class="p">,</span> <span class="n">high</span> <span class="o">-</span> <span class="n">low</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+</code></pre></div>
+<h2 id="line-by-line">逐行說明</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
+<thead>
+<tr>
+<th style="text-align:right">行號</th>
+<th>程式碼</th>
+<th>這行做什麼、為什麼需要</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td><code>from collections import Counter</code></td>
+<td>Counter 以資料值作為鍵並計次。</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td><code>from itertools import islice</code></td>
+<td>islice 可從同一個迭代器只消耗目前這組的 n 筆。</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td><code>from sys import stdin</code></td>
+<td>使用緩衝輸入降低大量資料逐列處理的開銷。</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td><code>tokens = map(int, stdin.buffer.read().split())</code></td>
+<td>依空白切成欄位，取用時才轉整數。</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td><code>for n in tokens:</code></td>
+<td>每輪先取得一組的筆數，剩下的欄位由 islice 消耗。</td>
+</tr>
+<tr>
+<td style="text-align:right">6</td>
+<td><code>counts = Counter(islice(tokens, n))</code></td>
+<td>每種數字只留一份次數，重複筆數仍保留。</td>
+</tr>
+<tr>
+<td style="text-align:right">7</td>
+<td><code>low_rank, high_rank = (n - 1) // 2, n // 2</code></td>
+<td>排名從 0 算；奇數兩者重合，偶數落在中間相鄰兩格。</td>
+</tr>
+<tr>
+<td style="text-align:right">8</td>
+<td><code>prefix = 0</code></td>
+<td>表示已經走過幾筆資料。走訪前為零筆。</td>
+</tr>
+<tr>
+<td style="text-align:right">9</td>
+<td><code>low = None</code></td>
+<td>尚未遇到含有左端排名的數值桶。</td>
+</tr>
+<tr>
+<td style="text-align:right">10</td>
+<td><code>in_range = 0</code></td>
+<td>只累加從左端桶到右端桶的原資料筆數。</td>
+</tr>
+<tr>
+<td style="text-align:right">11</td>
+<td><code>for value in sorted(counts):</code></td>
+<td>對不同數值升冪掃描，以次數模擬排序後的順序。</td>
+</tr>
+<tr>
+<td style="text-align:right">12</td>
+<td><code>prefix += counts[value]</code></td>
+<td>此桶處理完後，最後一筆排名是 prefix-1。</td>
+</tr>
+<tr>
+<td style="text-align:right">13</td>
+<td><code>if low is None and prefix &gt; low_rank:</code></td>
+<td>第一個累計超過左排名的桶就是左端。</td>
+</tr>
+<tr>
+<td style="text-align:right">14</td>
+<td><code>low = value</code></td>
+<td>記住最小的最優整數。</td>
+</tr>
+<tr>
+<td style="text-align:right">15</td>
+<td><code>if low is not None:</code></td>
+<td>進入最優區間後，整桶的資料值都在區間中。</td>
+</tr>
+<tr>
+<td style="text-align:right">16</td>
+<td><code>in_range += counts[value]</code></td>
+<td>包含重複值與端點的整桶次數。</td>
+</tr>
+<tr>
+<td style="text-align:right">17</td>
+<td><code>if prefix &gt; high_rank:</code></td>
+<td>掃到涵蓋右端排名的桶時，區間已完整。</td>
+</tr>
+<tr>
+<td style="text-align:right">18</td>
+<td><code>high = value</code></td>
+<td>此值是最大最優整數。</td>
+</tr>
+<tr>
+<td style="text-align:right">19</td>
+<td><code>break</code></td>
+<td>右端之外的值不用計入。</td>
+</tr>
+<tr>
+<td style="text-align:right">20</td>
+<td><code>print(low, in_range, high - low + 1)</code></td>
+<td>第三欄數含首尾的整數，因此需要加一。</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="trace">逐步執行</h2>
+<p>用上面的自編輸入實際執行同一支程式。表中的狀態是該行<strong>執行後</strong>的變化，
+箭頭左、右分別是舊值、新值。進入或跳過區塊表示下一步是否走到該條件或迴圈的主體，
+輸出欄的 <code>\n</code> 代表換行。遇到長串列時只列出有助於追蹤的摘要。</p>
+<details>
+<summary>展開完整追蹤（27 步）</summary>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
+<thead>
+<tr>
+<th style="text-align:right">步驟</th>
+<th style="text-align:right">行號</th>
+<th>區塊選擇與變數變化</th>
+<th>本步新增輸出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td style="text-align:right">1</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td style="text-align:right">2</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td style="text-align:right">3</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td style="text-align:right">4</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td style="text-align:right">5</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">6</td>
+<td style="text-align:right">6</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">7</td>
+<td style="text-align:right">7</td>
+<td><code>low_rank</code> <code>1</code>，<code>high_rank</code> <code>2</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">8</td>
+<td style="text-align:right">8</td>
+<td><code>prefix</code> <code>0</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">9</td>
+<td style="text-align:right">9</td>
+<td><code>low</code> <code>None</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">10</td>
+<td style="text-align:right">10</td>
+<td><code>in_range</code> <code>0</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">11</td>
+<td style="text-align:right">11</td>
+<td>進入區塊，<code>value</code> <code>1</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">12</td>
+<td style="text-align:right">12</td>
+<td><code>prefix</code> <code>0</code> → <code>2</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">13</td>
+<td style="text-align:right">13</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">14</td>
+<td style="text-align:right">14</td>
+<td><code>low</code> <code>None</code> → <code>1</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">15</td>
+<td style="text-align:right">15</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">16</td>
+<td style="text-align:right">16</td>
+<td><code>in_range</code> <code>0</code> → <code>2</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">17</td>
+<td style="text-align:right">17</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">18</td>
+<td style="text-align:right">11</td>
+<td>進入區塊，<code>value</code> <code>1</code> → <code>5</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">19</td>
+<td style="text-align:right">12</td>
+<td><code>prefix</code> <code>2</code> → <code>3</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">20</td>
+<td style="text-align:right">13</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">21</td>
+<td style="text-align:right">15</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">22</td>
+<td style="text-align:right">16</td>
+<td><code>in_range</code> <code>2</code> → <code>3</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">23</td>
+<td style="text-align:right">17</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">24</td>
+<td style="text-align:right">18</td>
+<td><code>high</code> <code>5</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">25</td>
+<td style="text-align:right">19</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">26</td>
+<td style="text-align:right">20</td>
+<td>追蹤中的值維持原樣</td>
+<td><code>'1 3 5\n'</code></td>
+</tr>
+<tr>
+<td style="text-align:right">27</td>
+<td style="text-align:right">5</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<h2 id="pitfalls">常見錯誤</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
+<thead>
+<tr>
+<th>容易寫錯的做法</th>
+<th>反例</th>
+<th>為什麼會錯</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>用平均當最小 A</td>
+<td>[1,1,5,7]</td>
+<td>平均為 3.5，題目第一欄要最小的最優值 1。</td>
+</tr>
+<tr>
+<td>第二欄印區間長度</td>
+<td>[1,1,5,7]</td>
+<td>原資料有三筆落在區間，第三欄才是五個可選整數。</td>
+</tr>
+</tbody>
+</table></div>
+</div></div>
+      <nav class="lesson-nav" aria-label="切換題目"><a href="e641.html">← 上一題</a><a href="c010.html">下一題 →</a></nav>
+      </article></main>
+  <footer><div class="container">APCS Python <span>·</span> ZeroJudge UVa 練習</div></footer>
+</body>
+</html>

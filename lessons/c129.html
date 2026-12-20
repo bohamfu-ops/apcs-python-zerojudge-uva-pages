@@ -1,0 +1,641 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="APCS Python 與 ZeroJudge UVa 共 50 題，從開發基礎走到圖搜尋與動態規劃。">
+  <title>八方向連通區與堆疊搜尋｜APCS Python</title>
+  <link rel="stylesheet" href="../course.css">
+  <script defer src="../course.js"></script>
+</head>
+<body class="reading">
+  <a class="skip" href="#main">跳到內容</a>
+  <header class="top"><div class="container top-inner">
+    <a class="brand" href="../index.html"><span class="brand-initial" aria-hidden="true">AP</span> APCS Python</a>
+    <nav aria-label="網站導覽">
+      <a href="../index.html#curriculum">題目目錄</a>
+      <a href="../index.html#advanced">進階 30 題</a>
+      <a href="https://zerojudge.tw/Problems?tabid=UVA">ZeroJudge 題庫<span aria-hidden="true"> ↗</span></a>
+    </nav>
+  </div></header>
+  <main id="main"><article class="container article">
+      <header class="article-header">
+        <a class="back" href="../index.html#curriculum">← 題目目錄</a>
+        <p class="overline">LESSON 36 / 50 · 圖搜尋</p>
+        <h1>八方向連通區與堆疊搜尋</h1>
+        <p class="full-title">Oil Deposits</p>
+        <div class="article-meta"><span>Foundation L11 後延伸</span>
+        <a href="https://zerojudge.tw/ShowProblem?problemid=c129">ZeroJudge c129 ↗</a>
+        <span>正式評測 AC</span></div>
+      </header>
+      <div class="lesson-layout"><aside><nav class="lesson-toc" aria-label="本題內容">
+      <strong>本題內容</strong><a href="#problem">讀題</a><a href="#approach">解題策略</a><a href="#practice">先自己試</a><a href="#python">Python 3 完整程式</a><a href="#line-by-line">逐行說明</a><a href="#trace">逐步執行</a><a href="#pitfalls">常見錯誤</a></nav></aside>
+      <div class="lesson-text"><h2 id="problem">讀題</h2>
+<p>找出由 @ 格子組成的連通塊數量。上下、左右、斜角八方向都算相鄰。</p>
+<ul>
+<li><strong>輸入</strong>　每組先給列數、欄數（各最多 100），再給 @ 或 * 的網格。0 0 結束。</li>
+<li><strong>輸出</strong>　每組輸出一個連通塊數。</li>
+</ul>
+<h3>先在紙上算</h3>
+<p>對角的兩個 @ 屬於同一塊。斜向走訪時不會把 * 加入堆疊。</p>
+<p>自編輸入</p>
+<pre><code>2 2
+@*
+*@
+0 0
+</code></pre>
+<p>預期輸出</p>
+<pre><code>1
+</code></pre>
+<h2 id="approach">解題策略</h2>
+<p>掃到未走訪的 @ 才新增一塊，並用堆疊擴張。某格推入時立刻改成 *，之後就不會被別的路重複加入。</p>
+<p><strong>複雜度</strong>　每格掃一次，搜尋只檢查固定八個方向，時間 O(列×欄)，空間 O(列×欄)。</p>
+<h2 id="practice">先自己試</h2>
+<p>在一列 <code>@@*@@</code> 裡，掃到第 2 個 @ 時會不會增加區域數？</p>
+<details>
+<summary>展開練習解答</summary>
+<p>不會。第一次從第 1 格出發已經沿同一列標記第 2 格。</p>
+</details>
+<h2 id="python">Python 3 完整程式</h2>
+<div class="code-block"><div class="code-heading"><span>Python 3</span><button type="button" class="copy-code" hidden>複製程式</button></div><pre><code class="python"><span class="kn">from</span><span class="w"> </span><span class="nn">sys</span><span class="w"> </span><span class="kn">import</span> <span class="n">stdin</span>
+<span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">stdin</span><span class="p">:</span>
+    <span class="n">rows</span><span class="p">,</span> <span class="n">cols</span> <span class="o">=</span> <span class="nb">map</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="n">line</span><span class="o">.</span><span class="n">split</span><span class="p">())</span>
+    <span class="k">if</span> <span class="n">rows</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">break</span>
+    <span class="n">grid</span> <span class="o">=</span> <span class="p">[</span><span class="nb">list</span><span class="p">(</span><span class="n">stdin</span><span class="o">.</span><span class="n">readline</span><span class="p">()</span><span class="o">.</span><span class="n">strip</span><span class="p">())</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">rows</span><span class="p">)]</span>
+    <span class="n">count</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">rows</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">cols</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">grid</span><span class="p">[</span><span class="n">r</span><span class="p">][</span><span class="n">c</span><span class="p">]</span> <span class="o">!=</span> <span class="s2">&quot;@&quot;</span><span class="p">:</span>
+                <span class="k">continue</span>
+            <span class="n">count</span> <span class="o">+=</span> <span class="mi">1</span>
+            <span class="n">stack</span> <span class="o">=</span> <span class="p">[(</span><span class="n">r</span><span class="p">,</span> <span class="n">c</span><span class="p">)]</span>
+            <span class="n">grid</span><span class="p">[</span><span class="n">r</span><span class="p">][</span><span class="n">c</span><span class="p">]</span> <span class="o">=</span> <span class="s2">&quot;*&quot;</span>
+            <span class="k">while</span> <span class="n">stack</span><span class="p">:</span>
+                <span class="n">row</span><span class="p">,</span> <span class="n">col</span> <span class="o">=</span> <span class="n">stack</span><span class="o">.</span><span class="n">pop</span><span class="p">()</span>
+                <span class="k">for</span> <span class="n">nr</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">row</span> <span class="o">-</span> <span class="mi">1</span><span class="p">),</span> <span class="nb">min</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">row</span> <span class="o">+</span> <span class="mi">2</span><span class="p">)):</span>
+                    <span class="k">for</span> <span class="n">nc</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">col</span> <span class="o">-</span> <span class="mi">1</span><span class="p">),</span> <span class="nb">min</span><span class="p">(</span><span class="n">cols</span><span class="p">,</span> <span class="n">col</span> <span class="o">+</span> <span class="mi">2</span><span class="p">)):</span>
+                        <span class="k">if</span> <span class="n">grid</span><span class="p">[</span><span class="n">nr</span><span class="p">][</span><span class="n">nc</span><span class="p">]</span> <span class="o">==</span> <span class="s2">&quot;@&quot;</span><span class="p">:</span>
+                            <span class="n">grid</span><span class="p">[</span><span class="n">nr</span><span class="p">][</span><span class="n">nc</span><span class="p">]</span> <span class="o">=</span> <span class="s2">&quot;*&quot;</span>
+                            <span class="n">stack</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">nr</span><span class="p">,</span> <span class="n">nc</span><span class="p">))</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">count</span><span class="p">)</span>
+</code></pre></div>
+<h2 id="line-by-line">逐行說明</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
+<thead>
+<tr>
+<th style="text-align:right">行號</th>
+<th>程式碼</th>
+<th>這行做什麼、為什麼需要</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td><code>from sys import stdin</code></td>
+<td>從同一串流讀取網格尺寸和列內容。</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td><code>for line in stdin:</code></td>
+<td>每次讀一張網格的表頭。</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td><code>rows, cols = map(int, line.split())</code></td>
+<td>取得列數、欄數以檢查座標。</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td><code>if rows == 0:</code></td>
+<td>停止列沒有網格資料可讀。</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td><code>break</code></td>
+<td>結束所有網格。</td>
+</tr>
+<tr>
+<td style="text-align:right">6</td>
+<td><code>grid = [list(stdin.readline().strip()) for _ in range(rows)]</code></td>
+<td>每列轉成可修改的字元串列。</td>
+</tr>
+<tr>
+<td style="text-align:right">7</td>
+<td><code>count = 0</code></td>
+<td>還沒有發現任何未走訪的區塊。</td>
+</tr>
+<tr>
+<td style="text-align:right">8</td>
+<td><code>for r in range(rows):</code></td>
+<td>依列掃過所有可能的搜尋起點。</td>
+</tr>
+<tr>
+<td style="text-align:right">9</td>
+<td><code>for c in range(cols):</code></td>
+<td>再在此列逐欄檢查。</td>
+</tr>
+<tr>
+<td style="text-align:right">10</td>
+<td><code>if grid[r][c] != &quot;@&quot;:</code></td>
+<td>水平掃描只從尚未標記的石油格開始。</td>
+</tr>
+<tr>
+<td style="text-align:right">11</td>
+<td><code>continue</code></td>
+<td>陸地或已搜尋的格不用重做。</td>
+</tr>
+<tr>
+<td style="text-align:right">12</td>
+<td><code>count += 1</code></td>
+<td>能遇到一個新起點就代表找到另一塊。</td>
+</tr>
+<tr>
+<td style="text-align:right">13</td>
+<td><code>stack = [(r, c)]</code></td>
+<td>開始對這一塊做深度優先搜尋。</td>
+</tr>
+<tr>
+<td style="text-align:right">14</td>
+<td><code>grid[r][c] = &quot;*&quot;</code></td>
+<td>起點進堆時即標記，避免鄰居回頭把它再推一次。</td>
+</tr>
+<tr>
+<td style="text-align:right">15</td>
+<td><code>while stack:</code></td>
+<td>尚有鄰格待擴張時繼續。</td>
+</tr>
+<tr>
+<td style="text-align:right">16</td>
+<td><code>row, col = stack.pop()</code></td>
+<td>取最近加入的待處理格。</td>
+</tr>
+<tr>
+<td style="text-align:right">17</td>
+<td><code>for nr in range(max(0, row - 1), min(rows, row + 2)):</code></td>
+<td>稍上、本列、稍下，並裁在界內。</td>
+</tr>
+<tr>
+<td style="text-align:right">18</td>
+<td><code>for nc in range(max(0, col - 1), min(cols, col + 2)):</code></td>
+<td>左、中、右欄同樣裁在界內。</td>
+</tr>
+<tr>
+<td style="text-align:right">19</td>
+<td><code>if grid[nr][nc] == &quot;@&quot;:</code></td>
+<td>中心已標記，只有未訪的相鄰石油格能進來。</td>
+</tr>
+<tr>
+<td style="text-align:right">20</td>
+<td><code>grid[nr][nc] = &quot;*&quot;</code></td>
+<td>先標記，這格只會進堆一次。</td>
+</tr>
+<tr>
+<td style="text-align:right">21</td>
+<td><code>stack.append((nr, nc))</code></td>
+<td>等之後再檢查這個格子的鄰居。</td>
+</tr>
+<tr>
+<td style="text-align:right">22</td>
+<td><code>print(count)</code></td>
+<td>整圖掃完，輸出連通塊個數。</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="trace">逐步執行</h2>
+<p>用上面的自編輸入實際執行同一支程式。表中的狀態是該行<strong>執行後</strong>的變化，
+箭頭左、右分別是舊值、新值。進入或跳過區塊表示下一步是否走到該條件或迴圈的主體，
+輸出欄的 <code>\n</code> 代表換行。遇到長串列時只列出有助於追蹤的摘要。</p>
+<details>
+<summary>展開完整追蹤（65 步）</summary>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
+<thead>
+<tr>
+<th style="text-align:right">步驟</th>
+<th style="text-align:right">行號</th>
+<th>區塊選擇與變數變化</th>
+<th>本步新增輸出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td style="text-align:right">1</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td style="text-align:right">2</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td style="text-align:right">3</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td style="text-align:right">4</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td style="text-align:right">6</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">6</td>
+<td style="text-align:right">6</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">7</td>
+<td style="text-align:right">6</td>
+<td><code>grid</code> <code>[['@', '*'], ['*', '@']]</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">8</td>
+<td style="text-align:right">7</td>
+<td><code>count</code> <code>0</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">9</td>
+<td style="text-align:right">8</td>
+<td>進入區塊，<code>r</code> <code>0</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">10</td>
+<td style="text-align:right">9</td>
+<td>進入區塊，<code>c</code> <code>0</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">11</td>
+<td style="text-align:right">10</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">12</td>
+<td style="text-align:right">12</td>
+<td><code>count</code> <code>0</code> → <code>1</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">13</td>
+<td style="text-align:right">13</td>
+<td><code>stack</code> <code>[(0, 0)]</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">14</td>
+<td style="text-align:right">14</td>
+<td><code>grid</code> <code>[['@', '*'], ['*', '@']]</code> → <code>[['*', '*'], ['*', '@']]</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">15</td>
+<td style="text-align:right">15</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">16</td>
+<td style="text-align:right">16</td>
+<td><code>stack</code> <code>[(0, 0)]</code> → <code>[]</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">17</td>
+<td style="text-align:right">17</td>
+<td>進入區塊，<code>nr</code> <code>0</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">18</td>
+<td style="text-align:right">18</td>
+<td>進入區塊，<code>nc</code> <code>0</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">19</td>
+<td style="text-align:right">19</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">20</td>
+<td style="text-align:right">18</td>
+<td>進入區塊，<code>nc</code> <code>0</code> → <code>1</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">21</td>
+<td style="text-align:right">19</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">22</td>
+<td style="text-align:right">18</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">23</td>
+<td style="text-align:right">17</td>
+<td>進入區塊，<code>nr</code> <code>0</code> → <code>1</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">24</td>
+<td style="text-align:right">18</td>
+<td>進入區塊，<code>nc</code> <code>1</code> → <code>0</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">25</td>
+<td style="text-align:right">19</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">26</td>
+<td style="text-align:right">18</td>
+<td>進入區塊，<code>nc</code> <code>0</code> → <code>1</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">27</td>
+<td style="text-align:right">19</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">28</td>
+<td style="text-align:right">20</td>
+<td><code>grid</code> <code>[['*', '*'], ['*', '@']]</code> → <code>[['*', '*'], ['*', '*']]</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">29</td>
+<td style="text-align:right">21</td>
+<td><code>stack</code> <code>[]</code> → <code>[(1, 1)]</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">30</td>
+<td style="text-align:right">18</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">31</td>
+<td style="text-align:right">17</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">32</td>
+<td style="text-align:right">15</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">33</td>
+<td style="text-align:right">16</td>
+<td><code>stack</code> <code>[(1, 1)]</code> → <code>[]</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">34</td>
+<td style="text-align:right">17</td>
+<td>進入區塊，<code>nr</code> <code>1</code> → <code>0</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">35</td>
+<td style="text-align:right">18</td>
+<td>進入區塊，<code>nc</code> <code>1</code> → <code>0</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">36</td>
+<td style="text-align:right">19</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">37</td>
+<td style="text-align:right">18</td>
+<td>進入區塊，<code>nc</code> <code>0</code> → <code>1</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">38</td>
+<td style="text-align:right">19</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">39</td>
+<td style="text-align:right">18</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">40</td>
+<td style="text-align:right">17</td>
+<td>進入區塊，<code>nr</code> <code>0</code> → <code>1</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">41</td>
+<td style="text-align:right">18</td>
+<td>進入區塊，<code>nc</code> <code>1</code> → <code>0</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">42</td>
+<td style="text-align:right">19</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">43</td>
+<td style="text-align:right">18</td>
+<td>進入區塊，<code>nc</code> <code>0</code> → <code>1</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">44</td>
+<td style="text-align:right">19</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">45</td>
+<td style="text-align:right">18</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">46</td>
+<td style="text-align:right">17</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">47</td>
+<td style="text-align:right">15</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">48</td>
+<td style="text-align:right">9</td>
+<td>進入區塊，<code>c</code> <code>0</code> → <code>1</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">49</td>
+<td style="text-align:right">10</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">50</td>
+<td style="text-align:right">11</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">51</td>
+<td style="text-align:right">9</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">52</td>
+<td style="text-align:right">8</td>
+<td>進入區塊，<code>r</code> <code>0</code> → <code>1</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">53</td>
+<td style="text-align:right">9</td>
+<td>進入區塊，<code>c</code> <code>1</code> → <code>0</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">54</td>
+<td style="text-align:right">10</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">55</td>
+<td style="text-align:right">11</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">56</td>
+<td style="text-align:right">9</td>
+<td>進入區塊，<code>c</code> <code>0</code> → <code>1</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">57</td>
+<td style="text-align:right">10</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">58</td>
+<td style="text-align:right">11</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">59</td>
+<td style="text-align:right">9</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">60</td>
+<td style="text-align:right">8</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">61</td>
+<td style="text-align:right">22</td>
+<td>追蹤中的值維持原樣</td>
+<td><code>'1\n'</code></td>
+</tr>
+<tr>
+<td style="text-align:right">62</td>
+<td style="text-align:right">2</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">63</td>
+<td style="text-align:right">3</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">64</td>
+<td style="text-align:right">4</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">65</td>
+<td style="text-align:right">5</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<h2 id="pitfalls">常見錯誤</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
+<thead>
+<tr>
+<th>容易寫錯的做法</th>
+<th>反例</th>
+<th>為什麼會錯</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>只查四方向</td>
+<td>@<em>、</em>@</td>
+<td>會把斜角相連的一塊拆成兩塊。</td>
+</tr>
+<tr>
+<td>每次看到 @ 都加一</td>
+<td>一列 @@</td>
+<td>兩格相連，應由第一次搜尋全數標記。</td>
+</tr>
+</tbody>
+</table></div>
+</div></div>
+      <nav class="lesson-nav" aria-label="切換題目"><a href="c073.html">← 上一題</a><a href="d365.html">下一題 →</a></nav>
+      </article></main>
+  <footer><div class="container">APCS Python <span>·</span> ZeroJudge UVa 練習</div></footer>
+</body>
+</html>

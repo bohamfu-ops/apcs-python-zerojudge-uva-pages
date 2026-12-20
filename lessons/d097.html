@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="APCS Python 與 ZeroJudge UVa 教材，逐行讀程式、追蹤輸入輸出。">
+  <meta name="description" content="APCS Python 與 ZeroJudge UVa 共 50 題，從開發基礎走到圖搜尋與動態規劃。">
   <title>相鄰差、索引與布林記號表｜APCS Python</title>
   <link rel="stylesheet" href="../course.css">
   <script defer src="../course.js"></script>
@@ -11,23 +11,26 @@
 <body class="reading">
   <a class="skip" href="#main">跳到內容</a>
   <header class="top"><div class="container top-inner">
-    <a class="brand" href="../index.html"><span aria-hidden="true">[ ]</span> APCS Python</a>
+    <a class="brand" href="../index.html"><span class="brand-initial" aria-hidden="true">AP</span> APCS Python</a>
     <nav aria-label="網站導覽">
       <a href="../index.html#curriculum">題目目錄</a>
+      <a href="../index.html#advanced">進階 30 題</a>
       <a href="https://zerojudge.tw/Problems?tabid=UVA">ZeroJudge 題庫<span aria-hidden="true"> ↗</span></a>
     </nav>
   </div></header>
   <main id="main"><article class="container article">
       <header class="article-header">
         <a class="back" href="../index.html#curriculum">← 題目目錄</a>
-        <p class="overline">11／20 · 串列與字串</p>
+        <p class="overline">LESSON 11 / 50 · 串列與字串</p>
         <h1>相鄰差、索引與布林記號表</h1>
         <p class="full-title">Jolly Jumpers</p>
         <div class="article-meta"><span>Foundation L09</span>
         <a href="https://zerojudge.tw/ShowProblem?problemid=d097">ZeroJudge d097 ↗</a>
         <span>正式評測 AC</span></div>
       </header>
-      <div class="lesson-text"><h2>讀題</h2>
+      <div class="lesson-layout"><aside><nav class="lesson-toc" aria-label="本題內容">
+      <strong>本題內容</strong><a href="#problem">讀題</a><a href="#approach">解題策略</a><a href="#practice">先自己試</a><a href="#python">Python 3 完整程式</a><a href="#line-by-line">逐行說明</a><a href="#trace">逐步執行</a><a href="#pitfalls">常見錯誤</a></nav></aside>
+      <div class="lesson-text"><h2 id="problem">讀題</h2>
 <p>求序列每一對相鄰值的絕對差。若這些差恰好湊齊 1 至 n−1 各一次，就判為 Jolly。</p>
 <ul>
 <li><strong>輸入</strong>　每列第一個值 n 是序列長度（0 &lt; n &lt; 3000），後面正好有 n 個整數，讀到 EOF。</li>
@@ -41,16 +44,16 @@
 <p>預期輸出</p>
 <pre><code>Jolly
 </code></pre>
-<h2>解題策略</h2>
+<h2 id="approach">解題策略</h2>
 <p>n 個數恰有 n−1 個相鄰差。只要保證每個差在合法範圍內且從未出現過，n−1 個不同差值就必須填滿 n−1 個合法位置。用布林串列記下已看到的差。</p>
 <p><strong>複雜度</strong>　一筆判斷時間與額外空間皆為 O(n)。即使很早發現錯誤，仍先讀好本列。</p>
-<h2>先自己試</h2>
+<h2 id="practice">先自己試</h2>
 <p>為什麼 <code>for index in range(1, 1)</code> 沒有執行，卻應該保留 <code>jolly = True</code>？</p>
 <details>
 <summary>展開練習解答</summary>
 <p>一個元素時沒有任何待檢查的差，合法集合 1 至 0 也是空集合。</p>
 </details>
-<h2>Python 3 完整程式</h2>
+<h2 id="python">Python 3 完整程式</h2>
 <div class="code-block"><div class="code-heading"><span>Python 3</span><button type="button" class="copy-code" hidden>複製程式</button></div><pre><code class="python"><span class="kn">from</span><span class="w"> </span><span class="nn">sys</span><span class="w"> </span><span class="kn">import</span> <span class="n">stdin</span>
 <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">stdin</span><span class="p">:</span>
     <span class="n">values</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="n">line</span><span class="o">.</span><span class="n">split</span><span class="p">()))</span>
@@ -66,7 +69,7 @@
         <span class="n">seen</span><span class="p">[</span><span class="n">gap</span><span class="p">]</span> <span class="o">=</span> <span class="kc">True</span>
     <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Jolly&quot;</span> <span class="k">if</span> <span class="n">jolly</span> <span class="k">else</span> <span class="s2">&quot;Not jolly&quot;</span><span class="p">)</span>
 </code></pre></div>
-<h2>逐行說明</h2>
+<h2 id="line-by-line">逐行說明</h2>
 <div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
 <thead>
 <tr>
@@ -148,7 +151,7 @@
 </tr>
 </tbody>
 </table></div>
-<h2>逐步執行</h2>
+<h2 id="trace">逐步執行</h2>
 <p>用上面的自編輸入實際執行同一支程式。表中的狀態是該行<strong>執行後</strong>的變化，
 箭頭左、右分別是舊值、新值。進入或跳過區塊表示下一步是否走到該條件或迴圈的主體，
 輸出欄的 <code>\n</code> 代表換行。遇到長串列時只列出有助於追蹤的摘要。</p>
@@ -275,7 +278,7 @@
 </tbody>
 </table></div>
 </details>
-<h2>常見錯誤</h2>
+<h2 id="pitfalls">常見錯誤</h2>
 <div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
 <thead>
 <tr>
@@ -297,7 +300,7 @@
 </tr>
 </tbody>
 </table></div>
-</div>
+</div></div>
       <nav class="lesson-nav" aria-label="切換題目"><a href="a130.html">← 上一題</a><a href="a737.html">下一題 →</a></nav>
       </article></main>
   <footer><div class="container">APCS Python <span>·</span> ZeroJudge UVa 練習</div></footer>

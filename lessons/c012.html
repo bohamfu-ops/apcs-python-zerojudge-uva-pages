@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="APCS Python 與 ZeroJudge UVa 共 50 題，從開發基礎走到圖搜尋與動態規劃。">
+  <title>多鍵排序與 ASCII 計數｜APCS Python</title>
+  <link rel="stylesheet" href="../course.css">
+  <script defer src="../course.js"></script>
+</head>
+<body class="reading">
+  <a class="skip" href="#main">跳到內容</a>
+  <header class="top"><div class="container top-inner">
+    <a class="brand" href="../index.html"><span class="brand-initial" aria-hidden="true">AP</span> APCS Python</a>
+    <nav aria-label="網站導覽">
+      <a href="../index.html#curriculum">題目目錄</a>
+      <a href="../index.html#advanced">進階 30 題</a>
+      <a href="https://zerojudge.tw/Problems?tabid=UVA">ZeroJudge 題庫<span aria-hidden="true"> ↗</span></a>
+    </nav>
+  </div></header>
+  <main id="main"><article class="container article">
+      <header class="article-header">
+        <a class="back" href="../index.html#curriculum">← 題目目錄</a>
+        <p class="overline">LESSON 22 / 50 · 字典與資料整理</p>
+        <h1>多鍵排序與 ASCII 計數</h1>
+        <p class="full-title">Tell me the frequencies!</p>
+        <div class="article-meta"><span>Foundation L10、L12 後延伸</span>
+        <a href="https://zerojudge.tw/ShowProblem?problemid=c012">ZeroJudge c012 ↗</a>
+        <span>正式評測 AC</span></div>
+      </header>
+      <div class="lesson-layout"><aside><nav class="lesson-toc" aria-label="本題內容">
+      <strong>本題內容</strong><a href="#problem">讀題</a><a href="#approach">解題策略</a><a href="#practice">先自己試</a><a href="#python">Python 3 完整程式</a><a href="#line-by-line">逐行說明</a><a href="#trace">逐步執行</a><a href="#pitfalls">常見錯誤</a></nav></aside>
+      <div class="lesson-text"><h2 id="problem">讀題</h2>
+<p>對每一列文字輸出每種字元的 ASCII 值和其出現次數。</p>
+<ul>
+<li><strong>輸入</strong>　讀到 EOF，每列不超過 1000 字元。移除行尾換行，保留該列的內容。</li>
+<li><strong>輸出</strong>　次數少的先印，平手時 ASCII 值大的先印。不同資料組間隔一空列。</li>
+</ul>
+<h3>先在紙上算</h3>
+<p>BBA 中 A 出現一次，B 出現兩次。AAB 中順序會顛倒，因為 B 的次數較少。</p>
+<p>自編輸入</p>
+<pre><code>BBA
+AAB
+</code></pre>
+<p>預期輸出</p>
+<pre><code>65 1
+66 2
+
+66 1
+65 2
+</code></pre>
+<h2 id="approach">解題策略</h2>
+<p>用字典統計 ASCII 值。排序鍵為（正次數，負 ASCII 值），第一欄比較少到多，第二欄把較大碼點轉成較小的排序值。</p>
+<p><strong>複雜度</strong>　每列長 n，含 k 種字元，時間 O(n+k log k)，額外空間 O(k)。</p>
+<h2 id="practice">先自己試</h2>
+<p>在 <code>AZZA</code> 裡，兩個碼點誰先輸出？</p>
+<details>
+<summary>展開練習解答</summary>
+<p>Z 是 90，A 是 65，次數都是 2，所以先輸出 <code>90 2</code>。</p>
+</details>
+<h2 id="python">Python 3 完整程式</h2>
+<div class="code-block"><div class="code-heading"><span>Python 3</span><button type="button" class="copy-code" hidden>複製程式</button></div><pre><code class="python"><span class="kn">from</span><span class="w"> </span><span class="nn">sys</span><span class="w"> </span><span class="kn">import</span> <span class="n">stdin</span>
+<span class="n">printed</span> <span class="o">=</span> <span class="kc">False</span>
+<span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">stdin</span><span class="p">:</span>
+    <span class="n">counts</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">char</span> <span class="ow">in</span> <span class="n">line</span><span class="o">.</span><span class="n">rstrip</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">):</span>
+        <span class="n">code</span> <span class="o">=</span> <span class="nb">ord</span><span class="p">(</span><span class="n">char</span><span class="p">)</span>
+        <span class="n">counts</span><span class="p">[</span><span class="n">code</span><span class="p">]</span> <span class="o">=</span> <span class="n">counts</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">code</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span>
+    <span class="k">if</span> <span class="n">printed</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">()</span>
+    <span class="n">printed</span> <span class="o">=</span> <span class="kc">True</span>
+    <span class="k">for</span> <span class="n">code</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">counts</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="p">(</span><span class="n">counts</span><span class="p">[</span><span class="n">x</span><span class="p">],</span> <span class="o">-</span><span class="n">x</span><span class="p">)):</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">code</span><span class="p">,</span> <span class="n">counts</span><span class="p">[</span><span class="n">code</span><span class="p">])</span>
+</code></pre></div>
+<h2 id="line-by-line">逐行說明</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
+<thead>
+<tr>
+<th style="text-align:right">行號</th>
+<th>程式碼</th>
+<th>這行做什麼、為什麼需要</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td><code>from sys import stdin</code></td>
+<td>用標準輸入串流逐列處理直到 EOF。</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td><code>printed = False</code></td>
+<td>旗標用來判斷目前是不是第一組。</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td><code>for line in stdin:</code></td>
+<td>每輪取得一列，並建立獨立計數。</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td><code>counts = {}</code></td>
+<td>清掉前一組的統計，兩列的頻率沒有關係。</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td><code>for char in line.rstrip(&quot;\n&quot;):</code></td>
+<td>移除換行符號後逐字走訪；空格若存在仍是資料。</td>
+</tr>
+<tr>
+<td style="text-align:right">6</td>
+<td><code>code = ord(char)</code></td>
+<td>ord 把字元轉換為碼點，對 ASCII 字元就是規定的值。</td>
+</tr>
+<tr>
+<td style="text-align:right">7</td>
+<td><code>counts[code] = counts.get(code, 0) + 1</code></td>
+<td>對應碼點的次數加一。</td>
+</tr>
+<tr>
+<td style="text-align:right">8</td>
+<td><code>if printed:</code></td>
+<td>只有已經處理過上一組才印分隔。</td>
+</tr>
+<tr>
+<td style="text-align:right">9</td>
+<td><code>print()</code></td>
+<td>空白列把兩組輸出隔開。</td>
+</tr>
+<tr>
+<td style="text-align:right">10</td>
+<td><code>printed = True</code></td>
+<td>下一輪開始時知道前面已有一組。</td>
+</tr>
+<tr>
+<td style="text-align:right">11</td>
+<td><code>for code in sorted(counts, key=lambda x: (counts[x], -x)):</code></td>
+<td>先依次數升冪，次數相同時讓碼點降冪。</td>
+</tr>
+<tr>
+<td style="text-align:right">12</td>
+<td><code>print(code, counts[code])</code></td>
+<td>用空白分隔這個碼點與出現次數。</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="trace">逐步執行</h2>
+<p>用上面的自編輸入實際執行同一支程式。表中的狀態是該行<strong>執行後</strong>的變化，
+箭頭左、右分別是舊值、新值。進入或跳過區塊表示下一步是否走到該條件或迴圈的主體，
+輸出欄的 <code>\n</code> 代表換行。遇到長串列時只列出有助於追蹤的摘要。</p>
+<details>
+<summary>展開完整追蹤（42 步）</summary>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
+<thead>
+<tr>
+<th style="text-align:right">步驟</th>
+<th style="text-align:right">行號</th>
+<th>區塊選擇與變數變化</th>
+<th>本步新增輸出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td style="text-align:right">1</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td style="text-align:right">2</td>
+<td><code>printed</code> <code>False</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td style="text-align:right">3</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td style="text-align:right">4</td>
+<td><code>counts</code> <code>{}</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td style="text-align:right">5</td>
+<td>進入區塊，<code>char</code> <code>'B'</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">6</td>
+<td style="text-align:right">6</td>
+<td><code>code</code> <code>66</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">7</td>
+<td style="text-align:right">7</td>
+<td><code>counts</code> <code>{}</code> → <code>{66: 1}</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">8</td>
+<td style="text-align:right">5</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">9</td>
+<td style="text-align:right">6</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">10</td>
+<td style="text-align:right">7</td>
+<td><code>counts</code> <code>{66: 1}</code> → <code>{66: 2}</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">11</td>
+<td style="text-align:right">5</td>
+<td>進入區塊，<code>char</code> <code>'B'</code> → <code>'A'</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">12</td>
+<td style="text-align:right">6</td>
+<td><code>code</code> <code>66</code> → <code>65</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">13</td>
+<td style="text-align:right">7</td>
+<td><code>counts</code> <code>{66: 2}</code> → <code>{66: 2, 65: 1}</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">14</td>
+<td style="text-align:right">5</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">15</td>
+<td style="text-align:right">8</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">16</td>
+<td style="text-align:right">10</td>
+<td><code>printed</code> <code>False</code> → <code>True</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">17</td>
+<td style="text-align:right">11</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">18</td>
+<td style="text-align:right">12</td>
+<td>追蹤中的值維持原樣</td>
+<td><code>'65 1\n'</code></td>
+</tr>
+<tr>
+<td style="text-align:right">19</td>
+<td style="text-align:right">11</td>
+<td>進入區塊，<code>code</code> <code>65</code> → <code>66</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">20</td>
+<td style="text-align:right">12</td>
+<td>追蹤中的值維持原樣</td>
+<td><code>'66 2\n'</code></td>
+</tr>
+<tr>
+<td style="text-align:right">21</td>
+<td style="text-align:right">11</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">22</td>
+<td style="text-align:right">3</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">23</td>
+<td style="text-align:right">4</td>
+<td><code>counts</code> <code>{66: 2, 65: 1}</code> → <code>{}</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">24</td>
+<td style="text-align:right">5</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">25</td>
+<td style="text-align:right">6</td>
+<td><code>code</code> <code>66</code> → <code>65</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">26</td>
+<td style="text-align:right">7</td>
+<td><code>counts</code> <code>{}</code> → <code>{65: 1}</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">27</td>
+<td style="text-align:right">5</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">28</td>
+<td style="text-align:right">6</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">29</td>
+<td style="text-align:right">7</td>
+<td><code>counts</code> <code>{65: 1}</code> → <code>{65: 2}</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">30</td>
+<td style="text-align:right">5</td>
+<td>進入區塊，<code>char</code> <code>'A'</code> → <code>'B'</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">31</td>
+<td style="text-align:right">6</td>
+<td><code>code</code> <code>65</code> → <code>66</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">32</td>
+<td style="text-align:right">7</td>
+<td><code>counts</code> <code>{65: 2}</code> → <code>{65: 2, 66: 1}</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">33</td>
+<td style="text-align:right">5</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">34</td>
+<td style="text-align:right">8</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">35</td>
+<td style="text-align:right">9</td>
+<td>追蹤中的值維持原樣</td>
+<td><code>'\n'</code></td>
+</tr>
+<tr>
+<td style="text-align:right">36</td>
+<td style="text-align:right">10</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">37</td>
+<td style="text-align:right">11</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">38</td>
+<td style="text-align:right">12</td>
+<td>追蹤中的值維持原樣</td>
+<td><code>'66 1\n'</code></td>
+</tr>
+<tr>
+<td style="text-align:right">39</td>
+<td style="text-align:right">11</td>
+<td>進入區塊，<code>code</code> <code>66</code> → <code>65</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">40</td>
+<td style="text-align:right">12</td>
+<td>追蹤中的值維持原樣</td>
+<td><code>'65 2\n'</code></td>
+</tr>
+<tr>
+<td style="text-align:right">41</td>
+<td style="text-align:right">11</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">42</td>
+<td style="text-align:right">3</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<h2 id="pitfalls">常見錯誤</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
+<thead>
+<tr>
+<th>容易寫錯的做法</th>
+<th>反例</th>
+<th>為什麼會錯</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>平手直接使用 x</td>
+<td>aAB</td>
+<td>會把 65 排最前；三者同次數時應先排 97。</td>
+</tr>
+<tr>
+<td>所有資料只用一個 counts</td>
+<td>BBA 與 AAB</td>
+<td>會把兩列併成 A、B 各三次，題目要兩組。</td>
+</tr>
+</tbody>
+</table></div>
+</div></div>
+      <nav class="lesson-nav" aria-label="切換題目"><a href="a743.html">← 上一題</a><a href="e641.html">下一題 →</a></nav>
+      </article></main>
+  <footer><div class="container">APCS Python <span>·</span> ZeroJudge UVa 練習</div></footer>
+</body>
+</html>

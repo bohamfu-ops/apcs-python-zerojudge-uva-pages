@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="APCS Python 與 ZeroJudge UVa 共 50 題，從開發基礎走到圖搜尋與動態規劃。">
+  <title>平行模擬堆疊、佇列與最大堆｜APCS Python</title>
+  <link rel="stylesheet" href="../course.css">
+  <script defer src="../course.js"></script>
+</head>
+<body class="reading">
+  <a class="skip" href="#main">跳到內容</a>
+  <header class="top"><div class="container top-inner">
+    <a class="brand" href="../index.html"><span class="brand-initial" aria-hidden="true">AP</span> APCS Python</a>
+    <nav aria-label="網站導覽">
+      <a href="../index.html#curriculum">題目目錄</a>
+      <a href="../index.html#advanced">進階 30 題</a>
+      <a href="https://zerojudge.tw/Problems?tabid=UVA">ZeroJudge 題庫<span aria-hidden="true"> ↗</span></a>
+    </nav>
+  </div></header>
+  <main id="main"><article class="container article">
+      <header class="article-header">
+        <a class="back" href="../index.html#curriculum">← 題目目錄</a>
+        <p class="overline">LESSON 34 / 50 · 堆疊與佇列</p>
+        <h1>平行模擬堆疊、佇列與最大堆</h1>
+        <p class="full-title">I Can Guess the Data Structure!</p>
+        <div class="article-meta"><span>Foundation L12 後延伸</span>
+        <a href="https://zerojudge.tw/ShowProblem?problemid=e548">ZeroJudge e548 ↗</a>
+        <span>正式評測 AC</span></div>
+      </header>
+      <div class="lesson-layout"><aside><nav class="lesson-toc" aria-label="本題內容">
+      <strong>本題內容</strong><a href="#problem">讀題</a><a href="#approach">解題策略</a><a href="#practice">先自己試</a><a href="#python">Python 3 完整程式</a><a href="#line-by-line">逐行說明</a><a href="#trace">逐步執行</a><a href="#pitfalls">常見錯誤</a></nav></aside>
+      <div class="lesson-text"><h2 id="problem">讀題</h2>
+<p>根據加入值和取出值的歷史，判斷容器可能是堆疊、佇列還是優先佇列。</p>
+<ul>
+<li><strong>輸入</strong>　每組先給 1 到 1000 的操作數。每行 1 x 代表加入，2 x 指實際取出的值。讀到 EOF。</li>
+<li><strong>輸出</strong>　只剩一種時印它的名稱；無候選印 impossible；多於一種印 not sure。</li>
+</ul>
+<h3>先在紙上算</h3>
+<p>加入 1、4、2 後若先取 4，堆疊會拿 2，佇列拿 1，只有優先佇列符合。</p>
+<p>自編輸入</p>
+<pre><code>4
+1 1
+1 4
+1 2
+2 4
+</code></pre>
+<p>預期輸出</p>
+<pre><code>priority queue
+</code></pre>
+<h2 id="approach">解題策略</h2>
+<p>節省重複讀取：各操作同時套到三個候選。堆疊取最後加入，佇列取最先加入，最大堆用負值放入最小堆。只記錄仍無矛盾的模型。</p>
+<p><strong>複雜度</strong>　n 個操作、容器大小不超過 n，時間 O(n log n)，額外空間 O(n)。</p>
+<h2 id="practice">先自己試</h2>
+<p>加入 2、4 後取 4，還有哪些候選？</p>
+<details>
+<summary>展開練習解答</summary>
+<p>堆疊和最大優先佇列都先取 4；佇列會先取 2。</p>
+</details>
+<h2 id="python">Python 3 完整程式</h2>
+<div class="code-block"><div class="code-heading"><span>Python 3</span><button type="button" class="copy-code" hidden>複製程式</button></div><pre><code class="python"><span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">deque</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">heapq</span><span class="w"> </span><span class="kn">import</span> <span class="n">heappop</span><span class="p">,</span> <span class="n">heappush</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sys</span><span class="w"> </span><span class="kn">import</span> <span class="n">stdin</span>
+<span class="n">names</span> <span class="o">=</span> <span class="p">(</span><span class="s2">&quot;stack&quot;</span><span class="p">,</span> <span class="s2">&quot;queue&quot;</span><span class="p">,</span> <span class="s2">&quot;priority queue&quot;</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">header</span> <span class="ow">in</span> <span class="n">stdin</span><span class="p">:</span>
+    <span class="n">stack</span><span class="p">,</span> <span class="n">queue</span><span class="p">,</span> <span class="n">heap</span> <span class="o">=</span> <span class="p">[],</span> <span class="n">deque</span><span class="p">(),</span> <span class="p">[]</span>
+    <span class="n">possible</span> <span class="o">=</span> <span class="p">[</span><span class="kc">True</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="kc">True</span><span class="p">]</span>
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">header</span><span class="p">)):</span>
+        <span class="n">command</span><span class="p">,</span> <span class="n">value</span> <span class="o">=</span> <span class="nb">map</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="n">stdin</span><span class="o">.</span><span class="n">readline</span><span class="p">()</span><span class="o">.</span><span class="n">split</span><span class="p">())</span>
+        <span class="k">if</span> <span class="n">command</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="n">stack</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+            <span class="n">queue</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+            <span class="n">heappush</span><span class="p">(</span><span class="n">heap</span><span class="p">,</span> <span class="o">-</span><span class="n">value</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">possible</span><span class="p">[</span><span class="mi">0</span><span class="p">]:</span>
+                <span class="n">possible</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="nb">bool</span><span class="p">(</span><span class="n">stack</span><span class="p">)</span> <span class="ow">and</span> <span class="n">stack</span><span class="o">.</span><span class="n">pop</span><span class="p">()</span> <span class="o">==</span> <span class="n">value</span>
+            <span class="k">if</span> <span class="n">possible</span><span class="p">[</span><span class="mi">1</span><span class="p">]:</span>
+                <span class="n">possible</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="nb">bool</span><span class="p">(</span><span class="n">queue</span><span class="p">)</span> <span class="ow">and</span> <span class="n">queue</span><span class="o">.</span><span class="n">popleft</span><span class="p">()</span> <span class="o">==</span> <span class="n">value</span>
+            <span class="k">if</span> <span class="n">possible</span><span class="p">[</span><span class="mi">2</span><span class="p">]:</span>
+                <span class="n">possible</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="nb">bool</span><span class="p">(</span><span class="n">heap</span><span class="p">)</span> <span class="ow">and</span> <span class="o">-</span><span class="n">heappop</span><span class="p">(</span><span class="n">heap</span><span class="p">)</span> <span class="o">==</span> <span class="n">value</span>
+    <span class="n">candidates</span> <span class="o">=</span> <span class="p">[</span><span class="n">name</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">keep</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">names</span><span class="p">,</span> <span class="n">possible</span><span class="p">)</span> <span class="k">if</span> <span class="n">keep</span><span class="p">]</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">candidates</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">candidates</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;not sure&quot;</span> <span class="k">if</span> <span class="n">candidates</span> <span class="k">else</span> <span class="s2">&quot;impossible&quot;</span><span class="p">)</span>
+</code></pre></div>
+<h2 id="line-by-line">逐行說明</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
+<thead>
+<tr>
+<th style="text-align:right">行號</th>
+<th>程式碼</th>
+<th>這行做什麼、為什麼需要</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td><code>from collections import deque</code></td>
+<td>deque 能有效率地取出最早加入的值。</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td><code>from heapq import heappop, heappush</code></td>
+<td>Python 最小堆可藉由存負值模擬最大堆。</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td><code>from sys import stdin</code></td>
+<td>群組數未知，以 EOF 結束。</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td><code>names = (&quot;stack&quot;, &quot;queue&quot;, &quot;priority queue&quot;)</code></td>
+<td>下標順序和三個容器及旗標一致。</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td><code>for header in stdin:</code></td>
+<td>每列群組表頭控制接下來的操作數。</td>
+</tr>
+<tr>
+<td style="text-align:right">6</td>
+<td><code>stack, queue, heap = [], deque(), []</code></td>
+<td>建立三個獨立的候選容器。</td>
+</tr>
+<tr>
+<td style="text-align:right">7</td>
+<td><code>possible = [True, True, True]</code></td>
+<td>初始時三種模型都可能。</td>
+</tr>
+<tr>
+<td style="text-align:right">8</td>
+<td><code>for _ in range(int(header)):</code></td>
+<td>恰好處理本組所給操作數。</td>
+</tr>
+<tr>
+<td style="text-align:right">9</td>
+<td><code>command, value = map(int, stdin.readline().split())</code></td>
+<td>第一欄是操作，第二欄是加入或取出的值。</td>
+</tr>
+<tr>
+<td style="text-align:right">10</td>
+<td><code>if command == 1:</code></td>
+<td>將加入事件套到全部模擬。</td>
+</tr>
+<tr>
+<td style="text-align:right">11</td>
+<td><code>stack.append(value)</code></td>
+<td>堆疊在尾端推入。</td>
+</tr>
+<tr>
+<td style="text-align:right">12</td>
+<td><code>queue.append(value)</code></td>
+<td>佇列尾端加入，之後從頭取出。</td>
+</tr>
+<tr>
+<td style="text-align:right">13</td>
+<td><code>heappush(heap, -value)</code></td>
+<td>負值較小代表原本的值較大。</td>
+</tr>
+<tr>
+<td style="text-align:right">14</td>
+<td><code>else:</code></td>
+<td>第二種指令提供應該看到的取出值。</td>
+</tr>
+<tr>
+<td style="text-align:right">15</td>
+<td><code>if possible[0]:</code></td>
+<td>只驗收目前仍可能的堆疊假設。</td>
+</tr>
+<tr>
+<td style="text-align:right">16</td>
+<td><code>possible[0] = bool(stack) and stack.pop() == value</code></td>
+<td>空棧不能取，否則比較最晚加入的值。</td>
+</tr>
+<tr>
+<td style="text-align:right">17</td>
+<td><code>if possible[1]:</code></td>
+<td>錯過一次的佇列假設無法再復原。</td>
+</tr>
+<tr>
+<td style="text-align:right">18</td>
+<td><code>possible[1] = bool(queue) and queue.popleft() == value</code></td>
+<td>佇列必須匹配最早仍在容器中的值。</td>
+</tr>
+<tr>
+<td style="text-align:right">19</td>
+<td><code>if possible[2]:</code></td>
+<td>最後驗證優先佇列。</td>
+</tr>
+<tr>
+<td style="text-align:right">20</td>
+<td><code>possible[2] = bool(heap) and -heappop(heap) == value</code></td>
+<td>取最負值再反號，得到候選最大值。</td>
+</tr>
+<tr>
+<td style="text-align:right">21</td>
+<td><code>candidates = [name for name, keep in zip(names, possible) if keep]</code></td>
+<td>zip 把名稱和同位置的旗標配對，只留相容的名稱。</td>
+</tr>
+<tr>
+<td style="text-align:right">22</td>
+<td><code>if len(candidates) == 1:</code></td>
+<td>一個候選代表可確定容器種類。</td>
+</tr>
+<tr>
+<td style="text-align:right">23</td>
+<td><code>print(candidates[0])</code></td>
+<td>用題目指定名稱輸出。</td>
+</tr>
+<tr>
+<td style="text-align:right">24</td>
+<td><code>else:</code></td>
+<td>還可能沒有候選，或多種模型都能符合。</td>
+</tr>
+<tr>
+<td style="text-align:right">25</td>
+<td><code>print(&quot;not sure&quot; if candidates else &quot;impossible&quot;)</code></td>
+<td>用串列是否有內容區分兩種例外。</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="trace">逐步執行</h2>
+<p>用上面的自編輸入實際執行同一支程式。表中的狀態是該行<strong>執行後</strong>的變化，
+箭頭左、右分別是舊值、新值。進入或跳過區塊表示下一步是否走到該條件或迴圈的主體，
+輸出欄的 <code>\n</code> 代表換行。遇到長串列時只列出有助於追蹤的摘要。</p>
+<details>
+<summary>展開完整追蹤（42 步）</summary>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
+<thead>
+<tr>
+<th style="text-align:right">步驟</th>
+<th style="text-align:right">行號</th>
+<th>區塊選擇與變數變化</th>
+<th>本步新增輸出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td style="text-align:right">1</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td style="text-align:right">2</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td style="text-align:right">3</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td style="text-align:right">4</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td style="text-align:right">5</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">6</td>
+<td style="text-align:right">6</td>
+<td><code>stack</code> <code>[]</code>，<code>queue</code> <code>deque([])</code>，<code>heap</code> <code>[]</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">7</td>
+<td style="text-align:right">7</td>
+<td><code>possible</code> <code>[True, True, True]</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">8</td>
+<td style="text-align:right">8</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">9</td>
+<td style="text-align:right">9</td>
+<td><code>command</code> <code>1</code>，<code>value</code> <code>1</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">10</td>
+<td style="text-align:right">10</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">11</td>
+<td style="text-align:right">11</td>
+<td><code>stack</code> <code>[]</code> → <code>[1]</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">12</td>
+<td style="text-align:right">12</td>
+<td><code>queue</code> <code>deque([])</code> → <code>deque([1])</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">13</td>
+<td style="text-align:right">13</td>
+<td><code>heap</code> <code>[]</code> → <code>[-1]</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">14</td>
+<td style="text-align:right">8</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">15</td>
+<td style="text-align:right">9</td>
+<td><code>value</code> <code>1</code> → <code>4</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">16</td>
+<td style="text-align:right">10</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">17</td>
+<td style="text-align:right">11</td>
+<td><code>stack</code> <code>[1]</code> → <code>[1, 4]</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">18</td>
+<td style="text-align:right">12</td>
+<td><code>queue</code> <code>deque([1])</code> → <code>deque([1, 4])</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">19</td>
+<td style="text-align:right">13</td>
+<td><code>heap</code> <code>[-1]</code> → <code>[-4, -1]</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">20</td>
+<td style="text-align:right">8</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">21</td>
+<td style="text-align:right">9</td>
+<td><code>value</code> <code>4</code> → <code>2</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">22</td>
+<td style="text-align:right">10</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">23</td>
+<td style="text-align:right">11</td>
+<td><code>stack</code> <code>[1, 4]</code> → <code>[1, 4, 2]</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">24</td>
+<td style="text-align:right">12</td>
+<td><code>queue</code> <code>deque([1, 4])</code> → <code>deque([1, 4, 2])</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">25</td>
+<td style="text-align:right">13</td>
+<td><code>heap</code> <code>[-4, -1]</code> → <code>[-4, -1, -2]</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">26</td>
+<td style="text-align:right">8</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">27</td>
+<td style="text-align:right">9</td>
+<td><code>command</code> <code>1</code> → <code>2</code>，<code>value</code> <code>2</code> → <code>4</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">28</td>
+<td style="text-align:right">10</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">29</td>
+<td style="text-align:right">15</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">30</td>
+<td style="text-align:right">16</td>
+<td><code>stack</code> <code>[1, 4, 2]</code> → <code>[1, 4]</code>，<code>possible</code> <code>[True, True, True]</code> → <code>[False, True, True]</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">31</td>
+<td style="text-align:right">17</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">32</td>
+<td style="text-align:right">18</td>
+<td><code>queue</code> <code>deque([1, 4, 2])</code> → <code>deque([4, 2])</code>，<code>possible</code> <code>[False, True, True]</code> → <code>[False, False, True]</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">33</td>
+<td style="text-align:right">19</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">34</td>
+<td style="text-align:right">20</td>
+<td><code>heap</code> <code>[-4, -1, -2]</code> → <code>[-2, -1]</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">35</td>
+<td style="text-align:right">8</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">36</td>
+<td style="text-align:right">21</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">37</td>
+<td style="text-align:right">21</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">38</td>
+<td style="text-align:right">21</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">39</td>
+<td style="text-align:right">21</td>
+<td><code>command</code> <code>2</code>，<code>value</code> <code>4</code>，<code>stack</code> <code>[1, 4]</code>，<code>queue</code> <code>deque([4, 2])</code>，<code>heap</code> <code>[-2, -1]</code>，<code>possible</code> <code>[False, False, True]</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">40</td>
+<td style="text-align:right">22</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">41</td>
+<td style="text-align:right">23</td>
+<td>追蹤中的值維持原樣</td>
+<td><code>'priority queue\n'</code></td>
+</tr>
+<tr>
+<td style="text-align:right">42</td>
+<td style="text-align:right">5</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<h2 id="pitfalls">常見錯誤</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
+<thead>
+<tr>
+<th>容易寫錯的做法</th>
+<th>反例</th>
+<th>為什麼會錯</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>只要找到一個能匹配就輸出</td>
+<td>加入 8 再取 8</td>
+<td>三種都匹配，應印 not sure。</td>
+</tr>
+<tr>
+<td>直接 heappush 正值</td>
+<td>加入 1、4、2</td>
+<td>Python 最小堆先取 1，題目要先取 4。</td>
+</tr>
+</tbody>
+</table></div>
+</div></div>
+      <nav class="lesson-nav" aria-label="切換題目"><a href="c123.html">← 上一題</a><a href="c073.html">下一題 →</a></nav>
+      </article></main>
+  <footer><div class="container">APCS Python <span>·</span> ZeroJudge UVa 練習</div></footer>
+</body>
+</html>

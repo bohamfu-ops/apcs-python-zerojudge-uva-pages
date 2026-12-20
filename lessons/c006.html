@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="APCS Python 與 ZeroJudge UVa 共 50 題，從開發基礎走到圖搜尋與動態規劃。">
+  <title>取餘數模擬轉盤｜APCS Python</title>
+  <link rel="stylesheet" href="../course.css">
+  <script defer src="../course.js"></script>
+</head>
+<body class="reading">
+  <a class="skip" href="#main">跳到內容</a>
+  <header class="top"><div class="container top-inner">
+    <a class="brand" href="../index.html"><span class="brand-initial" aria-hidden="true">AP</span> APCS Python</a>
+    <nav aria-label="網站導覽">
+      <a href="../index.html#curriculum">題目目錄</a>
+      <a href="../index.html#advanced">進階 30 題</a>
+      <a href="https://zerojudge.tw/Problems?tabid=UVA">ZeroJudge 題庫<span aria-hidden="true"> ↗</span></a>
+    </nav>
+  </div></header>
+  <main id="main"><article class="container article">
+      <header class="article-header">
+        <a class="back" href="../index.html#curriculum">← 題目目錄</a>
+        <p class="overline">LESSON 26 / 50 · 進階模擬</p>
+        <h1>取餘數模擬轉盤</h1>
+        <p class="full-title">Combination Lock</p>
+        <div class="article-meta"><span>Foundation L04、L06 延伸</span>
+        <a href="https://zerojudge.tw/ShowProblem?problemid=c006">ZeroJudge c006 ↗</a>
+        <span>正式評測 AC</span></div>
+      </header>
+      <div class="lesson-layout"><aside><nav class="lesson-toc" aria-label="本題內容">
+      <strong>本題內容</strong><a href="#problem">讀題</a><a href="#approach">解題策略</a><a href="#practice">先自己試</a><a href="#python">Python 3 完整程式</a><a href="#line-by-line">逐行說明</a><a href="#trace">逐步執行</a><a href="#pitfalls">常見錯誤</a></nav></aside>
+      <div class="lesson-text"><h2 id="problem">讀題</h2>
+<p>計算解鎖轉盤依規定方向經過的總角度。轉盤有 40 格，每格 9 度。</p>
+<ul>
+<li><strong>輸入</strong>　每列依序給起點和三個密碼，數字介於 0 到 39。四個零代表結束。</li>
+<li><strong>輸出</strong>　每列印總角度，停止列不輸出。</li>
+</ul>
+<h3>先在紙上算</h3>
+<p>0 順時針到 39 只走一步，接著逆時針到 0 再走一步，最後到 39 再一步。</p>
+<p>自編輸入</p>
+<pre><code>0 39 0 39
+0 0 0 0
+</code></pre>
+<p>預期輸出</p>
+<pre><code>1107
+</code></pre>
+<h2 id="approach">解題策略</h2>
+<p>固定圈數是先順時針兩圈、再逆時針一圈，共 1080 度。編號沿順時針遞減，順時針格數用（起點−終點）%40，反向則顛倒相減。</p>
+<p><strong>複雜度</strong>　每組固定三段轉動，時間與額外空間 O(1)。</p>
+<h2 id="practice">先自己試</h2>
+<p>從 3 逆時針轉到 1 要轉幾格？</p>
+<details>
+<summary>展開練習解答</summary>
+<p>逆時針是 (1−3)%40，等於 38 格。</p>
+</details>
+<h2 id="python">Python 3 完整程式</h2>
+<div class="code-block"><div class="code-heading"><span>Python 3</span><button type="button" class="copy-code" hidden>複製程式</button></div><pre><code class="python"><span class="kn">from</span><span class="w"> </span><span class="nn">sys</span><span class="w"> </span><span class="kn">import</span> <span class="n">stdin</span>
+<span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">stdin</span><span class="p">:</span>
+    <span class="n">start</span><span class="p">,</span> <span class="n">first</span><span class="p">,</span> <span class="n">second</span><span class="p">,</span> <span class="n">third</span> <span class="o">=</span> <span class="nb">map</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="n">line</span><span class="o">.</span><span class="n">split</span><span class="p">())</span>
+    <span class="k">if</span> <span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="n">first</span><span class="p">,</span> <span class="n">second</span><span class="p">,</span> <span class="n">third</span><span class="p">)</span> <span class="o">==</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">):</span>
+        <span class="k">break</span>
+    <span class="n">ticks</span> <span class="o">=</span> <span class="p">(</span><span class="n">start</span> <span class="o">-</span> <span class="n">first</span><span class="p">)</span> <span class="o">%</span> <span class="mi">40</span>
+    <span class="n">ticks</span> <span class="o">+=</span> <span class="p">(</span><span class="n">second</span> <span class="o">-</span> <span class="n">first</span><span class="p">)</span> <span class="o">%</span> <span class="mi">40</span>
+    <span class="n">ticks</span> <span class="o">+=</span> <span class="p">(</span><span class="n">second</span> <span class="o">-</span> <span class="n">third</span><span class="p">)</span> <span class="o">%</span> <span class="mi">40</span>
+    <span class="nb">print</span><span class="p">(</span><span class="mi">1080</span> <span class="o">+</span> <span class="mi">9</span> <span class="o">*</span> <span class="n">ticks</span><span class="p">)</span>
+</code></pre></div>
+<h2 id="line-by-line">逐行說明</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
+<thead>
+<tr>
+<th style="text-align:right">行號</th>
+<th>程式碼</th>
+<th>這行做什麼、為什麼需要</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td><code>from sys import stdin</code></td>
+<td>每個轉盤案例一列，透過串流讀取。</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td><code>for line in stdin:</code></td>
+<td>在 EOF 或結束列收尾。</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td><code>start, first, second, third = map(int, line.split())</code></td>
+<td>依序讀取起點和三個停下的位置。</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td><code>if (start, first, second, third) == (0, 0, 0, 0):</code></td>
+<td>四欄同為零才是結束列。</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td><code>break</code></td>
+<td>停止讀取，避免輸出不存在的解鎖角度。</td>
+</tr>
+<tr>
+<td style="text-align:right">6</td>
+<td><code>ticks = (start - first) % 40</code></td>
+<td>第一段順時針，編號往下走，跨過零仍能得到正確距離。</td>
+</tr>
+<tr>
+<td style="text-align:right">7</td>
+<td><code>ticks += (second - first) % 40</code></td>
+<td>第二段逆時針，所以改用終點減起點。</td>
+</tr>
+<tr>
+<td style="text-align:right">8</td>
+<td><code>ticks += (second - third) % 40</code></td>
+<td>第三段回到順時針，方向也跟著反轉。</td>
+</tr>
+<tr>
+<td style="text-align:right">9</td>
+<td><code>print(1080 + 9 * ticks)</code></td>
+<td>加進固定三圈與每格 9 度。</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="trace">逐步執行</h2>
+<p>用上面的自編輸入實際執行同一支程式。表中的狀態是該行<strong>執行後</strong>的變化，
+箭頭左、右分別是舊值、新值。進入或跳過區塊表示下一步是否走到該條件或迴圈的主體，
+輸出欄的 <code>\n</code> 代表換行。遇到長串列時只列出有助於追蹤的摘要。</p>
+<details>
+<summary>展開完整追蹤（12 步）</summary>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
+<thead>
+<tr>
+<th style="text-align:right">步驟</th>
+<th style="text-align:right">行號</th>
+<th>區塊選擇與變數變化</th>
+<th>本步新增輸出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td style="text-align:right">1</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td style="text-align:right">2</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td style="text-align:right">3</td>
+<td><code>start</code> <code>0</code>，<code>first</code> <code>39</code>，<code>second</code> <code>0</code>，<code>third</code> <code>39</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td style="text-align:right">4</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td style="text-align:right">6</td>
+<td><code>ticks</code> <code>1</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">6</td>
+<td style="text-align:right">7</td>
+<td><code>ticks</code> <code>1</code> → <code>2</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">7</td>
+<td style="text-align:right">8</td>
+<td><code>ticks</code> <code>2</code> → <code>3</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">8</td>
+<td style="text-align:right">9</td>
+<td>追蹤中的值維持原樣</td>
+<td><code>'1107\n'</code></td>
+</tr>
+<tr>
+<td style="text-align:right">9</td>
+<td style="text-align:right">2</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">10</td>
+<td style="text-align:right">3</td>
+<td><code>first</code> <code>39</code> → <code>0</code>，<code>third</code> <code>39</code> → <code>0</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">11</td>
+<td style="text-align:right">4</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">12</td>
+<td style="text-align:right">5</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<h2 id="pitfalls">常見錯誤</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
+<thead>
+<tr>
+<th>容易寫錯的做法</th>
+<th>反例</th>
+<th>為什麼會錯</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>用 abs 計算順時針距離</td>
+<td>0 → 39</td>
+<td>會算成 39 步，實際只走一格。</td>
+</tr>
+<tr>
+<td>忽略固定整圈</td>
+<td>0 39 0 39</td>
+<td>只算 27 度，還必須加上 1080 度。</td>
+</tr>
+</tbody>
+</table></div>
+</div></div>
+      <nav class="lesson-nav" aria-label="切換題目"><a href="c010.html">← 上一題</a><a href="c015.html">下一題 →</a></nav>
+      </article></main>
+  <footer><div class="container">APCS Python <span>·</span> ZeroJudge UVa 練習</div></footer>
+</body>
+</html>

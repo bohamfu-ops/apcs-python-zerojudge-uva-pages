@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="APCS Python 與 ZeroJudge UVa 教材，逐行讀程式、追蹤輸入輸出。">
+  <meta name="description" content="APCS Python 與 ZeroJudge UVa 共 50 題，從開發基礎走到圖搜尋與動態規劃。">
   <title>座標邊界、巢狀分支與多組查詢｜APCS Python</title>
   <link rel="stylesheet" href="../course.css">
   <script defer src="../course.js"></script>
@@ -11,23 +11,26 @@
 <body class="reading">
   <a class="skip" href="#main">跳到內容</a>
   <header class="top"><div class="container top-inner">
-    <a class="brand" href="../index.html"><span aria-hidden="true">[ ]</span> APCS Python</a>
+    <a class="brand" href="../index.html"><span class="brand-initial" aria-hidden="true">AP</span> APCS Python</a>
     <nav aria-label="網站導覽">
       <a href="../index.html#curriculum">題目目錄</a>
+      <a href="../index.html#advanced">進階 30 題</a>
       <a href="https://zerojudge.tw/Problems?tabid=UVA">ZeroJudge 題庫<span aria-hidden="true"> ↗</span></a>
     </nav>
   </div></header>
   <main id="main"><article class="container article">
       <header class="article-header">
         <a class="back" href="../index.html#curriculum">← 題目目錄</a>
-        <p class="overline">09／20 · 整數與模擬</p>
+        <p class="overline">LESSON 09 / 50 · 整數與模擬</p>
         <h1>座標邊界、巢狀分支與多組查詢</h1>
         <p class="full-title">Division of Nlogonia</p>
         <div class="article-meta"><span>Foundation L05–L08</span>
         <a href="https://zerojudge.tw/ShowProblem?problemid=f436">ZeroJudge f436 ↗</a>
         <span>正式評測 AC</span></div>
       </header>
-      <div class="lesson-text"><h2>讀題</h2>
+      <div class="lesson-layout"><aside><nav class="lesson-toc" aria-label="本題內容">
+      <strong>本題內容</strong><a href="#problem">讀題</a><a href="#approach">解題策略</a><a href="#practice">先自己試</a><a href="#python">Python 3 完整程式</a><a href="#line-by-line">逐行說明</a><a href="#trace">逐步執行</a><a href="#pitfalls">常見錯誤</a></nav></aside>
+      <div class="lesson-text"><h2 id="problem">讀題</h2>
 <p>給定一個分界點。每筆查詢要判斷另一個點在它的哪一方，或是否落在分界線上。</p>
 <ul>
 <li><strong>輸入</strong>　每組先給查詢筆數 K（1 至 1000），再給中心座標，接著 K 列點座標。中心各座標絕對值小於 10000，查詢各座標絕對值最多 10000。單獨一列 0 結束。</li>
@@ -46,16 +49,16 @@
 <pre><code>NE
 divisa
 </code></pre>
-<h2>解題策略</h2>
+<h2 id="approach">解題策略</h2>
 <p>把中心想成新的原點。x 與中心相等或 y 與中心相等時，點在十字線上。排除相等後，y 的大小決定北 N 或南 S，x 的大小決定東 E 或西 O，依南北再東西的順序組合。大量查詢時，先從緩衝區讀取整份輸入，把整數視為一個接一個的資料欄位。每筆答案先放進串列，最後一次寫出，減少逐行輸入與輸出的開銷。</p>
 <p><strong>複雜度</strong>　若輸入長 B 個位元組，共 Q 筆查詢，時間 O(B+Q)，輸入與答案合計需要 O(B+Q) 空間。</p>
-<h2>先自己試</h2>
+<h2 id="practice">先自己試</h2>
 <p>中心 (4,−1)，查詢點 (3,−1) 與 (5,−3) 分別印什麼？</p>
 <details>
 <summary>展開練習解答</summary>
 <p>前者 y 等於中心而印 <code>divisa</code>。後者在中心右下，因此印 <code>SE</code>。</p>
 </details>
-<h2>Python 3 完整程式</h2>
+<h2 id="python">Python 3 完整程式</h2>
 <div class="code-block"><div class="code-heading"><span>Python 3</span><button type="button" class="copy-code" hidden>複製程式</button></div><pre><code class="python"><span class="kn">from</span><span class="w"> </span><span class="nn">sys</span><span class="w"> </span><span class="kn">import</span> <span class="n">stdin</span><span class="p">,</span> <span class="n">stdout</span>
 <span class="n">values</span> <span class="o">=</span> <span class="nb">map</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="n">stdin</span><span class="o">.</span><span class="n">buffer</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">split</span><span class="p">())</span>
 <span class="n">answers</span> <span class="o">=</span> <span class="p">[]</span>
@@ -74,7 +77,7 @@ divisa
 <span class="k">if</span> <span class="n">answers</span><span class="p">:</span>
     <span class="n">stdout</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">&quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">answers</span><span class="p">)</span> <span class="o">+</span> <span class="s2">&quot;</span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">)</span>
 </code></pre></div>
-<h2>逐行說明</h2>
+<h2 id="line-by-line">逐行說明</h2>
 <div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
 <thead>
 <tr>
@@ -171,7 +174,7 @@ divisa
 </tr>
 </tbody>
 </table></div>
-<h2>逐步執行</h2>
+<h2 id="trace">逐步執行</h2>
 <p>用上面的自編輸入實際執行同一支程式。表中的狀態是該行<strong>執行後</strong>的變化，
 箭頭左、右分別是舊值、新值。進入或跳過區塊表示下一步是否走到該條件或迴圈的主體，
 輸出欄的 <code>\n</code> 代表換行。遇到長串列時只列出有助於追蹤的摘要。</p>
@@ -322,7 +325,7 @@ divisa
 </tbody>
 </table></div>
 </details>
-<h2>常見錯誤</h2>
+<h2 id="pitfalls">常見錯誤</h2>
 <div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
 <thead>
 <tr>
@@ -344,7 +347,7 @@ divisa
 </tr>
 </tbody>
 </table></div>
-</div>
+</div></div>
       <nav class="lesson-nav" aria-label="切換題目"><a href="c014.html">← 上一題</a><a href="a130.html">下一題 →</a></nav>
       </article></main>
   <footer><div class="container">APCS Python <span>·</span> ZeroJudge UVa 練習</div></footer>

@@ -1,0 +1,733 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="APCS Python 與 ZeroJudge UVa 共 50 題，從開發基礎走到圖搜尋與動態規劃。">
+  <title>三維 BFS 與樓層座標｜APCS Python</title>
+  <link rel="stylesheet" href="../course.css">
+  <script defer src="../course.js"></script>
+</head>
+<body class="reading">
+  <a class="skip" href="#main">跳到內容</a>
+  <header class="top"><div class="container top-inner">
+    <a class="brand" href="../index.html"><span class="brand-initial" aria-hidden="true">AP</span> APCS Python</a>
+    <nav aria-label="網站導覽">
+      <a href="../index.html#curriculum">題目目錄</a>
+      <a href="../index.html#advanced">進階 30 題</a>
+      <a href="https://zerojudge.tw/Problems?tabid=UVA">ZeroJudge 題庫<span aria-hidden="true"> ↗</span></a>
+    </nav>
+  </div></header>
+  <main id="main"><article class="container article">
+      <header class="article-header">
+        <a class="back" href="../index.html#curriculum">← 題目目錄</a>
+        <p class="overline">LESSON 40 / 50 · 圖搜尋</p>
+        <h1>三維 BFS 與樓層座標</h1>
+        <p class="full-title">Dungeon Master</p>
+        <div class="article-meta"><span>Foundation L12 後延伸</span>
+        <a href="https://zerojudge.tw/ShowProblem?problemid=c124">ZeroJudge c124 ↗</a>
+        <span>正式評測 AC</span></div>
+      </header>
+      <div class="lesson-layout"><aside><nav class="lesson-toc" aria-label="本題內容">
+      <strong>本題內容</strong><a href="#problem">讀題</a><a href="#approach">解題策略</a><a href="#practice">先自己試</a><a href="#python">Python 3 完整程式</a><a href="#line-by-line">逐行說明</a><a href="#trace">逐步執行</a><a href="#pitfalls">常見錯誤</a></nav></aside>
+      <div class="lesson-text"><h2 id="problem">讀題</h2>
+<p>從 S 起點走到 E 出口。每分鐘可沿一個座標方向移動一格，不能穿牆。求最少分鐘。</p>
+<ul>
+<li><strong>輸入</strong>　多組 L、R、C，各 1 至 30，接著 L 個樓層。每層有 R 列 C 個字元，樓層間有空列。0 0 0 結束。</li>
+<li><strong>輸出</strong>　可達就印 Escaped in x minute(s).，不可達印 Trapped!。</li>
+</ul>
+<h3>先在紙上算</h3>
+<p>只有一列一欄的雙層迷宮，上層 S、下層 E，可以直接往下一層，一分鐘。</p>
+<p>自編輸入</p>
+<pre><code>2 1 1
+S
+
+E
+
+0 0 0
+</code></pre>
+<p>預期輸出</p>
+<pre><code>Escaped in 1 minute(s).
+</code></pre>
+<h2 id="approach">解題策略</h2>
+<p>用空白切分讀取地圖列，可跳過樓層分隔空列。BFS 將位置改為（樓層、列、欄），相鄰格只允許改其中一軸。</p>
+<p><strong>複雜度</strong>　每格只入列一次且只有六個鄰居，時間 O(LRC)，空間 O(LRC)。整份輸入緩衝另計。</p>
+<h2 id="practice">先自己試</h2>
+<p>若一格同時換一層又換一欄，可作一個 BFS 鄰居嗎？</p>
+<details>
+<summary>展開練習解答</summary>
+<p>不行。相鄰一步只能改變一軸，至少需要兩步。</p>
+</details>
+<h2 id="python">Python 3 完整程式</h2>
+<div class="code-block"><div class="code-heading"><span>Python 3</span><button type="button" class="copy-code" hidden>複製程式</button></div><pre><code class="python"><span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">deque</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sys</span><span class="w"> </span><span class="kn">import</span> <span class="n">stdin</span>
+<span class="n">tokens</span> <span class="o">=</span> <span class="nb">iter</span><span class="p">(</span><span class="n">stdin</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">split</span><span class="p">())</span>
+<span class="n">directions</span> <span class="o">=</span> <span class="p">((</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">head</span> <span class="ow">in</span> <span class="n">tokens</span><span class="p">:</span>
+    <span class="n">layers</span><span class="p">,</span> <span class="n">rows</span><span class="p">,</span> <span class="n">cols</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">head</span><span class="p">),</span> <span class="nb">int</span><span class="p">(</span><span class="nb">next</span><span class="p">(</span><span class="n">tokens</span><span class="p">)),</span> <span class="nb">int</span><span class="p">(</span><span class="nb">next</span><span class="p">(</span><span class="n">tokens</span><span class="p">))</span>
+    <span class="k">if</span> <span class="n">layers</span> <span class="o">==</span> <span class="n">rows</span> <span class="o">==</span> <span class="n">cols</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">break</span>
+    <span class="n">maze</span> <span class="o">=</span> <span class="p">[[</span><span class="nb">next</span><span class="p">(</span><span class="n">tokens</span><span class="p">)</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">rows</span><span class="p">)]</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">layers</span><span class="p">)]</span>
+    <span class="k">for</span> <span class="n">z</span><span class="p">,</span> <span class="n">plane</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">maze</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">r</span><span class="p">,</span> <span class="n">line</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">plane</span><span class="p">):</span>
+            <span class="k">if</span> <span class="s2">&quot;S&quot;</span> <span class="ow">in</span> <span class="n">line</span><span class="p">:</span>
+                <span class="n">start</span> <span class="o">=</span> <span class="p">(</span><span class="n">z</span><span class="p">,</span> <span class="n">r</span><span class="p">,</span> <span class="n">line</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="s2">&quot;S&quot;</span><span class="p">))</span>
+            <span class="k">if</span> <span class="s2">&quot;E&quot;</span> <span class="ow">in</span> <span class="n">line</span><span class="p">:</span>
+                <span class="n">goal</span> <span class="o">=</span> <span class="p">(</span><span class="n">z</span><span class="p">,</span> <span class="n">r</span><span class="p">,</span> <span class="n">line</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="s2">&quot;E&quot;</span><span class="p">))</span>
+    <span class="n">queue</span> <span class="o">=</span> <span class="n">deque</span><span class="p">([(</span><span class="n">start</span><span class="p">,</span> <span class="mi">0</span><span class="p">)])</span>
+    <span class="n">seen</span> <span class="o">=</span> <span class="p">{</span><span class="n">start</span><span class="p">}</span>
+    <span class="n">answer</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="k">while</span> <span class="n">queue</span><span class="p">:</span>
+        <span class="n">cur</span><span class="p">,</span> <span class="n">minutes</span> <span class="o">=</span> <span class="n">queue</span><span class="o">.</span><span class="n">popleft</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">cur</span> <span class="o">==</span> <span class="n">goal</span><span class="p">:</span>
+            <span class="n">answer</span> <span class="o">=</span> <span class="n">minutes</span>
+            <span class="k">break</span>
+        <span class="n">z</span><span class="p">,</span> <span class="n">r</span><span class="p">,</span> <span class="n">c</span> <span class="o">=</span> <span class="n">cur</span>
+        <span class="k">for</span> <span class="n">dz</span><span class="p">,</span> <span class="n">dr</span><span class="p">,</span> <span class="n">dc</span> <span class="ow">in</span> <span class="n">directions</span><span class="p">:</span>
+            <span class="n">nz</span><span class="p">,</span> <span class="n">nr</span><span class="p">,</span> <span class="n">nc</span> <span class="o">=</span> <span class="n">z</span> <span class="o">+</span> <span class="n">dz</span><span class="p">,</span> <span class="n">r</span> <span class="o">+</span> <span class="n">dr</span><span class="p">,</span> <span class="n">c</span> <span class="o">+</span> <span class="n">dc</span>
+            <span class="n">next_cell</span> <span class="o">=</span> <span class="p">(</span><span class="n">nz</span><span class="p">,</span> <span class="n">nr</span><span class="p">,</span> <span class="n">nc</span><span class="p">)</span>
+            <span class="k">if</span> <span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">nz</span> <span class="o">&lt;</span> <span class="n">layers</span> <span class="ow">and</span> <span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">nr</span> <span class="o">&lt;</span> <span class="n">rows</span> <span class="ow">and</span> <span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">nc</span> <span class="o">&lt;</span> <span class="n">cols</span><span class="p">:</span>
+                <span class="k">if</span> <span class="n">maze</span><span class="p">[</span><span class="n">nz</span><span class="p">][</span><span class="n">nr</span><span class="p">][</span><span class="n">nc</span><span class="p">]</span> <span class="o">!=</span> <span class="s2">&quot;#&quot;</span> <span class="ow">and</span> <span class="n">next_cell</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">seen</span><span class="p">:</span>
+                    <span class="n">seen</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">next_cell</span><span class="p">)</span>
+                    <span class="n">queue</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">next_cell</span><span class="p">,</span> <span class="n">minutes</span> <span class="o">+</span> <span class="mi">1</span><span class="p">))</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Trapped!&quot;</span> <span class="k">if</span> <span class="n">answer</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="sa">f</span><span class="s2">&quot;Escaped in </span><span class="si">{</span><span class="n">answer</span><span class="si">}</span><span class="s2"> minute(s).&quot;</span><span class="p">)</span>
+</code></pre></div>
+<h2 id="line-by-line">逐行說明</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
+<thead>
+<tr>
+<th style="text-align:right">行號</th>
+<th>程式碼</th>
+<th>這行做什麼、為什麼需要</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td><code>from collections import deque</code></td>
+<td>用佇列保證先展開走得較少步的路徑。</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td><code>from sys import stdin</code></td>
+<td>先讀入資料再按空白切分，方便跳過空白列。</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td><code>tokens = iter(stdin.read().split())</code></td>
+<td>建立一個共用的字串迭代器，每次取下個欄位。</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td><code>directions = ((1,0,0), (-1,0,0), (0,1,0), (0,-1,0), (0,0,1), (0,0,-1))</code></td>
+<td>三軸各有正反兩種相鄰移動。</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td><code>for head in tokens:</code></td>
+<td>每輪開頭先取樓層數。</td>
+</tr>
+<tr>
+<td style="text-align:right">6</td>
+<td><code>layers, rows, cols = int(head), int(next(tokens)), int(next(tokens))</code></td>
+<td>表頭還有列數和欄數。</td>
+</tr>
+<tr>
+<td style="text-align:right">7</td>
+<td><code>if layers == rows == cols == 0:</code></td>
+<td>三個零結束全部輸入。</td>
+</tr>
+<tr>
+<td style="text-align:right">8</td>
+<td><code>break</code></td>
+<td>不再讀地圖資料。</td>
+</tr>
+<tr>
+<td style="text-align:right">9</td>
+<td><code>maze = [[next(tokens) for _ in range(rows)] for _ in range(layers)]</code></td>
+<td>每層存 R 個字串，C 是字串長度。</td>
+</tr>
+<tr>
+<td style="text-align:right">10</td>
+<td><code>for z, plane in enumerate(maze):</code></td>
+<td>enumerate 同時取樓層索引及樓層資料。</td>
+</tr>
+<tr>
+<td style="text-align:right">11</td>
+<td><code>for r, line in enumerate(plane):</code></td>
+<td>找出本層每一列可能包含的 S 和 E。</td>
+</tr>
+<tr>
+<td style="text-align:right">12</td>
+<td><code>if &quot;S&quot; in line:</code></td>
+<td>找到起點時才建立起點座標。</td>
+</tr>
+<tr>
+<td style="text-align:right">13</td>
+<td><code>start = (z, r, line.index(&quot;S&quot;))</code></td>
+<td>樓層、列、欄都用 0 起算的索引。</td>
+</tr>
+<tr>
+<td style="text-align:right">14</td>
+<td><code>if &quot;E&quot; in line:</code></td>
+<td>出口可以與起點同一列，也要獨立檢查。</td>
+</tr>
+<tr>
+<td style="text-align:right">15</td>
+<td><code>goal = (z, r, line.index(&quot;E&quot;))</code></td>
+<td>保存出口的三維座標。</td>
+</tr>
+<tr>
+<td style="text-align:right">16</td>
+<td><code>queue = deque([(start, 0)])</code></td>
+<td>起點的經過時間是零。</td>
+</tr>
+<tr>
+<td style="text-align:right">17</td>
+<td><code>seen = {start}</code></td>
+<td>起點已經進佇列，不可再被加入。</td>
+</tr>
+<tr>
+<td style="text-align:right">18</td>
+<td><code>answer = None</code></td>
+<td>找不到出口時維持這個值。</td>
+</tr>
+<tr>
+<td style="text-align:right">19</td>
+<td><code>while queue:</code></td>
+<td>有可達且尚待展開的格子時繼續。</td>
+</tr>
+<tr>
+<td style="text-align:right">20</td>
+<td><code>cur, minutes = queue.popleft()</code></td>
+<td>取出到達時間最早的待處理格。</td>
+</tr>
+<tr>
+<td style="text-align:right">21</td>
+<td><code>if cur == goal:</code></td>
+<td>第一次取出出口時便取得最短時間。</td>
+</tr>
+<tr>
+<td style="text-align:right">22</td>
+<td><code>answer = minutes</code></td>
+<td>把所需時間留給下面的輸出。</td>
+</tr>
+<tr>
+<td style="text-align:right">23</td>
+<td><code>break</code></td>
+<td>找到最短答案後不用繼續。</td>
+</tr>
+<tr>
+<td style="text-align:right">24</td>
+<td><code>z, r, c = cur</code></td>
+<td>拆開當前位置的三軸座標供相加。</td>
+</tr>
+<tr>
+<td style="text-align:right">25</td>
+<td><code>for dz, dr, dc in directions:</code></td>
+<td>只沿一軸走一格。</td>
+</tr>
+<tr>
+<td style="text-align:right">26</td>
+<td><code>nz, nr, nc = z + dz, r + dr, c + dc</code></td>
+<td>計算候選位置。</td>
+</tr>
+<tr>
+<td style="text-align:right">27</td>
+<td><code>next_cell = (nz, nr, nc)</code></td>
+<td>合為一個可放進集合的座標。</td>
+</tr>
+<tr>
+<td style="text-align:right">28</td>
+<td><code>if 0 &lt;= nz &lt; layers and 0 &lt;= nr &lt; rows and 0 &lt;= nc &lt; cols:</code></td>
+<td>先確定三軸都沒有超出邊界。</td>
+</tr>
+<tr>
+<td style="text-align:right">29</td>
+<td><code>if maze[nz][nr][nc] != &quot;#&quot; and next_cell not in seen:</code></td>
+<td>候選必須可通行並尚未入列。</td>
+</tr>
+<tr>
+<td style="text-align:right">30</td>
+<td><code>seen.add(next_cell)</code></td>
+<td>先標記，避免兩條路重複加入。</td>
+</tr>
+<tr>
+<td style="text-align:right">31</td>
+<td><code>queue.append((next_cell, minutes + 1))</code></td>
+<td>第一次抵達候選的時間比本格多一。</td>
+</tr>
+<tr>
+<td style="text-align:right">32</td>
+<td><code>print(&quot;Trapped!&quot; if answer is None else f&quot;Escaped in {answer} minute(s).&quot;)</code></td>
+<td>可達與不可達使用不同句型。</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="trace">逐步執行</h2>
+<p>用上面的自編輸入實際執行同一支程式。表中的狀態是該行<strong>執行後</strong>的變化，
+箭頭左、右分別是舊值、新值。進入或跳過區塊表示下一步是否走到該條件或迴圈的主體，
+輸出欄的 <code>\n</code> 代表換行。遇到長串列時只列出有助於追蹤的摘要。</p>
+<details>
+<summary>展開完整追蹤（70 步）</summary>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
+<thead>
+<tr>
+<th style="text-align:right">步驟</th>
+<th style="text-align:right">行號</th>
+<th>區塊選擇與變數變化</th>
+<th>本步新增輸出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td style="text-align:right">1</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td style="text-align:right">2</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td style="text-align:right">3</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td style="text-align:right">4</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td style="text-align:right">5</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">6</td>
+<td style="text-align:right">6</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">7</td>
+<td style="text-align:right">7</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">8</td>
+<td style="text-align:right">9</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">9</td>
+<td style="text-align:right">9</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">10</td>
+<td style="text-align:right">9</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">11</td>
+<td style="text-align:right">9</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">12</td>
+<td style="text-align:right">9</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">13</td>
+<td style="text-align:right">10</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">14</td>
+<td style="text-align:right">11</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">15</td>
+<td style="text-align:right">12</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">16</td>
+<td style="text-align:right">13</td>
+<td><code>start</code> <code>(0, 0, 0)</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">17</td>
+<td style="text-align:right">14</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">18</td>
+<td style="text-align:right">11</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">19</td>
+<td style="text-align:right">10</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">20</td>
+<td style="text-align:right">11</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">21</td>
+<td style="text-align:right">12</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">22</td>
+<td style="text-align:right">14</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">23</td>
+<td style="text-align:right">15</td>
+<td><code>goal</code> <code>(1, 0, 0)</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">24</td>
+<td style="text-align:right">11</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">25</td>
+<td style="text-align:right">10</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">26</td>
+<td style="text-align:right">16</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">27</td>
+<td style="text-align:right">17</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">28</td>
+<td style="text-align:right">18</td>
+<td><code>answer</code> <code>None</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">29</td>
+<td style="text-align:right">19</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">30</td>
+<td style="text-align:right">20</td>
+<td><code>minutes</code> <code>0</code>，<code>cur</code> <code>(0, 0, 0)</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">31</td>
+<td style="text-align:right">21</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">32</td>
+<td style="text-align:right">24</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">33</td>
+<td style="text-align:right">25</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">34</td>
+<td style="text-align:right">26</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">35</td>
+<td style="text-align:right">27</td>
+<td><code>next_cell</code> <code>(1, 0, 0)</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">36</td>
+<td style="text-align:right">28</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">37</td>
+<td style="text-align:right">29</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">38</td>
+<td style="text-align:right">30</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">39</td>
+<td style="text-align:right">31</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">40</td>
+<td style="text-align:right">25</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">41</td>
+<td style="text-align:right">26</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">42</td>
+<td style="text-align:right">27</td>
+<td><code>next_cell</code> <code>(1, 0, 0)</code> → <code>(-1, 0, 0)</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">43</td>
+<td style="text-align:right">28</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">44</td>
+<td style="text-align:right">25</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">45</td>
+<td style="text-align:right">26</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">46</td>
+<td style="text-align:right">27</td>
+<td><code>next_cell</code> <code>(-1, 0, 0)</code> → <code>(0, 1, 0)</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">47</td>
+<td style="text-align:right">28</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">48</td>
+<td style="text-align:right">25</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">49</td>
+<td style="text-align:right">26</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">50</td>
+<td style="text-align:right">27</td>
+<td><code>next_cell</code> <code>(0, 1, 0)</code> → <code>(0, -1, 0)</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">51</td>
+<td style="text-align:right">28</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">52</td>
+<td style="text-align:right">25</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">53</td>
+<td style="text-align:right">26</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">54</td>
+<td style="text-align:right">27</td>
+<td><code>next_cell</code> <code>(0, -1, 0)</code> → <code>(0, 0, 1)</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">55</td>
+<td style="text-align:right">28</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">56</td>
+<td style="text-align:right">25</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">57</td>
+<td style="text-align:right">26</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">58</td>
+<td style="text-align:right">27</td>
+<td><code>next_cell</code> <code>(0, 0, 1)</code> → <code>(0, 0, -1)</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">59</td>
+<td style="text-align:right">28</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">60</td>
+<td style="text-align:right">25</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">61</td>
+<td style="text-align:right">19</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">62</td>
+<td style="text-align:right">20</td>
+<td><code>minutes</code> <code>0</code> → <code>1</code>，<code>cur</code> <code>(0, 0, 0)</code> → <code>(1, 0, 0)</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">63</td>
+<td style="text-align:right">21</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">64</td>
+<td style="text-align:right">22</td>
+<td><code>answer</code> <code>None</code> → <code>1</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">65</td>
+<td style="text-align:right">23</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">66</td>
+<td style="text-align:right">32</td>
+<td>追蹤中的值維持原樣</td>
+<td><code>'Escaped in 1 minute(s).\n'</code></td>
+</tr>
+<tr>
+<td style="text-align:right">67</td>
+<td style="text-align:right">5</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">68</td>
+<td style="text-align:right">6</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">69</td>
+<td style="text-align:right">7</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">70</td>
+<td style="text-align:right">8</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<h2 id="pitfalls">常見錯誤</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
+<thead>
+<tr>
+<th>容易寫錯的做法</th>
+<th>反例</th>
+<th>為什麼會錯</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>只走同層四鄰格</td>
+<td>S 與 E 位在相鄰層同位置</td>
+<td>漏掉直接上下樓層的移動。</td>
+</tr>
+<tr>
+<td>座標允許斜角</td>
+<td>S#、#E</td>
+<td>S 和 E 斜角相鄰，仍不符合只能沿一軸移動的規則。</td>
+</tr>
+</tbody>
+</table></div>
+</div></div>
+      <nav class="lesson-nav" aria-label="切換題目"><a href="d768.html">← 上一題</a><a href="e624.html">下一題 →</a></nav>
+      </article></main>
+  <footer><div class="container">APCS Python <span>·</span> ZeroJudge UVa 練習</div></footer>
+</body>
+</html>

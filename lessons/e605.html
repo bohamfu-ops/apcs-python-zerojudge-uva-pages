@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="APCS Python 與 ZeroJudge UVa 教材，逐行讀程式、追蹤輸入輸出。">
+  <meta name="description" content="APCS Python 與 ZeroJudge UVa 共 50 題，從開發基礎走到圖搜尋與動態規劃。">
   <title>八鄰格與座標邊界｜APCS Python</title>
   <link rel="stylesheet" href="../course.css">
   <script defer src="../course.js"></script>
@@ -11,23 +11,26 @@
 <body class="reading">
   <a class="skip" href="#main">跳到內容</a>
   <header class="top"><div class="container top-inner">
-    <a class="brand" href="../index.html"><span aria-hidden="true">[ ]</span> APCS Python</a>
+    <a class="brand" href="../index.html"><span class="brand-initial" aria-hidden="true">AP</span> APCS Python</a>
     <nav aria-label="網站導覽">
       <a href="../index.html#curriculum">題目目錄</a>
+      <a href="../index.html#advanced">進階 30 題</a>
       <a href="https://zerojudge.tw/Problems?tabid=UVA">ZeroJudge 題庫<span aria-hidden="true"> ↗</span></a>
     </nav>
   </div></header>
   <main id="main"><article class="container article">
       <header class="article-header">
         <a class="back" href="../index.html#curriculum">← 題目目錄</a>
-        <p class="overline">17／20 · 網格</p>
+        <p class="overline">LESSON 17 / 50 · 網格</p>
         <h1>八鄰格與座標邊界</h1>
         <p class="full-title">Minesweeper</p>
         <div class="article-meta"><span>Foundation L11–L12</span>
         <a href="https://zerojudge.tw/ShowProblem?problemid=e605">ZeroJudge e605 ↗</a>
         <span>正式評測 AC</span></div>
       </header>
-      <div class="lesson-text"><h2>讀題</h2>
+      <div class="lesson-layout"><aside><nav class="lesson-toc" aria-label="本題內容">
+      <strong>本題內容</strong><a href="#problem">讀題</a><a href="#approach">解題策略</a><a href="#practice">先自己試</a><a href="#python">Python 3 完整程式</a><a href="#line-by-line">逐行說明</a><a href="#trace">逐步執行</a><a href="#pitfalls">常見錯誤</a></nav></aside>
+      <div class="lesson-text"><h2 id="problem">讀題</h2>
 <p>地圖的每格是地雷或安全格。保留地雷符號，在每個安全格填入八個方向相鄰的地雷數。</p>
 <ul>
 <li><strong>輸入</strong>　每組先讀列數 n、欄數 m（均為 1 到 100），再讀 n 列，每列 m 個 <code>.</code> 或 <code>*</code>。0 0 是停止列。</li>
@@ -46,16 +49,16 @@
 *1
 11
 </code></pre>
-<h2>解題策略</h2>
+<h2 id="approach">解題策略</h2>
 <p>對安全格 (r,c)，只需找列號差至多 1、欄號差至多 1 的格子。用 max、min 裁掉超出網格的部分。中央這格已知安全，就算被迴圈走過也不會被計成地雷。保留原圖供所有格子讀取。</p>
 <p><strong>複雜度</strong>　每格最多查看 9 格，時間 O(nm)。原圖使用 O(nm) 空間，每次額外建立一列 O(m)。</p>
-<h2>先自己試</h2>
+<h2 id="practice">先自己試</h2>
 <p>地圖 <code>.*.</code> 只有一列時，兩個安全格應各印幾顆？</p>
 <details>
 <summary>展開練習解答</summary>
 <p>兩格各有一顆相鄰地雷，所以整列印成 <code>1*1</code>。</p>
 </details>
-<h2>Python 3 完整程式</h2>
+<h2 id="python">Python 3 完整程式</h2>
 <div class="code-block"><div class="code-heading"><span>Python 3</span><button type="button" class="copy-code" hidden>複製程式</button></div><pre><code class="python"><span class="n">field_no</span> <span class="o">=</span> <span class="mi">0</span>
 <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
     <span class="n">rows</span><span class="p">,</span> <span class="n">cols</span> <span class="o">=</span> <span class="nb">map</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">input</span><span class="p">()</span><span class="o">.</span><span class="n">split</span><span class="p">())</span>
@@ -82,7 +85,7 @@
             <span class="n">output_row</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">mines</span><span class="p">))</span>
         <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;&quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">output_row</span><span class="p">))</span>
 </code></pre></div>
-<h2>逐行說明</h2>
+<h2 id="line-by-line">逐行說明</h2>
 <div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
 <thead>
 <tr>
@@ -219,7 +222,7 @@
 </tr>
 </tbody>
 </table></div>
-<h2>逐步執行</h2>
+<h2 id="trace">逐步執行</h2>
 <p>用上面的自編輸入實際執行同一支程式。表中的狀態是該行<strong>執行後</strong>的變化，
 箭頭左、右分別是舊值、新值。進入或跳過區塊表示下一步是否走到該條件或迴圈的主體，
 輸出欄的 <code>\n</code> 代表換行。遇到長串列時只列出有助於追蹤的摘要。</p>
@@ -742,7 +745,7 @@
 </tbody>
 </table></div>
 </details>
-<h2>常見錯誤</h2>
+<h2 id="pitfalls">常見錯誤</h2>
 <div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
 <thead>
 <tr>
@@ -764,7 +767,7 @@
 </tr>
 </tbody>
 </table></div>
-</div>
+</div></div>
       <nav class="lesson-nav" aria-label="切換題目"><a href="e513.html">← 上一題</a><a href="e541.html">下一題 →</a></nav>
       </article></main>
   <footer><div class="container">APCS Python <span>·</span> ZeroJudge UVa 練習</div></footer>

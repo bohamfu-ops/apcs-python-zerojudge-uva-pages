@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="APCS Python 與 ZeroJudge UVa 共 50 題，從開發基礎走到圖搜尋與動態規劃。">
+  <title>交換論證與精確分數排序｜APCS Python</title>
+  <link rel="stylesheet" href="../course.css">
+  <script defer src="../course.js"></script>
+</head>
+<body class="reading">
+  <a class="skip" href="#main">跳到內容</a>
+  <header class="top"><div class="container top-inner">
+    <a class="brand" href="../index.html"><span class="brand-initial" aria-hidden="true">AP</span> APCS Python</a>
+    <nav aria-label="網站導覽">
+      <a href="../index.html#curriculum">題目目錄</a>
+      <a href="../index.html#advanced">進階 30 題</a>
+      <a href="https://zerojudge.tw/Problems?tabid=UVA">ZeroJudge 題庫<span aria-hidden="true"> ↗</span></a>
+    </nav>
+  </div></header>
+  <main id="main"><article class="container article">
+      <header class="article-header">
+        <a class="back" href="../index.html#curriculum">← 題目目錄</a>
+        <p class="overline">LESSON 44 / 50 · 貪心與排序</p>
+        <h1>交換論證與精確分數排序</h1>
+        <p class="full-title">Shoemaker&#x27;s Problem</p>
+        <div class="article-meta"><span>Foundation L12 後延伸</span>
+        <a href="https://zerojudge.tw/ShowProblem?problemid=a673">ZeroJudge a673 ↗</a>
+        <span>正式評測 AC</span></div>
+      </header>
+      <div class="lesson-layout"><aside><nav class="lesson-toc" aria-label="本題內容">
+      <strong>本題內容</strong><a href="#problem">讀題</a><a href="#approach">解題策略</a><a href="#practice">先自己試</a><a href="#python">Python 3 完整程式</a><a href="#line-by-line">逐行說明</a><a href="#trace">逐步執行</a><a href="#pitfalls">常見錯誤</a></nav></aside>
+      <div class="lesson-text"><h2 id="problem">讀題</h2>
+<p>每項工作有耗時和每日罰金。安排順序，讓累計等待成本最低。平手選工作編號較前的排列。</p>
+<ul>
+<li><strong>輸入</strong>　先給組數，中間可能有空白分隔列。每組有 n（最多 1000），接著 n 對天數與每日罰金。</li>
+<li><strong>輸出</strong>　每組輸出最優工作編號序列，組間留一空列。</li>
+</ul>
+<h3>先在紙上算</h3>
+<p>工作 1 需 2 天、每天罰 2，工作 2 需 1 天、每天罰 5。先做 2，讓高罰金工作少等兩天。</p>
+<p>自編輸入</p>
+<pre><code>1
+
+2
+2 2
+1 5
+</code></pre>
+<p>預期輸出</p>
+<pre><code>2 1
+</code></pre>
+<h2 id="approach">解題策略</h2>
+<p>比較把 i 放在 j 前面的額外等待 S_j×T_i，以及交換後的 S_i×T_j。如果前者較小，i 應先做，等價於 S_i/T_i 較大。所有相鄰逆序都能互換而不增成本。比率相同按原編號。</p>
+<p><strong>複雜度</strong>　排序 n 件工作要 O(n log n) 次比較，耗時與罰金有界。保存工作資料 O(n)。</p>
+<h2 id="practice">先自己試</h2>
+<p>工作 i 的耗時、罰金是 3、6，j 是 2、4。哪一個先做成本較低？</p>
+<details>
+<summary>展開練習解答</summary>
+<p>兩個比率都是 2，互換成本相同，依題意先選編號較小的那個。</p>
+</details>
+<h2 id="python">Python 3 完整程式</h2>
+<div class="code-block"><div class="code-heading"><span>Python 3</span><button type="button" class="copy-code" hidden>複製程式</button></div><pre><code class="python"><span class="kn">from</span><span class="w"> </span><span class="nn">fractions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fraction</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sys</span><span class="w"> </span><span class="kn">import</span> <span class="n">stdin</span>
+<span class="n">data</span> <span class="o">=</span> <span class="nb">map</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="n">stdin</span><span class="o">.</span><span class="n">buffer</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">split</span><span class="p">())</span>
+<span class="n">cases</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">case_no</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">cases</span><span class="p">):</span>
+    <span class="n">n</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+    <span class="n">jobs</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">n</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
+        <span class="n">days</span><span class="p">,</span> <span class="n">fine</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">data</span><span class="p">),</span> <span class="nb">next</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+        <span class="n">jobs</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">i</span><span class="p">,</span> <span class="n">days</span><span class="p">,</span> <span class="n">fine</span><span class="p">))</span>
+    <span class="n">jobs</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">job</span><span class="p">:</span> <span class="p">(</span><span class="o">-</span><span class="n">Fraction</span><span class="p">(</span><span class="n">job</span><span class="p">[</span><span class="mi">2</span><span class="p">],</span> <span class="n">job</span><span class="p">[</span><span class="mi">1</span><span class="p">]),</span> <span class="n">job</span><span class="p">[</span><span class="mi">0</span><span class="p">]))</span>
+    <span class="k">if</span> <span class="n">case_no</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">()</span>
+    <span class="nb">print</span><span class="p">(</span><span class="o">*</span><span class="p">(</span><span class="n">job</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">job</span> <span class="ow">in</span> <span class="n">jobs</span><span class="p">))</span>
+</code></pre></div>
+<h2 id="line-by-line">逐行說明</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
+<thead>
+<tr>
+<th style="text-align:right">行號</th>
+<th>程式碼</th>
+<th>這行做什麼、為什麼需要</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td><code>from fractions import Fraction</code></td>
+<td>使用精確有理數比較罰金比率，避免浮點相等判斷。</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td><code>from sys import stdin</code></td>
+<td>利用整份輸入按空白切分，省去逐列找分隔空白。</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td><code>data = map(int, stdin.buffer.read().split())</code></td>
+<td>所有有效欄位都是整數。</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td><code>cases = next(data)</code></td>
+<td>第一個欄位代表要輸出的組數。</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td><code>for case_no in range(cases):</code></td>
+<td>用從 0 起算的組索引判斷是否需要輸出分隔空列。</td>
+</tr>
+<tr>
+<td style="text-align:right">6</td>
+<td><code>n = next(data)</code></td>
+<td>本組工作數量。</td>
+</tr>
+<tr>
+<td style="text-align:right">7</td>
+<td><code>jobs = []</code></td>
+<td>每個工作保存編號、時間、罰金三欄。</td>
+</tr>
+<tr>
+<td style="text-align:right">8</td>
+<td><code>for i in range(1, n + 1):</code></td>
+<td>題目要求報出從 1 起算的原編號。</td>
+</tr>
+<tr>
+<td style="text-align:right">9</td>
+<td><code>days, fine = next(data), next(data)</code></td>
+<td>工作所需天數以及每天的罰金。</td>
+</tr>
+<tr>
+<td style="text-align:right">10</td>
+<td><code>jobs.append((i, days, fine))</code></td>
+<td>一起保存這三欄，排序後仍能得知原編號。</td>
+</tr>
+<tr>
+<td style="text-align:right">11</td>
+<td><code>jobs.sort(key=lambda job: (-Fraction(job[2], job[1]), job[0]))</code></td>
+<td>負罰金比率升冪等於原比率降冪，平手時比原編號。</td>
+</tr>
+<tr>
+<td style="text-align:right">12</td>
+<td><code>if case_no &gt; 0:</code></td>
+<td>第二組開始才需要在前面加入空白列。</td>
+</tr>
+<tr>
+<td style="text-align:right">13</td>
+<td><code>print()</code></td>
+<td>輸出組間分隔空列。</td>
+</tr>
+<tr>
+<td style="text-align:right">14</td>
+<td><code>print(*(job[0] for job in jobs))</code></td>
+<td>取排序後的原編號，以空白隔開。</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="trace">逐步執行</h2>
+<p>用上面的自編輸入實際執行同一支程式。表中的狀態是該行<strong>執行後</strong>的變化，
+箭頭左、右分別是舊值、新值。進入或跳過區塊表示下一步是否走到該條件或迴圈的主體，
+輸出欄的 <code>\n</code> 代表換行。遇到長串列時只列出有助於追蹤的摘要。</p>
+<details>
+<summary>展開完整追蹤（18 步）</summary>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
+<thead>
+<tr>
+<th style="text-align:right">步驟</th>
+<th style="text-align:right">行號</th>
+<th>區塊選擇與變數變化</th>
+<th>本步新增輸出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td style="text-align:right">1</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td style="text-align:right">2</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td style="text-align:right">3</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td style="text-align:right">4</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td style="text-align:right">5</td>
+<td>進入區塊，<code>case_no</code> <code>0</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">6</td>
+<td style="text-align:right">6</td>
+<td><code>n</code> <code>2</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">7</td>
+<td style="text-align:right">7</td>
+<td><code>jobs</code> <code>[]</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">8</td>
+<td style="text-align:right">8</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">9</td>
+<td style="text-align:right">9</td>
+<td><code>days</code> <code>2</code>，<code>fine</code> <code>2</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">10</td>
+<td style="text-align:right">10</td>
+<td><code>jobs</code> <code>[]</code> → <code>[(1, 2, 2)]</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">11</td>
+<td style="text-align:right">8</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">12</td>
+<td style="text-align:right">9</td>
+<td><code>days</code> <code>2</code> → <code>1</code>，<code>fine</code> <code>2</code> → <code>5</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">13</td>
+<td style="text-align:right">10</td>
+<td><code>jobs</code> <code>[(1, 2, 2)]</code> → <code>[(1, 2, 2), (2, 1, 5)]</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">14</td>
+<td style="text-align:right">8</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">15</td>
+<td style="text-align:right">11</td>
+<td><code>jobs</code> <code>[(1, 2, 2), (2, 1, 5)]</code> → <code>[(2, 1, 5), (1, 2, 2)]</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">16</td>
+<td style="text-align:right">12</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">17</td>
+<td style="text-align:right">14</td>
+<td>追蹤中的值維持原樣</td>
+<td><code>'2 1\n'</code></td>
+</tr>
+<tr>
+<td style="text-align:right">18</td>
+<td style="text-align:right">5</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<h2 id="pitfalls">常見錯誤</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
+<thead>
+<tr>
+<th>容易寫錯的做法</th>
+<th>反例</th>
+<th>為什麼會錯</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>只按每日罰金排序</td>
+<td>(100,10) 與 (1,9)</td>
+<td>讓只需 1 天的工作先做，等待罰金反而少得多。</td>
+</tr>
+<tr>
+<td>只依比率、不考慮平手</td>
+<td>(2,4) 與 (1,2)</td>
+<td>成本相同仍要輸出原編號字典序較小者。</td>
+</tr>
+</tbody>
+</table></div>
+</div></div>
+      <nav class="lesson-nav" aria-label="切換題目"><a href="d150.html">← 上一題</a><a href="a539.html">下一題 →</a></nav>
+      </article></main>
+  <footer><div class="container">APCS Python <span>·</span> ZeroJudge UVa 練習</div></footer>
+</body>
+</html>

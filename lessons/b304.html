@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="APCS Python 與 ZeroJudge UVa 共 50 題，從開發基礎走到圖搜尋與動態規劃。">
+  <title>堆疊與巢狀括號｜APCS Python</title>
+  <link rel="stylesheet" href="../course.css">
+  <script defer src="../course.js"></script>
+</head>
+<body class="reading">
+  <a class="skip" href="#main">跳到內容</a>
+  <header class="top"><div class="container top-inner">
+    <a class="brand" href="../index.html"><span class="brand-initial" aria-hidden="true">AP</span> APCS Python</a>
+    <nav aria-label="網站導覽">
+      <a href="../index.html#curriculum">題目目錄</a>
+      <a href="../index.html#advanced">進階 30 題</a>
+      <a href="https://zerojudge.tw/Problems?tabid=UVA">ZeroJudge 題庫<span aria-hidden="true"> ↗</span></a>
+    </nav>
+  </div></header>
+  <main id="main"><article class="container article">
+      <header class="article-header">
+        <a class="back" href="../index.html#curriculum">← 題目目錄</a>
+        <p class="overline">LESSON 31 / 50 · 堆疊與佇列</p>
+        <h1>堆疊與巢狀括號</h1>
+        <p class="full-title">Parentheses Balance</p>
+        <div class="article-meta"><span>Foundation L10 後延伸</span>
+        <a href="https://zerojudge.tw/ShowProblem?problemid=b304">ZeroJudge b304 ↗</a>
+        <span>正式評測 AC</span></div>
+      </header>
+      <div class="lesson-layout"><aside><nav class="lesson-toc" aria-label="本題內容">
+      <strong>本題內容</strong><a href="#problem">讀題</a><a href="#approach">解題策略</a><a href="#practice">先自己試</a><a href="#python">Python 3 完整程式</a><a href="#line-by-line">逐行說明</a><a href="#trace">逐步執行</a><a href="#pitfalls">常見錯誤</a></nav></aside>
+      <div class="lesson-text"><h2 id="problem">讀題</h2>
+<p>逐列判斷小括號與方括號是否正確配對、順序正確且完整閉合。</p>
+<ul>
+<li><strong>輸入</strong>　首列是筆數，接著每筆一列括號字串。空字串算配對完整。</li>
+<li><strong>輸出</strong>　每組印 <code>Yes</code> 或 <code>No</code>，注意大小寫。</li>
+</ul>
+<h3>先在紙上算</h3>
+<p>([]) 會先存入 ( 和 [，遇到 ] 只移除 [，最後才移除 (。</p>
+<p>自編輸入</p>
+<pre><code>1
+([])
+</code></pre>
+<p>預期輸出</p>
+<pre><code>Yes
+</code></pre>
+<h2 id="approach">解題策略</h2>
+<p>左括號推進堆疊；看到右括號時，應該關閉最靠頂端的左括號。若堆疊空或種類錯，標成不合法。讀完再確認沒有未閉合的左括號。</p>
+<p><strong>複雜度</strong>　一列 n 個括號，各看一次，時間 O(n)，堆疊最壞 O(n)。</p>
+<h2 id="practice">先自己試</h2>
+<p>讀完 <code>()[</code> 後堆疊裡有哪些符號？</p>
+<details>
+<summary>展開練習解答</summary>
+<p>前兩個括號已配對，堆疊只剩 <code>[</code>，所以答案是 No。</p>
+</details>
+<h2 id="python">Python 3 完整程式</h2>
+<div class="code-block"><div class="code-heading"><span>Python 3</span><button type="button" class="copy-code" hidden>複製程式</button></div><pre><code class="python"><span class="n">cases</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="nb">input</span><span class="p">())</span>
+<span class="n">opening</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;)&quot;</span><span class="p">:</span> <span class="s2">&quot;(&quot;</span><span class="p">,</span> <span class="s2">&quot;]&quot;</span><span class="p">:</span> <span class="s2">&quot;[&quot;</span><span class="p">}</span>
+<span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">cases</span><span class="p">):</span>
+    <span class="n">text</span> <span class="o">=</span> <span class="nb">input</span><span class="p">()</span>
+    <span class="n">stack</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">ok</span> <span class="o">=</span> <span class="kc">True</span>
+    <span class="k">for</span> <span class="n">char</span> <span class="ow">in</span> <span class="n">text</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">char</span> <span class="ow">in</span> <span class="s2">&quot;([&quot;</span><span class="p">:</span>
+            <span class="n">stack</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">char</span><span class="p">)</span>
+        <span class="k">elif</span> <span class="ow">not</span> <span class="n">stack</span> <span class="ow">or</span> <span class="n">stack</span><span class="o">.</span><span class="n">pop</span><span class="p">()</span> <span class="o">!=</span> <span class="n">opening</span><span class="p">[</span><span class="n">char</span><span class="p">]:</span>
+            <span class="n">ok</span> <span class="o">=</span> <span class="kc">False</span>
+            <span class="k">break</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Yes&quot;</span> <span class="k">if</span> <span class="n">ok</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">stack</span> <span class="k">else</span> <span class="s2">&quot;No&quot;</span><span class="p">)</span>
+</code></pre></div>
+<h2 id="line-by-line">逐行說明</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
+<thead>
+<tr>
+<th style="text-align:right">行號</th>
+<th>程式碼</th>
+<th>這行做什麼、為什麼需要</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td><code>cases = int(input())</code></td>
+<td>讀有幾列，包括可能為空的列。</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td><code>opening = {&quot;)&quot;: &quot;(&quot;, &quot;]&quot;: &quot;[&quot;}</code></td>
+<td>用右括號查它需要配對的左括號。</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td><code>for _ in range(cases):</code></td>
+<td>每列都獨立編號、獨立判斷。</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td><code>text = input()</code></td>
+<td>空列也要讀入，不影響後續筆數。</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td><code>stack = []</code></td>
+<td>存放到目前尚未閉合的左括號。</td>
+</tr>
+<tr>
+<td style="text-align:right">6</td>
+<td><code>ok = True</code></td>
+<td>遇到明確違規才把旗標改為 False。</td>
+</tr>
+<tr>
+<td style="text-align:right">7</td>
+<td><code>for char in text:</code></td>
+<td>按照字串順序掃描括號。</td>
+</tr>
+<tr>
+<td style="text-align:right">8</td>
+<td><code>if char in &quot;([&quot;:</code></td>
+<td>左括號代表開始一層新的範圍。</td>
+</tr>
+<tr>
+<td style="text-align:right">9</td>
+<td><code>stack.append(char)</code></td>
+<td>把最近的左括號放到堆疊尾端。</td>
+</tr>
+<tr>
+<td style="text-align:right">10</td>
+<td><code>elif not stack or stack.pop() != opening[char]:</code></td>
+<td>短路先檢查是否為空，再取頂端比對類型。</td>
+</tr>
+<tr>
+<td style="text-align:right">11</td>
+<td><code>ok = False</code></td>
+<td>無法配對的地方一旦出現，後面就無法補救。</td>
+</tr>
+<tr>
+<td style="text-align:right">12</td>
+<td><code>break</code></td>
+<td>可停止掃描這一列。</td>
+</tr>
+<tr>
+<td style="text-align:right">13</td>
+<td><code>print(&quot;Yes&quot; if ok and not stack else &quot;No&quot;)</code></td>
+<td>旗標正確且沒有剩餘左括號，才輸出 Yes。</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="trace">逐步執行</h2>
+<p>用上面的自編輸入實際執行同一支程式。表中的狀態是該行<strong>執行後</strong>的變化，
+箭頭左、右分別是舊值、新值。進入或跳過區塊表示下一步是否走到該條件或迴圈的主體，
+輸出欄的 <code>\n</code> 代表換行。遇到長串列時只列出有助於追蹤的摘要。</p>
+<details>
+<summary>展開完整追蹤（21 步）</summary>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
+<thead>
+<tr>
+<th style="text-align:right">步驟</th>
+<th style="text-align:right">行號</th>
+<th>區塊選擇與變數變化</th>
+<th>本步新增輸出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td style="text-align:right">1</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td style="text-align:right">2</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td style="text-align:right">3</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td style="text-align:right">4</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td style="text-align:right">5</td>
+<td><code>stack</code> <code>[]</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">6</td>
+<td style="text-align:right">6</td>
+<td><code>ok</code> <code>True</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">7</td>
+<td style="text-align:right">7</td>
+<td>進入區塊，<code>char</code> <code>'('</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">8</td>
+<td style="text-align:right">8</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">9</td>
+<td style="text-align:right">9</td>
+<td><code>stack</code> <code>[]</code> → <code>['(']</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">10</td>
+<td style="text-align:right">7</td>
+<td>進入區塊，<code>char</code> <code>'('</code> → <code>'['</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">11</td>
+<td style="text-align:right">8</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">12</td>
+<td style="text-align:right">9</td>
+<td><code>stack</code> <code>['(']</code> → <code>['(', '[']</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">13</td>
+<td style="text-align:right">7</td>
+<td>進入區塊，<code>char</code> <code>'['</code> → <code>']'</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">14</td>
+<td style="text-align:right">8</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">15</td>
+<td style="text-align:right">10</td>
+<td>跳過區塊，<code>stack</code> <code>['(', '[']</code> → <code>['(']</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">16</td>
+<td style="text-align:right">7</td>
+<td>進入區塊，<code>char</code> <code>']'</code> → <code>')'</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">17</td>
+<td style="text-align:right">8</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">18</td>
+<td style="text-align:right">10</td>
+<td>跳過區塊，<code>stack</code> <code>['(']</code> → <code>[]</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">19</td>
+<td style="text-align:right">7</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">20</td>
+<td style="text-align:right">13</td>
+<td>追蹤中的值維持原樣</td>
+<td><code>'Yes\n'</code></td>
+</tr>
+<tr>
+<td style="text-align:right">21</td>
+<td style="text-align:right">3</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<h2 id="pitfalls">常見錯誤</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
+<thead>
+<tr>
+<th>容易寫錯的做法</th>
+<th>反例</th>
+<th>為什麼會錯</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>只比括號數量</td>
+<td>([)]</td>
+<td>每類數量都平衡，但中間嘗試先關閉外層。</td>
+</tr>
+<tr>
+<td>讀到 EOF 才改成 No</td>
+<td>一列只有 [[</td>
+<td>掃完仍有兩個開啟符號，必須檢查剩餘堆疊。</td>
+</tr>
+</tbody>
+</table></div>
+</div></div>
+      <nav class="lesson-nav" aria-label="切換題目"><a href="d750.html">← 上一題</a><a href="e155.html">下一題 →</a></nav>
+      </article></main>
+  <footer><div class="container">APCS Python <span>·</span> ZeroJudge UVa 練習</div></footer>
+</body>
+</html>
