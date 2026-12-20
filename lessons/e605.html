@@ -1,0 +1,772 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="APCS Python 與 ZeroJudge UVa 教材，逐行讀程式、追蹤輸入輸出。">
+  <title>八鄰格與座標邊界｜APCS Python</title>
+  <link rel="stylesheet" href="../course.css">
+  <script defer src="../course.js"></script>
+</head>
+<body class="reading">
+  <a class="skip" href="#main">跳到內容</a>
+  <header class="top"><div class="container top-inner">
+    <a class="brand" href="../index.html"><span aria-hidden="true">[ ]</span> APCS Python</a>
+    <nav aria-label="網站導覽">
+      <a href="../index.html#curriculum">題目目錄</a>
+      <a href="https://zerojudge.tw/Problems?tabid=UVA">ZeroJudge 題庫<span aria-hidden="true"> ↗</span></a>
+    </nav>
+  </div></header>
+  <main id="main"><article class="container article">
+      <header class="article-header">
+        <a class="back" href="../index.html#curriculum">← 題目目錄</a>
+        <p class="overline">17／20 · 網格</p>
+        <h1>八鄰格與座標邊界</h1>
+        <p class="full-title">Minesweeper</p>
+        <div class="article-meta"><span>Foundation L11–L12</span>
+        <a href="https://zerojudge.tw/ShowProblem?problemid=e605">ZeroJudge e605 ↗</a>
+        <span>正式評測 待送評</span></div>
+      </header>
+      <div class="lesson-text"><h2>讀題</h2>
+<p>地圖的每格是地雷或安全格。保留地雷符號，在每個安全格填入八個方向相鄰的地雷數。</p>
+<ul>
+<li><strong>輸入</strong>　每組先讀列數 n、欄數 m（均為 1 到 100），再讀 n 列，每列 m 個 <code>.</code> 或 <code>*</code>。0 0 是停止列。</li>
+<li><strong>輸出</strong>　先印 <code>Field #k:</code>，組號從 1 起算，之後印計算好的 n 列。只在相鄰兩組中間加空列。</li>
+</ul>
+<h3>先在紙上算</h3>
+<p>地圖是第一列 <code>*.</code>、第二列 <code>..</code>。三個安全格都看得到左上角那顆雷，故輸出兩列 <code>*1</code> 和 <code>11</code>。</p>
+<p>自編輸入</p>
+<pre><code>2 2
+*.
+..
+0 0
+</code></pre>
+<p>預期輸出</p>
+<pre><code>Field #1:
+*1
+11
+</code></pre>
+<h2>解題策略</h2>
+<p>對安全格 (r,c)，只需找列號差至多 1、欄號差至多 1 的格子。用 max、min 裁掉超出網格的部分。中央這格已知安全，就算被迴圈走過也不會被計成地雷。保留原圖供所有格子讀取。</p>
+<p><strong>複雜度</strong>　每格最多查看 9 格，時間 O(nm)。原圖使用 O(nm) 空間，每次額外建立一列 O(m)。</p>
+<h2>先自己試</h2>
+<p>地圖 <code>.*.</code> 只有一列時，兩個安全格應各印幾顆？</p>
+<details>
+<summary>展開練習解答</summary>
+<p>兩格各有一顆相鄰地雷，所以整列印成 <code>1*1</code>。</p>
+</details>
+<h2>Python 3 完整程式</h2>
+<div class="code-block"><div class="code-heading"><span>Python 3</span><button type="button" class="copy-code" hidden>複製程式</button></div><pre><code class="python"><span class="n">field_no</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+    <span class="n">rows</span><span class="p">,</span> <span class="n">cols</span> <span class="o">=</span> <span class="nb">map</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">input</span><span class="p">()</span><span class="o">.</span><span class="n">split</span><span class="p">())</span>
+    <span class="k">if</span> <span class="n">rows</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">cols</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">break</span>
+    <span class="n">grid</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">rows</span><span class="p">):</span>
+        <span class="n">grid</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">input</span><span class="p">())</span>
+    <span class="k">if</span> <span class="n">field_no</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">()</span>
+    <span class="n">field_no</span> <span class="o">+=</span> <span class="mi">1</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Field #</span><span class="si">{</span><span class="n">field_no</span><span class="si">}</span><span class="s2">:&quot;</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">rows</span><span class="p">):</span>
+        <span class="n">output_row</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">col</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">cols</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">grid</span><span class="p">[</span><span class="n">row</span><span class="p">][</span><span class="n">col</span><span class="p">]</span> <span class="o">==</span> <span class="s2">&quot;*&quot;</span><span class="p">:</span>
+                <span class="n">output_row</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">&quot;*&quot;</span><span class="p">)</span>
+                <span class="k">continue</span>
+            <span class="n">mines</span> <span class="o">=</span> <span class="mi">0</span>
+            <span class="k">for</span> <span class="n">near_row</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">row</span> <span class="o">-</span> <span class="mi">1</span><span class="p">),</span> <span class="nb">min</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">row</span> <span class="o">+</span> <span class="mi">2</span><span class="p">)):</span>
+                <span class="k">for</span> <span class="n">near_col</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">col</span> <span class="o">-</span> <span class="mi">1</span><span class="p">),</span> <span class="nb">min</span><span class="p">(</span><span class="n">cols</span><span class="p">,</span> <span class="n">col</span> <span class="o">+</span> <span class="mi">2</span><span class="p">)):</span>
+                    <span class="k">if</span> <span class="n">grid</span><span class="p">[</span><span class="n">near_row</span><span class="p">][</span><span class="n">near_col</span><span class="p">]</span> <span class="o">==</span> <span class="s2">&quot;*&quot;</span><span class="p">:</span>
+                        <span class="n">mines</span> <span class="o">+=</span> <span class="mi">1</span>
+            <span class="n">output_row</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">mines</span><span class="p">))</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;&quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">output_row</span><span class="p">))</span>
+</code></pre></div>
+<h2>逐行說明</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
+<thead>
+<tr>
+<th style="text-align:right">行號</th>
+<th>程式碼</th>
+<th>這行做什麼、為什麼需要</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td><code>field_no = 0</code></td>
+<td>場次計數從 0 起，以便遇到第一張地圖時加到 1。</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td><code>while True:</code></td>
+<td>總地圖數未知，等到讀見停止列再離開。</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td><code>rows, cols = map(int, input().split())</code></td>
+<td>讀出網格有幾列與幾欄，不能交換兩者。</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td><code>if rows == 0 and cols == 0:</code></td>
+<td>兩個尺寸同為零就是停止列。</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td><code>break</code></td>
+<td>還沒讀圖或印標題就停止，以免憑空多一組。</td>
+</tr>
+<tr>
+<td style="text-align:right">6</td>
+<td><code>grid = []</code></td>
+<td>原圖存成「字串的串列」，一個元素是一整列。</td>
+</tr>
+<tr>
+<td style="text-align:right">7</td>
+<td><code>for _ in range(rows):</code></td>
+<td>依列數讀取完整地圖。</td>
+</tr>
+<tr>
+<td style="text-align:right">8</td>
+<td><code>grid.append(input())</code></td>
+<td>原圖的每個字元都可用兩層索引存取。</td>
+</tr>
+<tr>
+<td style="text-align:right">9</td>
+<td><code>if field_no &gt; 0:</code></td>
+<td>已經輸出過一張圖時才需要先印分隔空列。</td>
+</tr>
+<tr>
+<td style="text-align:right">10</td>
+<td><code>print()</code></td>
+<td>空的 print 只輸出換行，將兩份答案隔開。</td>
+</tr>
+<tr>
+<td style="text-align:right">11</td>
+<td><code>field_no += 1</code></td>
+<td>把計數器更新成這張圖的題目編號。</td>
+</tr>
+<tr>
+<td style="text-align:right">12</td>
+<td><code>print(f&quot;Field #{field_no}:&quot;)</code></td>
+<td>印本組標題，組號前有緊鄰的井字號。</td>
+</tr>
+<tr>
+<td style="text-align:right">13</td>
+<td><code>for row in range(rows):</code></td>
+<td>從上往下處理每列的輸出。</td>
+</tr>
+<tr>
+<td style="text-align:right">14</td>
+<td><code>output_row = []</code></td>
+<td>收集本列的各格結果，最後會連成一行。</td>
+</tr>
+<tr>
+<td style="text-align:right">15</td>
+<td><code>for col in range(cols):</code></td>
+<td>由左往右走訪本列的每個格子。</td>
+</tr>
+<tr>
+<td style="text-align:right">16</td>
+<td><code>if grid[row][col] == &quot;*&quot;:</code></td>
+<td>地雷本身應保留，無需計算它附近的雷數。</td>
+</tr>
+<tr>
+<td style="text-align:right">17</td>
+<td><code>output_row.append(&quot;*&quot;)</code></td>
+<td>將地雷記號加入這一列的答案。</td>
+</tr>
+<tr>
+<td style="text-align:right">18</td>
+<td><code>continue</code></td>
+<td>略過本格的安全格統計，直接進入下一欄。</td>
+</tr>
+<tr>
+<td style="text-align:right">19</td>
+<td><code>mines = 0</code></td>
+<td>新的安全格從零顆開始計，不能沿用前一格的累計值。</td>
+</tr>
+<tr>
+<td style="text-align:right">20</td>
+<td><code>for near_row in range(max(0, row - 1), min(rows, row + 2)):</code></td>
+<td>邊界落在 0 到 rows−1。range 上界排除，所以 row+2 才包含正下方的 row+1。</td>
+</tr>
+<tr>
+<td style="text-align:right">21</td>
+<td><code>for near_col in range(max(0, col - 1), min(cols, col + 2)):</code></td>
+<td>用相同方式裁切欄的範圍，範圍包含左、中、右可用的欄。</td>
+</tr>
+<tr>
+<td style="text-align:right">22</td>
+<td><code>if grid[near_row][near_col] == &quot;*&quot;:</code></td>
+<td>只有原圖中的地雷格需要計數。安全的中心格即使被訪問也不會加一。</td>
+</tr>
+<tr>
+<td style="text-align:right">23</td>
+<td><code>mines += 1</code></td>
+<td>將這個鄰雷加入目前安全格的雷數。</td>
+</tr>
+<tr>
+<td style="text-align:right">24</td>
+<td><code>output_row.append(str(mines))</code></td>
+<td>將數字轉成字串，好與地雷符號接在一起。</td>
+</tr>
+<tr>
+<td style="text-align:right">25</td>
+<td><code>print(&quot;&quot;.join(output_row))</code></td>
+<td>行內不放空白，每列完整輸出一次。</td>
+</tr>
+</tbody>
+</table></div>
+<h2>逐步執行</h2>
+<p>用上面的自編輸入實際執行同一支程式。表中的狀態是該行<strong>執行後</strong>的變化，
+箭頭左、右分別是舊值、新值。進入或跳過區塊表示下一步是否走到該條件或迴圈的主體，
+輸出欄的 <code>\n</code> 代表換行。遇到長串列時只列出有助於追蹤的摘要。</p>
+<details>
+<summary>展開完整追蹤（84 步）</summary>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
+<thead>
+<tr>
+<th style="text-align:right">步驟</th>
+<th style="text-align:right">行號</th>
+<th>區塊選擇與變數變化</th>
+<th>本步新增輸出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td style="text-align:right">1</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td style="text-align:right">2</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td style="text-align:right">3</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td style="text-align:right">4</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td style="text-align:right">6</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">6</td>
+<td style="text-align:right">7</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">7</td>
+<td style="text-align:right">8</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">8</td>
+<td style="text-align:right">7</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">9</td>
+<td style="text-align:right">8</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">10</td>
+<td style="text-align:right">7</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">11</td>
+<td style="text-align:right">9</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">12</td>
+<td style="text-align:right">11</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">13</td>
+<td style="text-align:right">12</td>
+<td>追蹤中的值維持原樣</td>
+<td><code>'Field #1:\n'</code></td>
+</tr>
+<tr>
+<td style="text-align:right">14</td>
+<td style="text-align:right">13</td>
+<td>進入區塊，<code>row</code> <code>0</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">15</td>
+<td style="text-align:right">14</td>
+<td><code>output_row</code> <code>[]</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">16</td>
+<td style="text-align:right">15</td>
+<td>進入區塊，<code>col</code> <code>0</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">17</td>
+<td style="text-align:right">16</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">18</td>
+<td style="text-align:right">17</td>
+<td><code>output_row</code> <code>[]</code> → <code>['*']</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">19</td>
+<td style="text-align:right">18</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">20</td>
+<td style="text-align:right">15</td>
+<td>進入區塊，<code>col</code> <code>0</code> → <code>1</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">21</td>
+<td style="text-align:right">16</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">22</td>
+<td style="text-align:right">19</td>
+<td><code>mines</code> <code>0</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">23</td>
+<td style="text-align:right">20</td>
+<td>進入區塊，<code>near_row</code> <code>0</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">24</td>
+<td style="text-align:right">21</td>
+<td>進入區塊，<code>near_col</code> <code>0</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">25</td>
+<td style="text-align:right">22</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">26</td>
+<td style="text-align:right">23</td>
+<td><code>mines</code> <code>0</code> → <code>1</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">27</td>
+<td style="text-align:right">21</td>
+<td>進入區塊，<code>near_col</code> <code>0</code> → <code>1</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">28</td>
+<td style="text-align:right">22</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">29</td>
+<td style="text-align:right">21</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">30</td>
+<td style="text-align:right">20</td>
+<td>進入區塊，<code>near_row</code> <code>0</code> → <code>1</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">31</td>
+<td style="text-align:right">21</td>
+<td>進入區塊，<code>near_col</code> <code>1</code> → <code>0</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">32</td>
+<td style="text-align:right">22</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">33</td>
+<td style="text-align:right">21</td>
+<td>進入區塊，<code>near_col</code> <code>0</code> → <code>1</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">34</td>
+<td style="text-align:right">22</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">35</td>
+<td style="text-align:right">21</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">36</td>
+<td style="text-align:right">20</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">37</td>
+<td style="text-align:right">24</td>
+<td><code>output_row</code> <code>['*']</code> → <code>['*', '1']</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">38</td>
+<td style="text-align:right">15</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">39</td>
+<td style="text-align:right">25</td>
+<td>追蹤中的值維持原樣</td>
+<td><code>'*1\n'</code></td>
+</tr>
+<tr>
+<td style="text-align:right">40</td>
+<td style="text-align:right">13</td>
+<td>進入區塊，<code>row</code> <code>0</code> → <code>1</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">41</td>
+<td style="text-align:right">14</td>
+<td><code>output_row</code> <code>['*', '1']</code> → <code>[]</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">42</td>
+<td style="text-align:right">15</td>
+<td>進入區塊，<code>col</code> <code>1</code> → <code>0</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">43</td>
+<td style="text-align:right">16</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">44</td>
+<td style="text-align:right">19</td>
+<td><code>mines</code> <code>1</code> → <code>0</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">45</td>
+<td style="text-align:right">20</td>
+<td>進入區塊，<code>near_row</code> <code>1</code> → <code>0</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">46</td>
+<td style="text-align:right">21</td>
+<td>進入區塊，<code>near_col</code> <code>1</code> → <code>0</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">47</td>
+<td style="text-align:right">22</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">48</td>
+<td style="text-align:right">23</td>
+<td><code>mines</code> <code>0</code> → <code>1</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">49</td>
+<td style="text-align:right">21</td>
+<td>進入區塊，<code>near_col</code> <code>0</code> → <code>1</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">50</td>
+<td style="text-align:right">22</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">51</td>
+<td style="text-align:right">21</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">52</td>
+<td style="text-align:right">20</td>
+<td>進入區塊，<code>near_row</code> <code>0</code> → <code>1</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">53</td>
+<td style="text-align:right">21</td>
+<td>進入區塊，<code>near_col</code> <code>1</code> → <code>0</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">54</td>
+<td style="text-align:right">22</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">55</td>
+<td style="text-align:right">21</td>
+<td>進入區塊，<code>near_col</code> <code>0</code> → <code>1</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">56</td>
+<td style="text-align:right">22</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">57</td>
+<td style="text-align:right">21</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">58</td>
+<td style="text-align:right">20</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">59</td>
+<td style="text-align:right">24</td>
+<td><code>output_row</code> <code>[]</code> → <code>['1']</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">60</td>
+<td style="text-align:right">15</td>
+<td>進入區塊，<code>col</code> <code>0</code> → <code>1</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">61</td>
+<td style="text-align:right">16</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">62</td>
+<td style="text-align:right">19</td>
+<td><code>mines</code> <code>1</code> → <code>0</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">63</td>
+<td style="text-align:right">20</td>
+<td>進入區塊，<code>near_row</code> <code>1</code> → <code>0</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">64</td>
+<td style="text-align:right">21</td>
+<td>進入區塊，<code>near_col</code> <code>1</code> → <code>0</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">65</td>
+<td style="text-align:right">22</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">66</td>
+<td style="text-align:right">23</td>
+<td><code>mines</code> <code>0</code> → <code>1</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">67</td>
+<td style="text-align:right">21</td>
+<td>進入區塊，<code>near_col</code> <code>0</code> → <code>1</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">68</td>
+<td style="text-align:right">22</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">69</td>
+<td style="text-align:right">21</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">70</td>
+<td style="text-align:right">20</td>
+<td>進入區塊，<code>near_row</code> <code>0</code> → <code>1</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">71</td>
+<td style="text-align:right">21</td>
+<td>進入區塊，<code>near_col</code> <code>1</code> → <code>0</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">72</td>
+<td style="text-align:right">22</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">73</td>
+<td style="text-align:right">21</td>
+<td>進入區塊，<code>near_col</code> <code>0</code> → <code>1</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">74</td>
+<td style="text-align:right">22</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">75</td>
+<td style="text-align:right">21</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">76</td>
+<td style="text-align:right">20</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">77</td>
+<td style="text-align:right">24</td>
+<td><code>output_row</code> <code>['1']</code> → <code>['1', '1']</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">78</td>
+<td style="text-align:right">15</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">79</td>
+<td style="text-align:right">25</td>
+<td>追蹤中的值維持原樣</td>
+<td><code>'11\n'</code></td>
+</tr>
+<tr>
+<td style="text-align:right">80</td>
+<td style="text-align:right">13</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">81</td>
+<td style="text-align:right">2</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">82</td>
+<td style="text-align:right">3</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">83</td>
+<td style="text-align:right">4</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">84</td>
+<td style="text-align:right">5</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<h2>常見錯誤</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
+<thead>
+<tr>
+<th>容易寫錯的做法</th>
+<th>反例</th>
+<th>為什麼會錯</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>忘記裁掉負索引</td>
+<td>左上安全格、右下有雷的 3×3 地圖</td>
+<td>Python 的 −1 會從最後一列或欄取值，會把不相鄰的對角雷算進來。</td>
+</tr>
+<tr>
+<td>只數上下左右</td>
+<td>第一列 *., 第二列 ..</td>
+<td>右下可看到斜對角的雷，漏掉斜向就會錯印 0。</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+      <nav class="lesson-nav" aria-label="切換題目"><a href="e513.html">← 上一題</a><a href="e541.html">下一題 →</a></nav>
+      </article></main>
+  <footer><div class="container">APCS Python <span>·</span> ZeroJudge UVa 練習</div></footer>
+</body>
+</html>

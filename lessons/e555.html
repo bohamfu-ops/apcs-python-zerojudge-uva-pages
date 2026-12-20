@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="APCS Python 與 ZeroJudge UVa 教材，逐行讀程式、追蹤輸入輸出。">
+  <title>等差和與二分查找日期｜APCS Python</title>
+  <link rel="stylesheet" href="../course.css">
+  <script defer src="../course.js"></script>
+</head>
+<body class="reading">
+  <a class="skip" href="#main">跳到內容</a>
+  <header class="top"><div class="container top-inner">
+    <a class="brand" href="../index.html"><span aria-hidden="true">[ ]</span> APCS Python</a>
+    <nav aria-label="網站導覽">
+      <a href="../index.html#curriculum">題目目錄</a>
+      <a href="https://zerojudge.tw/Problems?tabid=UVA">ZeroJudge 題庫<span aria-hidden="true"> ↗</span></a>
+    </nav>
+  </div></header>
+  <main id="main"><article class="container article">
+      <header class="article-header">
+        <a class="back" href="../index.html#curriculum">← 題目目錄</a>
+        <p class="overline">20／20 · 挑戰選修</p>
+        <h1>等差和與二分查找日期</h1>
+        <p class="full-title">The Hotel with Infinite Rooms</p>
+        <div class="article-meta"><span>Foundation L06、L12 後延伸</span>
+        <a href="https://zerojudge.tw/ShowProblem?problemid=e555">ZeroJudge e555 ↗</a>
+        <span>正式評測 待送評</span></div>
+      </header>
+      <div class="lesson-text"><h2>讀題</h2>
+<p>首團有 S 人，接下來每團人數多 1。K 人的團住 K 天，本團最後一天晚上才退房。求第 D 天住的是幾人團。</p>
+<ul>
+<li><strong>輸入</strong>　每列一對整數 S、D，讀到 EOF。1 ≤ S ≤ 10000，1 ≤ D &lt; 10¹⁵。</li>
+<li><strong>輸出</strong>　每組輸出一個整數，表示第 D 天入住的人數。</li>
+</ul>
+<h3>先在紙上算</h3>
+<p>從 S=2 開始，2 人團住第 1～2 天，3 人團住第 3～5 天，4 人團從第 6 天才開始，因此 D=5 的答案為 3。</p>
+<p>自編輸入</p>
+<pre><code>2 5
+</code></pre>
+<p>預期輸出</p>
+<pre><code>3
+</code></pre>
+<h2>解題策略</h2>
+<p>若目前試到 K 人團，從第一團到 K 人團共有 K−S+1 團。利用等差和求累計天數 (S+K)×(K−S+1)//2。這個累計量隨 K 嚴格上升，所以只要找第一個使累計天數 ≥ D 的 K。每團至少住一天，K=S+D−1 時一定已經過至少 D 天，適合當二分搜尋的保證上界。</p>
+<p><strong>複雜度</strong>　每組用 D 個候選區間切半，時間 O(1+log D)，額外空間 O(1)。依序加總需要逐團掃描，遇到 10¹⁵ 附近的 D 可能要走數千萬團。</p>
+<h2>先自己試</h2>
+<p>S=4 時，第 9 天和第 10 天各是哪一團？</p>
+<details>
+<summary>展開練習解答</summary>
+<p>4 人團住第 1～4 天，5 人團住第 5～9 天，6 人團從第 10 天起。答案依序是 5、6。</p>
+</details>
+<h2>Python 3 完整程式</h2>
+<div class="code-block"><div class="code-heading"><span>Python 3</span><button type="button" class="copy-code" hidden>複製程式</button></div><pre><code class="python"><span class="kn">from</span><span class="w"> </span><span class="nn">sys</span><span class="w"> </span><span class="kn">import</span> <span class="n">stdin</span>
+<span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">stdin</span><span class="p">:</span>
+    <span class="n">start</span><span class="p">,</span> <span class="n">day</span> <span class="o">=</span> <span class="nb">map</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="n">line</span><span class="o">.</span><span class="n">split</span><span class="p">())</span>
+    <span class="n">low</span> <span class="o">=</span> <span class="n">start</span>
+    <span class="n">high</span> <span class="o">=</span> <span class="n">start</span> <span class="o">+</span> <span class="n">day</span> <span class="o">-</span> <span class="mi">1</span>
+    <span class="k">while</span> <span class="n">low</span> <span class="o">&lt;</span> <span class="n">high</span><span class="p">:</span>
+        <span class="n">middle</span> <span class="o">=</span> <span class="p">(</span><span class="n">low</span> <span class="o">+</span> <span class="n">high</span><span class="p">)</span> <span class="o">//</span> <span class="mi">2</span>
+        <span class="n">days_through_middle</span> <span class="o">=</span> <span class="p">(</span><span class="n">start</span> <span class="o">+</span> <span class="n">middle</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">middle</span> <span class="o">-</span> <span class="n">start</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">//</span> <span class="mi">2</span>
+        <span class="k">if</span> <span class="n">days_through_middle</span> <span class="o">&gt;=</span> <span class="n">day</span><span class="p">:</span>
+            <span class="n">high</span> <span class="o">=</span> <span class="n">middle</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">low</span> <span class="o">=</span> <span class="n">middle</span> <span class="o">+</span> <span class="mi">1</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">low</span><span class="p">)</span>
+</code></pre></div>
+<h2>逐行說明</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
+<thead>
+<tr>
+<th style="text-align:right">行號</th>
+<th>程式碼</th>
+<th>這行做什麼、為什麼需要</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td><code>from sys import stdin</code></td>
+<td>使用標準輸入逐列處理未知組數的日期查詢。</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td><code>for line in stdin:</code></td>
+<td>每列是一筆獨立的旅館排程。</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td><code>start, day = map(int, line.split())</code></td>
+<td>依序取得首團人數 S、從 1 起算的查詢日 D。</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td><code>low = start</code></td>
+<td>任何候選團人數都不會比第一團小。</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td><code>high = start + day - 1</code></td>
+<td>從首團起算的第 day 團前後，累計至少涵蓋 day 天。</td>
+</tr>
+<tr>
+<td style="text-align:right">6</td>
+<td><code>while low &lt; high:</code></td>
+<td>左右界未相遇，表示還可能有多個候選團。</td>
+</tr>
+<tr>
+<td style="text-align:right">7</td>
+<td><code>middle = (low + high) // 2</code></td>
+<td>用整數除法取中間的團人數。</td>
+</tr>
+<tr>
+<td style="text-align:right">8</td>
+<td><code>days_through_middle = (start + middle) * (middle - start + 1) // 2</code></td>
+<td>這是加總首團至 middle 團的住宿天數。先乘後除，保留等差和的整數值。</td>
+</tr>
+<tr>
+<td style="text-align:right">9</td>
+<td><code>if days_through_middle &gt;= day:</code></td>
+<td>截至中間團已涵蓋目標日，包含剛好等於退房日的情況。</td>
+</tr>
+<tr>
+<td style="text-align:right">10</td>
+<td><code>high = middle</code></td>
+<td>中間團仍可能是第一個可行團，所以保留在右界。</td>
+</tr>
+<tr>
+<td style="text-align:right">11</td>
+<td><code>else:</code></td>
+<td>天數仍太少，較小的團也不可能覆蓋目標日期。</td>
+</tr>
+<tr>
+<td style="text-align:right">12</td>
+<td><code>low = middle + 1</code></td>
+<td>排除中間團及更早的所有團，確保區間嚴格縮小。</td>
+</tr>
+<tr>
+<td style="text-align:right">13</td>
+<td><code>print(low)</code></td>
+<td>相遇處是第一個涵蓋 D 的團，low 本身就是團人數。</td>
+</tr>
+</tbody>
+</table></div>
+<h2>逐步執行</h2>
+<p>用上面的自編輸入實際執行同一支程式。表中的狀態是該行<strong>執行後</strong>的變化，
+箭頭左、右分別是舊值、新值。進入或跳過區塊表示下一步是否走到該條件或迴圈的主體，
+輸出欄的 <code>\n</code> 代表換行。遇到長串列時只列出有助於追蹤的摘要。</p>
+<details>
+<summary>展開完整追蹤（23 步）</summary>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
+<thead>
+<tr>
+<th style="text-align:right">步驟</th>
+<th style="text-align:right">行號</th>
+<th>區塊選擇與變數變化</th>
+<th>本步新增輸出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td style="text-align:right">1</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td style="text-align:right">2</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td style="text-align:right">3</td>
+<td><code>start</code> <code>2</code>，<code>day</code> <code>5</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td style="text-align:right">4</td>
+<td><code>low</code> <code>2</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td style="text-align:right">5</td>
+<td><code>high</code> <code>6</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">6</td>
+<td style="text-align:right">6</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">7</td>
+<td style="text-align:right">7</td>
+<td><code>middle</code> <code>4</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">8</td>
+<td style="text-align:right">8</td>
+<td><code>days_through_middle</code> <code>9</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">9</td>
+<td style="text-align:right">9</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">10</td>
+<td style="text-align:right">10</td>
+<td><code>high</code> <code>6</code> → <code>4</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">11</td>
+<td style="text-align:right">6</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">12</td>
+<td style="text-align:right">7</td>
+<td><code>middle</code> <code>4</code> → <code>3</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">13</td>
+<td style="text-align:right">8</td>
+<td><code>days_through_middle</code> <code>9</code> → <code>5</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">14</td>
+<td style="text-align:right">9</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">15</td>
+<td style="text-align:right">10</td>
+<td><code>high</code> <code>4</code> → <code>3</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">16</td>
+<td style="text-align:right">6</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">17</td>
+<td style="text-align:right">7</td>
+<td><code>middle</code> <code>3</code> → <code>2</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">18</td>
+<td style="text-align:right">8</td>
+<td><code>days_through_middle</code> <code>5</code> → <code>2</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">19</td>
+<td style="text-align:right">9</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">20</td>
+<td style="text-align:right">12</td>
+<td><code>low</code> <code>2</code> → <code>3</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">21</td>
+<td style="text-align:right">6</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">22</td>
+<td style="text-align:right">13</td>
+<td>追蹤中的值維持原樣</td>
+<td><code>'3\n'</code></td>
+</tr>
+<tr>
+<td style="text-align:right">23</td>
+<td style="text-align:right">2</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<h2>常見錯誤</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
+<thead>
+<tr>
+<th>容易寫錯的做法</th>
+<th>反例</th>
+<th>為什麼會錯</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>用累計天數 &gt; day</td>
+<td>S=2、D=5</td>
+<td>排除剛好在這一天晚上退房的 3 人團，會錯選下一團。</td>
+</tr>
+<tr>
+<td>先做 (S+K)//2 再乘團數</td>
+<td>S=2、K=3</td>
+<td>平均 2.5 提早被截掉，真實總和是 5，錯誤寫法得到 4。</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+      <nav class="lesson-nav" aria-label="切換題目"><a href="d492.html">← 上一題</a><a href="../index.html#curriculum">回到目錄 →</a></nav>
+      </article></main>
+  <footer><div class="container">APCS Python <span>·</span> ZeroJudge UVa 練習</div></footer>
+</body>
+</html>

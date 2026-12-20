@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="APCS Python 與 ZeroJudge UVa 教材，逐行讀程式、追蹤輸入輸出。">
+  <title>雙層迴圈、公式化簡與累加｜APCS Python</title>
+  <link rel="stylesheet" href="../course.css">
+  <script defer src="../course.js"></script>
+</head>
+<body class="reading">
+  <a class="skip" href="#main">跳到內容</a>
+  <header class="top"><div class="container top-inner">
+    <a class="brand" href="../index.html"><span aria-hidden="true">[ ]</span> APCS Python</a>
+    <nav aria-label="網站導覽">
+      <a href="../index.html#curriculum">題目目錄</a>
+      <a href="https://zerojudge.tw/Problems?tabid=UVA">ZeroJudge 題庫<span aria-hidden="true"> ↗</span></a>
+    </nav>
+  </div></header>
+  <main id="main"><article class="container article">
+      <header class="article-header">
+        <a class="back" href="../index.html#curriculum">← 題目目錄</a>
+        <p class="overline">05／20 · 基礎</p>
+        <h1>雙層迴圈、公式化簡與累加</h1>
+        <p class="full-title">Ecological Premium</p>
+        <div class="article-meta"><span>Foundation L03、L07</span>
+        <a href="https://zerojudge.tw/ShowProblem?problemid=c005">ZeroJudge c005 ↗</a>
+        <span>正式評測 待送評</span></div>
+      </header>
+      <div class="lesson-text"><h2>讀題</h2>
+<p>每筆調查有多座農場。每座農場的平均空間乘環保等級，再乘回動物數，求整筆調查的獎金總額。</p>
+<ul>
+<li><strong>輸入</strong>　首列 T 小於 20。每筆先給農場數 F（1 至 19），再給 F 列，每列依序是面積、動物數、等級，欄位上限均為 100000。</li>
+<li><strong>輸出</strong>　每筆調查印一列整數，代表所有農場的總獎金。</li>
+</ul>
+<h3>先在紙上算</h3>
+<p>面積 12、動物 5、等級 3 貢獻 36。再加上面積 7、等級 2 的 14，總額 50。</p>
+<p>自編輸入</p>
+<pre><code>1
+2
+12 5 3
+7 4 2
+</code></pre>
+<p>預期輸出</p>
+<pre><code>50
+</code></pre>
+<h2>解題策略</h2>
+<p>把單一農場的式子寫成「面積 ÷ 動物數 × 等級 × 動物數」。前後的動物數抵銷，所以每座農場直接用『面積 × 等級』。每組先把總額設成零，讀一座加一筆，讀完 F 座才輸出。</p>
+<p><strong>複雜度</strong>　若所有組合計 F_total 座農場，時間 O(F_total)，逐列處理的額外空間 O(1)。</p>
+<h2>先自己試</h2>
+<p>若只把第一座農場的動物數從 5 增加到 10，這組的答案改變嗎？</p>
+<details>
+<summary>展開練習解答</summary>
+<p>總額仍是 50。每隻的平均面積減半，乘回加倍的動物數後抵銷。</p>
+</details>
+<h2>Python 3 完整程式</h2>
+<div class="code-block"><div class="code-heading"><span>Python 3</span><button type="button" class="copy-code" hidden>複製程式</button></div><pre><code class="python"><span class="n">cases</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="nb">input</span><span class="p">())</span>
+<span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">cases</span><span class="p">):</span>
+    <span class="n">farm_count</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="nb">input</span><span class="p">())</span>
+    <span class="n">total</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">farm_count</span><span class="p">):</span>
+        <span class="n">area</span><span class="p">,</span> <span class="n">_animals</span><span class="p">,</span> <span class="n">rating</span> <span class="o">=</span> <span class="nb">map</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">input</span><span class="p">()</span><span class="o">.</span><span class="n">split</span><span class="p">())</span>
+        <span class="n">total</span> <span class="o">+=</span> <span class="n">area</span> <span class="o">*</span> <span class="n">rating</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">total</span><span class="p">)</span>
+</code></pre></div>
+<h2>逐行說明</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
+<thead>
+<tr>
+<th style="text-align:right">行號</th>
+<th>程式碼</th>
+<th>這行做什麼、為什麼需要</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td><code>cases = int(input())</code></td>
+<td>第一列控制外層要讀幾組農場資料。</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td><code>for _ in range(cases):</code></td>
+<td>每輪是一份獨立調查，因此總額要在這一層重新開始。</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td><code>farm_count = int(input())</code></td>
+<td>本組有多少行農場紀錄，由這一列決定。</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td><code>total = 0</code></td>
+<td>歸零後，total 才只含本組的獎金。</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td><code>for _ in range(farm_count):</code></td>
+<td>讀足本組 farm_count 列就回到外層，下一列才是新組的筆數。</td>
+</tr>
+<tr>
+<td style="text-align:right">6</td>
+<td><code>area, _animals, rating = map(int, input().split())</code></td>
+<td>三個欄位都要依序讀，名稱 _animals 提醒這欄已從公式抵銷。</td>
+</tr>
+<tr>
+<td style="text-align:right">7</td>
+<td><code>total += area * rating</code></td>
+<td>乘積是當前農場的獎金，用 += 加入已累積的總額。</td>
+</tr>
+<tr>
+<td style="text-align:right">8</td>
+<td><code>print(total)</code></td>
+<td>縮排列回到外層，確保本組只會印出一個總數。</td>
+</tr>
+</tbody>
+</table></div>
+<h2>逐步執行</h2>
+<p>用上面的自編輸入實際執行同一支程式。表中的狀態是該行<strong>執行後</strong>的變化，
+箭頭左、右分別是舊值、新值。進入或跳過區塊表示下一步是否走到該條件或迴圈的主體，
+輸出欄的 <code>\n</code> 代表換行。遇到長串列時只列出有助於追蹤的摘要。</p>
+<details>
+<summary>展開完整追蹤（13 步）</summary>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
+<thead>
+<tr>
+<th style="text-align:right">步驟</th>
+<th style="text-align:right">行號</th>
+<th>區塊選擇與變數變化</th>
+<th>本步新增輸出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td style="text-align:right">1</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td style="text-align:right">2</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td style="text-align:right">3</td>
+<td><code>farm_count</code> <code>2</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td style="text-align:right">4</td>
+<td><code>total</code> <code>0</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td style="text-align:right">5</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">6</td>
+<td style="text-align:right">6</td>
+<td><code>area</code> <code>12</code>，<code>_animals</code> <code>5</code>，<code>rating</code> <code>3</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">7</td>
+<td style="text-align:right">7</td>
+<td><code>total</code> <code>0</code> → <code>36</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">8</td>
+<td style="text-align:right">5</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">9</td>
+<td style="text-align:right">6</td>
+<td><code>area</code> <code>12</code> → <code>7</code>，<code>_animals</code> <code>5</code> → <code>4</code>，<code>rating</code> <code>3</code> → <code>2</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">10</td>
+<td style="text-align:right">7</td>
+<td><code>total</code> <code>36</code> → <code>50</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">11</td>
+<td style="text-align:right">5</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">12</td>
+<td style="text-align:right">8</td>
+<td>追蹤中的值維持原樣</td>
+<td><code>'50\n'</code></td>
+</tr>
+<tr>
+<td style="text-align:right">13</td>
+<td style="text-align:right">2</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<h2>常見錯誤</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
+<thead>
+<tr>
+<th>容易寫錯的做法</th>
+<th>反例</th>
+<th>為什麼會錯</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>先用整數除法求平均</td>
+<td>12 5 3</td>
+<td>12 // 5 會截掉餘數，最後乘回去只得到 30。</td>
+</tr>
+<tr>
+<td>total 只在外層迴圈前歸零</td>
+<td>第一組 18、第二組 33</td>
+<td>第二組會帶到第一組的 18，變成 51。</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+      <nav class="lesson-nav" aria-label="切換題目"><a href="d659.html">← 上一題</a><a href="c813.html">下一題 →</a></nav>
+      </article></main>
+  <footer><div class="container">APCS Python <span>·</span> ZeroJudge UVa 練習</div></footer>
+</body>
+</html>

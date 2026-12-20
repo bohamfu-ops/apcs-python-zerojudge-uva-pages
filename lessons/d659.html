@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="APCS Python 與 ZeroJudge UVa 教材，逐行讀程式、追蹤輸入輸出。">
+  <title>三數取中間值與案例編號｜APCS Python</title>
+  <link rel="stylesheet" href="../course.css">
+  <script defer src="../course.js"></script>
+</head>
+<body class="reading">
+  <a class="skip" href="#main">跳到內容</a>
+  <header class="top"><div class="container top-inner">
+    <a class="brand" href="../index.html"><span aria-hidden="true">[ ]</span> APCS Python</a>
+    <nav aria-label="網站導覽">
+      <a href="../index.html#curriculum">題目目錄</a>
+      <a href="https://zerojudge.tw/Problems?tabid=UVA">ZeroJudge 題庫<span aria-hidden="true"> ↗</span></a>
+    </nav>
+  </div></header>
+  <main id="main"><article class="container article">
+      <header class="article-header">
+        <a class="back" href="../index.html#curriculum">← 題目目錄</a>
+        <p class="overline">04／20 · 基礎</p>
+        <h1>三數取中間值與案例編號</h1>
+        <p class="full-title">Cost Cutting</p>
+        <div class="article-meta"><span>Foundation L01–L03</span>
+        <a href="https://zerojudge.tw/ShowProblem?problemid=d659">ZeroJudge d659 ↗</a>
+        <span>正式評測 待送評</span></div>
+      </header>
+      <div class="lesson-text"><h2>讀題</h2>
+<p>公司有三筆薪水。去掉一筆最高與一筆最低，求剩下的那筆薪水。</p>
+<ul>
+<li><strong>輸入</strong>　首列為組數 T（小於 20）。每組一列有三個介於 1000 到 10000 的薪水。</li>
+<li><strong>輸出</strong>　從 1 開始編號，每組印 <code>Case X: Y</code>，Y 為剩下的薪水。</li>
+</ul>
+<h3>先在紙上算</h3>
+<p>薪水 6800、2100、4800。合計 13700，扣掉 2100 和 6800 後剩下 4800。</p>
+<p>自編輸入</p>
+<pre><code>1
+6800 2100 4800
+</code></pre>
+<p>預期輸出</p>
+<pre><code>Case 1: 4800
+</code></pre>
+<h2>解題策略</h2>
+<p>想像把三筆薪水排成低、中、高。三筆的總和扣掉最小和最大，必然剩下中間一筆。若有同額，也只扣掉兩筆而非刪除所有等於最值的項目。</p>
+<p><strong>複雜度</strong>　每組固定處理三筆，總時間 O(T)，額外空間 O(1)。</p>
+<h2>先自己試</h2>
+<p>三筆都是 7700 時，為什麼同時扣掉 low 和 high 還能得到 7700？</p>
+<details>
+<summary>展開練習解答</summary>
+<p>總和有三份 7700。扣掉兩份 7700，剩下一份。</p>
+</details>
+<h2>Python 3 完整程式</h2>
+<div class="code-block"><div class="code-heading"><span>Python 3</span><button type="button" class="copy-code" hidden>複製程式</button></div><pre><code class="python"><span class="n">cases</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="nb">input</span><span class="p">())</span>
+<span class="k">for</span> <span class="n">case_no</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">cases</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
+    <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">c</span> <span class="o">=</span> <span class="nb">map</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">input</span><span class="p">()</span><span class="o">.</span><span class="n">split</span><span class="p">())</span>
+    <span class="n">low</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">c</span><span class="p">)</span>
+    <span class="n">high</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">c</span><span class="p">)</span>
+    <span class="n">middle</span> <span class="o">=</span> <span class="n">a</span> <span class="o">+</span> <span class="n">b</span> <span class="o">+</span> <span class="n">c</span> <span class="o">-</span> <span class="n">low</span> <span class="o">-</span> <span class="n">high</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Case </span><span class="si">{</span><span class="n">case_no</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">middle</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</code></pre></div>
+<h2>逐行說明</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
+<thead>
+<tr>
+<th style="text-align:right">行號</th>
+<th>程式碼</th>
+<th>這行做什麼、為什麼需要</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td><code>cases = int(input())</code></td>
+<td>取得需要處理的薪水組數。</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td><code>for case_no in range(1, cases + 1):</code></td>
+<td>下界包含 1，上界不含 cases+1，恰好走過題目要的組號。</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td><code>a, b, c = map(int, input().split())</code></td>
+<td>這一列恰好三筆薪水，依輸入拆成三個值。</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td><code>low = min(a, b, c)</code></td>
+<td>找到最低薪水，接下來從總和扣掉一筆。</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td><code>high = max(a, b, c)</code></td>
+<td>找到最高薪水，接下來也從總和扣掉一筆。</td>
+</tr>
+<tr>
+<td style="text-align:right">6</td>
+<td><code>middle = a + b + c - low - high</code></td>
+<td>原本三筆扣兩筆，只剩排名在中間的那一筆。</td>
+</tr>
+<tr>
+<td style="text-align:right">7</td>
+<td><code>print(f&quot;Case {case_no}: {middle}&quot;)</code></td>
+<td>f 字串把組號與薪水帶入指定位置，冒號後留一個空白。</td>
+</tr>
+</tbody>
+</table></div>
+<h2>逐步執行</h2>
+<p>用上面的自編輸入實際執行同一支程式。表中的狀態是該行<strong>執行後</strong>的變化，
+箭頭左、右分別是舊值、新值。進入或跳過區塊表示下一步是否走到該條件或迴圈的主體，
+輸出欄的 <code>\n</code> 代表換行。遇到長串列時只列出有助於追蹤的摘要。</p>
+<details>
+<summary>展開完整追蹤（8 步）</summary>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
+<thead>
+<tr>
+<th style="text-align:right">步驟</th>
+<th style="text-align:right">行號</th>
+<th>區塊選擇與變數變化</th>
+<th>本步新增輸出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td style="text-align:right">1</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td style="text-align:right">2</td>
+<td>進入區塊，<code>case_no</code> <code>1</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td style="text-align:right">3</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td style="text-align:right">4</td>
+<td><code>low</code> <code>2100</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td style="text-align:right">5</td>
+<td><code>high</code> <code>6800</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">6</td>
+<td style="text-align:right">6</td>
+<td><code>middle</code> <code>4800</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">7</td>
+<td style="text-align:right">7</td>
+<td>追蹤中的值維持原樣</td>
+<td><code>'Case 1: 4800\n'</code></td>
+</tr>
+<tr>
+<td style="text-align:right">8</td>
+<td style="text-align:right">2</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<h2>常見錯誤</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
+<thead>
+<tr>
+<th>容易寫錯的做法</th>
+<th>反例</th>
+<th>為什麼會錯</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>用總和除以 3</td>
+<td>6800 2100 4800</td>
+<td>平均數約為 4566.67。題目要排序中間的薪水 4800。</td>
+</tr>
+<tr>
+<td>直接取輸入第二欄</td>
+<td>6800 2100 4800</td>
+<td>第二欄是最小值，沒有先辨認大小關係。</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+      <nav class="lesson-nav" aria-label="切換題目"><a href="d143.html">← 上一題</a><a href="c005.html">下一題 →</a></nav>
+      </article></main>
+  <footer><div class="container">APCS Python <span>·</span> ZeroJudge UVa 練習</div></footer>
+</body>
+</html>

@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="APCS Python 與 ZeroJudge UVa 教材，逐行讀程式、追蹤輸入輸出。">
+  <title>用餘數處理長十進位字串｜APCS Python</title>
+  <link rel="stylesheet" href="../course.css">
+  <script defer src="../course.js"></script>
+</head>
+<body class="reading">
+  <a class="skip" href="#main">跳到內容</a>
+  <header class="top"><div class="container top-inner">
+    <a class="brand" href="../index.html"><span aria-hidden="true">[ ]</span> APCS Python</a>
+    <nav aria-label="網站導覽">
+      <a href="../index.html#curriculum">題目目錄</a>
+      <a href="https://zerojudge.tw/Problems?tabid=UVA">ZeroJudge 題庫<span aria-hidden="true"> ↗</span></a>
+    </nav>
+  </div></header>
+  <main id="main"><article class="container article">
+      <header class="article-header">
+        <a class="back" href="../index.html#curriculum">← 題目目錄</a>
+        <p class="overline">13／20 · 串列與字串</p>
+        <h1>用餘數處理長十進位字串</h1>
+        <p class="full-title">You can say 11</p>
+        <div class="article-meta"><span>Foundation L04、L10</span>
+        <a href="https://zerojudge.tw/ShowProblem?problemid=d235">ZeroJudge d235 ↗</a>
+        <span>正式評測 待送評</span></div>
+      </header>
+      <div class="lesson-text"><h2>讀題</h2>
+<p>判定每個輸入的長十進位整數是否能被 11 整除。</p>
+<ul>
+<li><strong>輸入</strong>　每列一個正整數 N，最多 1000 個十進位數字。單獨一列 0 結束。</li>
+<li><strong>輸出</strong>　保留原本的 N 字串，在其後接 <code> is a multiple of 11.</code> 或 <code> is not a multiple of 11.</code>。</li>
+</ul>
+<h3>先在紙上算</h3>
+<p>讀 121 的各前綴，餘數按順序是 1、1、0，最後可整除。</p>
+<p>自編輸入</p>
+<pre><code>121
+0
+</code></pre>
+<p>預期輸出</p>
+<pre><code>121 is a multiple of 11.
+</code></pre>
+<h2>解題策略</h2>
+<p>把新數字 d 接到前綴 P，數值變成 10P+d。若 P 除以 11 的餘數是 r，10P+d 和 10r+d 相差 11 的整數倍。每次只需保存新的餘數，最後為零就整除。</p>
+<p><strong>複雜度</strong>　每筆長度 L，時間 O(L)。輸入與輸出的文字各需 O(L) 空間，計算餘數另用 O(1) 空間。</p>
+<h2>先自己試</h2>
+<p>已知目前的前綴餘數是 4，新讀到字元 <code>'7'</code>，下個餘數是多少？</p>
+<details>
+<summary>展開練習解答</summary>
+<p><code>(4*10+7) % 11 = 3</code>。</p>
+</details>
+<h2>Python 3 完整程式</h2>
+<div class="code-block"><div class="code-heading"><span>Python 3</span><button type="button" class="copy-code" hidden>複製程式</button></div><pre><code class="python"><span class="kn">from</span><span class="w"> </span><span class="nn">sys</span><span class="w"> </span><span class="kn">import</span> <span class="n">stdin</span>
+<span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">stdin</span><span class="p">:</span>
+    <span class="n">number</span> <span class="o">=</span> <span class="n">line</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">number</span> <span class="o">==</span> <span class="s2">&quot;0&quot;</span><span class="p">:</span>
+        <span class="k">break</span>
+    <span class="n">remainder</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">digit</span> <span class="ow">in</span> <span class="n">number</span><span class="p">:</span>
+        <span class="n">remainder</span> <span class="o">=</span> <span class="p">(</span><span class="n">remainder</span> <span class="o">*</span> <span class="mi">10</span> <span class="o">+</span> <span class="nb">int</span><span class="p">(</span><span class="n">digit</span><span class="p">))</span> <span class="o">%</span> <span class="mi">11</span>
+    <span class="k">if</span> <span class="n">remainder</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">number</span><span class="si">}</span><span class="s2"> is a multiple of 11.&quot;</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">number</span><span class="si">}</span><span class="s2"> is not a multiple of 11.&quot;</span><span class="p">)</span>
+</code></pre></div>
+<h2>逐行說明</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
+<thead>
+<tr>
+<th style="text-align:right">行號</th>
+<th>程式碼</th>
+<th>這行做什麼、為什麼需要</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td><code>from sys import stdin</code></td>
+<td>取得逐列讀入長整數字串的標準輸入。</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td><code>for line in stdin:</code></td>
+<td>每一列讀一筆，保留原本的輸出次序。</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td><code>number = line.strip()</code></td>
+<td>去除行尾換行與欄位外的空白，保留原數字作為輸出前綴。</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td><code>if number == &quot;0&quot;:</code></td>
+<td>辨認題目的停止列，避免把 0 算成普通資料。</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td><code>break</code></td>
+<td>停止處理整份輸入。</td>
+</tr>
+<tr>
+<td style="text-align:right">6</td>
+<td><code>remainder = 0</code></td>
+<td>讀第一個數字前，空前綴視為數值 0。</td>
+</tr>
+<tr>
+<td style="text-align:right">7</td>
+<td><code>for digit in number:</code></td>
+<td>依十進位數字從左到右讀，逐步擴充前綴。</td>
+</tr>
+<tr>
+<td style="text-align:right">8</td>
+<td><code>remainder = (remainder * 10 + int(digit)) % 11</code></td>
+<td>前綴向左移一位再加新數字，取模後只留 0 至 10。</td>
+</tr>
+<tr>
+<td style="text-align:right">9</td>
+<td><code>if remainder == 0:</code></td>
+<td>最後餘數為零時，原數值可以整除 11。</td>
+</tr>
+<tr>
+<td style="text-align:right">10</td>
+<td><code>print(f&quot;{number} is a multiple of 11.&quot;)</code></td>
+<td>印回原來的數字文字與可整除的固定訊息。</td>
+</tr>
+<tr>
+<td style="text-align:right">11</td>
+<td><code>else:</code></td>
+<td>非零餘數代表最後仍有多出的部分。</td>
+</tr>
+<tr>
+<td style="text-align:right">12</td>
+<td><code>print(f&quot;{number} is not a multiple of 11.&quot;)</code></td>
+<td>印否定句時保留空白和句點。</td>
+</tr>
+</tbody>
+</table></div>
+<h2>逐步執行</h2>
+<p>用上面的自編輸入實際執行同一支程式。表中的狀態是該行<strong>執行後</strong>的變化，
+箭頭左、右分別是舊值、新值。進入或跳過區塊表示下一步是否走到該條件或迴圈的主體，
+輸出欄的 <code>\n</code> 代表換行。遇到長串列時只列出有助於追蹤的摘要。</p>
+<details>
+<summary>展開完整追蹤（18 步）</summary>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
+<thead>
+<tr>
+<th style="text-align:right">步驟</th>
+<th style="text-align:right">行號</th>
+<th>區塊選擇與變數變化</th>
+<th>本步新增輸出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td style="text-align:right">1</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td style="text-align:right">2</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td style="text-align:right">3</td>
+<td><code>number</code> <code>'121'</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td style="text-align:right">4</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td style="text-align:right">6</td>
+<td><code>remainder</code> <code>0</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">6</td>
+<td style="text-align:right">7</td>
+<td>進入區塊，<code>digit</code> <code>'1'</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">7</td>
+<td style="text-align:right">8</td>
+<td><code>remainder</code> <code>0</code> → <code>1</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">8</td>
+<td style="text-align:right">7</td>
+<td>進入區塊，<code>digit</code> <code>'1'</code> → <code>'2'</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">9</td>
+<td style="text-align:right">8</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">10</td>
+<td style="text-align:right">7</td>
+<td>進入區塊，<code>digit</code> <code>'2'</code> → <code>'1'</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">11</td>
+<td style="text-align:right">8</td>
+<td><code>remainder</code> <code>1</code> → <code>0</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">12</td>
+<td style="text-align:right">7</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">13</td>
+<td style="text-align:right">9</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">14</td>
+<td style="text-align:right">10</td>
+<td>追蹤中的值維持原樣</td>
+<td><code>'121 is a multiple of 11.\n'</code></td>
+</tr>
+<tr>
+<td style="text-align:right">15</td>
+<td style="text-align:right">2</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">16</td>
+<td style="text-align:right">3</td>
+<td><code>number</code> <code>'121'</code> → <code>'0'</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">17</td>
+<td style="text-align:right">4</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">18</td>
+<td style="text-align:right">5</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<h2>常見錯誤</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
+<thead>
+<tr>
+<th>容易寫錯的做法</th>
+<th>反例</th>
+<th>為什麼會錯</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>只加各位數字再 %11</td>
+<td>121</td>
+<td>各位和是 4，但 121 = 11×11。位數權重不能省略。</td>
+</tr>
+<tr>
+<td>每輪只保留最後一個 digit</td>
+<td>121</td>
+<td>最後一位是 1，提供的資訊不足以判定整個整數。</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+      <nav class="lesson-nav" aria-label="切換題目"><a href="a737.html">← 上一題</a><a href="e507.html">下一題 →</a></nav>
+      </article></main>
+  <footer><div class="container">APCS Python <span>·</span> ZeroJudge UVa 練習</div></footer>
+</body>
+</html>

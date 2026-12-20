@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="APCS Python 與 ZeroJudge UVa 教材，逐行讀程式、追蹤輸入輸出。">
+  <title>字典統計、空行分組與小數格式｜APCS Python</title>
+  <link rel="stylesheet" href="../course.css">
+  <script defer src="../course.js"></script>
+</head>
+<body class="reading">
+  <a class="skip" href="#main">跳到內容</a>
+  <header class="top"><div class="container top-inner">
+    <a class="brand" href="../index.html"><span aria-hidden="true">[ ]</span> APCS Python</a>
+    <nav aria-label="網站導覽">
+      <a href="../index.html#curriculum">題目目錄</a>
+      <a href="https://zerojudge.tw/Problems?tabid=UVA">ZeroJudge 題庫<span aria-hidden="true"> ↗</span></a>
+    </nav>
+  </div></header>
+  <main id="main"><article class="container article">
+      <header class="article-header">
+        <a class="back" href="../index.html#curriculum">← 題目目錄</a>
+        <p class="overline">19／20 · 挑戰選修</p>
+        <h1>字典統計、空行分組與小數格式</h1>
+        <p class="full-title">Hardwood species</p>
+        <div class="article-meta"><span>Foundation L10、L12 後延伸</span>
+        <a href="https://zerojudge.tw/ShowProblem?problemid=d492">ZeroJudge d492 ↗</a>
+        <span>正式評測 待送評</span></div>
+      </header>
+      <div class="lesson-text"><h2>讀題</h2>
+<p>各組給多列樹名。統計每種樹佔本組全部樹木的百分比，按名稱排序。</p>
+<ul>
+<li><strong>輸入</strong>　首列為組數，下一列空白。每組有 1 到 1000000 列樹名，每名最多 30 字元，樹種不超過 10000。組與組之間用空白列分隔，最後一組可讀到 EOF。</li>
+<li><strong>輸出</strong>　每種樹印完整名稱、一個空白與四位小數的百分比，省略百分號。組間保留一列空白。</li>
+</ul>
+<h3>先在紙上算</h3>
+<p>三株樹包含兩株 Ash 和一株 Red Elm。依字典序分別輸出 Ash 的 66.6667 與 Red Elm 的 33.3333。</p>
+<p>自編輸入</p>
+<pre><code>1
+
+Red Elm
+Ash
+Ash
+</code></pre>
+<p>預期輸出</p>
+<pre><code>Ash 66.6667
+Red Elm 33.3333
+</code></pre>
+<h2>解題策略</h2>
+<p>字典的鍵是完整的樹名，值是累計次數。每讀到一列便將該樹種的次數及總株數各加一。讀完本組後，依名稱順序輸出次數÷總株數×100。字典只記每種樹名，資料很長也不必留下每一筆原始列。</p>
+<p><strong>複雜度</strong>　一組有 n 筆、k 種。若把有界名稱的比較視作固定成本，平均時間 O(n+k log k)，額外空間 O(k)。</p>
+<h2>先自己試</h2>
+<p>若本組依序讀到 <code>Yew Oak Yew</code>，輸出哪一種在前？</p>
+<details>
+<summary>展開練習解答</summary>
+<p>Oak 在前，因為依名稱排序。依序為 <code>Oak 33.3333</code>、<code>Yew 66.6667</code>。</p>
+</details>
+<h2>Python 3 完整程式</h2>
+<div class="code-block"><div class="code-heading"><span>Python 3</span><button type="button" class="copy-code" hidden>複製程式</button></div><pre><code class="python"><span class="kn">from</span><span class="w"> </span><span class="nn">sys</span><span class="w"> </span><span class="kn">import</span> <span class="n">stdin</span>
+<span class="n">cases</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">stdin</span><span class="o">.</span><span class="n">readline</span><span class="p">())</span>
+<span class="n">stdin</span><span class="o">.</span><span class="n">readline</span><span class="p">()</span>
+<span class="k">for</span> <span class="n">case_no</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">cases</span><span class="p">):</span>
+    <span class="n">counts</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="n">total</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">stdin</span><span class="p">:</span>
+        <span class="n">name</span> <span class="o">=</span> <span class="n">line</span><span class="o">.</span><span class="n">rstrip</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">name</span> <span class="o">==</span> <span class="s2">&quot;&quot;</span><span class="p">:</span>
+            <span class="k">break</span>
+        <span class="n">counts</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">counts</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span>
+        <span class="n">total</span> <span class="o">+=</span> <span class="mi">1</span>
+    <span class="k">if</span> <span class="n">case_no</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">counts</span><span class="p">):</span>
+        <span class="n">percent</span> <span class="o">=</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">counts</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">/</span> <span class="n">total</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">percent</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</code></pre></div>
+<h2>逐行說明</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
+<thead>
+<tr>
+<th style="text-align:right">行號</th>
+<th>程式碼</th>
+<th>這行做什麼、為什麼需要</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td><code>from sys import stdin</code></td>
+<td>用串流逐列處理，不把整份森林紀錄載入記憶體。</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td><code>cases = int(stdin.readline())</code></td>
+<td>讀到開頭的組數後，串流位置停在第一組資料前。</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td><code>stdin.readline()</code></td>
+<td>消耗組數後規定的那一列空行，下一列才是第一株樹。</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td><code>for case_no in range(cases):</code></td>
+<td>每輪建立本組獨立的次數字典，case_no 從 0 起。</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td><code>counts = {}</code></td>
+<td>初始字典沒有樹名。新名稱出現時再成為鍵。</td>
+</tr>
+<tr>
+<td style="text-align:right">6</td>
+<td><code>total = 0</code></td>
+<td>尚未讀到任何樹時，分母從零開始累加。</td>
+</tr>
+<tr>
+<td style="text-align:right">7</td>
+<td><code>for line in stdin:</code></td>
+<td>持續讀本組，讀到空白列或 EOF 為止。</td>
+</tr>
+<tr>
+<td style="text-align:right">8</td>
+<td><code>name = line.rstrip(&quot;\n&quot;)</code></td>
+<td>只移掉換行，讓包含空格的完整名稱保留下來。</td>
+</tr>
+<tr>
+<td style="text-align:right">9</td>
+<td><code>if name == &quot;&quot;:</code></td>
+<td>空字串表示讀到分隔列，本組的樹都已讀完。</td>
+</tr>
+<tr>
+<td style="text-align:right">10</td>
+<td><code>break</code></td>
+<td>離開內層。下一組的讀取會接續於這個分隔列之後。</td>
+</tr>
+<tr>
+<td style="text-align:right">11</td>
+<td><code>counts[name] = counts.get(name, 0) + 1</code></td>
+<td>get 讀取舊次數或預設 0，再把這株樹加回該名稱的計數。</td>
+</tr>
+<tr>
+<td style="text-align:right">12</td>
+<td><code>total += 1</code></td>
+<td>本組分母也要增加一株，重複名稱同樣計入分母。</td>
+</tr>
+<tr>
+<td style="text-align:right">13</td>
+<td><code>if case_no &gt; 0:</code></td>
+<td>第二組開始才需要在輸出前加分隔空行。</td>
+</tr>
+<tr>
+<td style="text-align:right">14</td>
+<td><code>print()</code></td>
+<td>只印換行，讓兩組結果中間恰有一列空白。</td>
+</tr>
+<tr>
+<td style="text-align:right">15</td>
+<td><code>for name in sorted(counts):</code></td>
+<td>sorted 對字典的鍵排序，以名稱而非比例決定列順序。</td>
+</tr>
+<tr>
+<td style="text-align:right">16</td>
+<td><code>percent = 100 * counts[name] / total</code></td>
+<td>將株數占比換算成百分比，題目保證本組至少一株。</td>
+</tr>
+<tr>
+<td style="text-align:right">17</td>
+<td><code>print(f&quot;{name} {percent:.4f}&quot;)</code></td>
+<td>.4f 將百分比顯示到小數點後四位，包括末尾的零。</td>
+</tr>
+</tbody>
+</table></div>
+<h2>逐步執行</h2>
+<p>用上面的自編輸入實際執行同一支程式。表中的狀態是該行<strong>執行後</strong>的變化，
+箭頭左、右分別是舊值、新值。進入或跳過區塊表示下一步是否走到該條件或迴圈的主體，
+輸出欄的 <code>\n</code> 代表換行。遇到長串列時只列出有助於追蹤的摘要。</p>
+<details>
+<summary>展開完整追蹤（31 步）</summary>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
+<thead>
+<tr>
+<th style="text-align:right">步驟</th>
+<th style="text-align:right">行號</th>
+<th>區塊選擇與變數變化</th>
+<th>本步新增輸出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td style="text-align:right">1</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td style="text-align:right">2</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td style="text-align:right">3</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td style="text-align:right">4</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td style="text-align:right">5</td>
+<td><code>counts</code> <code>{}</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">6</td>
+<td style="text-align:right">6</td>
+<td><code>total</code> <code>0</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">7</td>
+<td style="text-align:right">7</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">8</td>
+<td style="text-align:right">8</td>
+<td><code>name</code> <code>'Red Elm'</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">9</td>
+<td style="text-align:right">9</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">10</td>
+<td style="text-align:right">11</td>
+<td><code>counts</code> <code>{}</code> → <code>{'Red Elm': 1}</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">11</td>
+<td style="text-align:right">12</td>
+<td><code>total</code> <code>0</code> → <code>1</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">12</td>
+<td style="text-align:right">7</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">13</td>
+<td style="text-align:right">8</td>
+<td><code>name</code> <code>'Red Elm'</code> → <code>'Ash'</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">14</td>
+<td style="text-align:right">9</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">15</td>
+<td style="text-align:right">11</td>
+<td><code>counts</code> <code>{'Red Elm': 1}</code> → <code>{'Red Elm': 1, 'Ash': 1}</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">16</td>
+<td style="text-align:right">12</td>
+<td><code>total</code> <code>1</code> → <code>2</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">17</td>
+<td style="text-align:right">7</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">18</td>
+<td style="text-align:right">8</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">19</td>
+<td style="text-align:right">9</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">20</td>
+<td style="text-align:right">11</td>
+<td><code>counts</code> <code>{'Red Elm': 1, 'Ash': 1}</code> → <code>{'Red Elm': 1, 'Ash': 2}</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">21</td>
+<td style="text-align:right">12</td>
+<td><code>total</code> <code>2</code> → <code>3</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">22</td>
+<td style="text-align:right">7</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">23</td>
+<td style="text-align:right">13</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">24</td>
+<td style="text-align:right">15</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">25</td>
+<td style="text-align:right">16</td>
+<td><code>percent</code> <code>66.66666666666667</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">26</td>
+<td style="text-align:right">17</td>
+<td>追蹤中的值維持原樣</td>
+<td><code>'Ash 66.6667\n'</code></td>
+</tr>
+<tr>
+<td style="text-align:right">27</td>
+<td style="text-align:right">15</td>
+<td>進入區塊，<code>name</code> <code>'Ash'</code> → <code>'Red Elm'</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">28</td>
+<td style="text-align:right">16</td>
+<td><code>percent</code> <code>66.66666666666667</code> → <code>33.333333333333336</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">29</td>
+<td style="text-align:right">17</td>
+<td>追蹤中的值維持原樣</td>
+<td><code>'Red Elm 33.3333\n'</code></td>
+</tr>
+<tr>
+<td style="text-align:right">30</td>
+<td style="text-align:right">15</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">31</td>
+<td style="text-align:right">4</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<h2>常見錯誤</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
+<thead>
+<tr>
+<th>容易寫錯的做法</th>
+<th>反例</th>
+<th>為什麼會錯</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>用 split() 拆樹名</td>
+<td>Red Elm</td>
+<td>會拆成兩個欄位，無法保留 Red Elm 這個完整樹種名稱。</td>
+</tr>
+<tr>
+<td>以不同樹種數當分母</td>
+<td>Ash、Ash、Red Elm</td>
+<td>分母應是 3 株而非 2 種，使用 2 會得到錯誤的比例。</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+      <nav class="lesson-nav" aria-label="切換題目"><a href="e541.html">← 上一題</a><a href="e555.html">下一題 →</a></nav>
+      </article></main>
+  <footer><div class="container">APCS Python <span>·</span> ZeroJudge UVa 練習</div></footer>
+</body>
+</html>

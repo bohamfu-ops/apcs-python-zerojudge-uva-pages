@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="APCS Python 與 ZeroJudge UVa 教材，逐行讀程式、追蹤輸入輸出。">
+  <title>排序、二分找第一個符合位置｜APCS Python</title>
+  <link rel="stylesheet" href="../course.css">
+  <script defer src="../course.js"></script>
+</head>
+<body class="reading">
+  <a class="skip" href="#main">跳到內容</a>
+  <header class="top"><div class="container top-inner">
+    <a class="brand" href="../index.html"><span aria-hidden="true">[ ]</span> APCS Python</a>
+    <nav aria-label="網站導覽">
+      <a href="../index.html#curriculum">題目目錄</a>
+      <a href="https://zerojudge.tw/Problems?tabid=UVA">ZeroJudge 題庫<span aria-hidden="true"> ↗</span></a>
+    </nav>
+  </div></header>
+  <main id="main"><article class="container article">
+      <header class="article-header">
+        <a class="back" href="../index.html#curriculum">← 題目目錄</a>
+        <p class="overline">18／20 · 挑戰選修</p>
+        <h1>排序、二分找第一個符合位置</h1>
+        <p class="full-title">Where is the marble</p>
+        <div class="article-meta"><span>Foundation L09、L12 後延伸</span>
+        <a href="https://zerojudge.tw/ShowProblem?problemid=e541">ZeroJudge e541 ↗</a>
+        <span>正式評測 待送評</span></div>
+      </header>
+      <div class="lesson-text"><h2>讀題</h2>
+<p>把一批大理石按數字升冪排好。每次查詢要找出指定數字第一次出現的位置。</p>
+<ul>
+<li><strong>輸入</strong>　每組先給 N、Q，接著 N 列大理石的數字與 Q 列查詢。數字非負且最多 10000。0 0 結束。</li>
+<li><strong>輸出</strong>　以 <code>CASE# k:</code> 開頭，逐筆輸出 <code>x found at y</code>（位置從 1 起算）或 <code>x not found</code>。</li>
+</ul>
+<h3>先在紙上算</h3>
+<p>大理石 8、4、4 排成 [4,4,8]。找 4 時不能停在第二顆 4，答案是位置 1。找 7 的插入位置是 3，但該格實際是 8。</p>
+<p>自編輸入</p>
+<pre><code>3 2
+8
+4
+4
+4
+7
+0 0
+</code></pre>
+<p>預期輸出</p>
+<pre><code>CASE# 1:
+4 found at 1
+7 not found
+</code></pre>
+<h2>解題策略</h2>
+<p>排序後把問題改成「哪一個索引最先出現大於或等於 x 的值」。初始答案可能在 0 到 N（N 表示全都小於 x）。中點值比 x 小時，中點及左邊一定太小。其餘情況中點仍可能是答案，因此將右界移到中點。左右界相遇後再確認值是否恰好等於 x。</p>
+<p><strong>複雜度</strong>　單組排序 O(N log(N+1))，Q 次查詢 O(Q·(1+log(N+1)))，額外空間 O(N)。比每次從頭掃描 O(NQ) 更適合大量查詢。</p>
+<h2>先自己試</h2>
+<p>排序資料 [2,2,2,6]，找 6 時最後停在哪個 Python 索引？</p>
+<details>
+<summary>展開練習解答</summary>
+<p>索引 3，輸出位置 4。</p>
+</details>
+<h2>Python 3 完整程式</h2>
+<div class="code-block"><div class="code-heading"><span>Python 3</span><button type="button" class="copy-code" hidden>複製程式</button></div><pre><code class="python"><span class="kn">from</span><span class="w"> </span><span class="nn">sys</span><span class="w"> </span><span class="kn">import</span> <span class="n">stdin</span>
+<span class="n">case_no</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">stdin</span><span class="p">:</span>
+    <span class="n">size</span><span class="p">,</span> <span class="n">queries</span> <span class="o">=</span> <span class="nb">map</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="n">line</span><span class="o">.</span><span class="n">split</span><span class="p">())</span>
+    <span class="k">if</span> <span class="n">size</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">queries</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">break</span>
+    <span class="n">marbles</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">size</span><span class="p">):</span>
+        <span class="n">marbles</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">stdin</span><span class="o">.</span><span class="n">readline</span><span class="p">()))</span>
+    <span class="n">marbles</span><span class="o">.</span><span class="n">sort</span><span class="p">()</span>
+    <span class="n">case_no</span> <span class="o">+=</span> <span class="mi">1</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;CASE# </span><span class="si">{</span><span class="n">case_no</span><span class="si">}</span><span class="s2">:&quot;</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">queries</span><span class="p">):</span>
+        <span class="n">target</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">stdin</span><span class="o">.</span><span class="n">readline</span><span class="p">())</span>
+        <span class="n">low</span><span class="p">,</span> <span class="n">high</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">size</span>
+        <span class="k">while</span> <span class="n">low</span> <span class="o">&lt;</span> <span class="n">high</span><span class="p">:</span>
+            <span class="n">middle</span> <span class="o">=</span> <span class="p">(</span><span class="n">low</span> <span class="o">+</span> <span class="n">high</span><span class="p">)</span> <span class="o">//</span> <span class="mi">2</span>
+            <span class="k">if</span> <span class="n">marbles</span><span class="p">[</span><span class="n">middle</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">target</span><span class="p">:</span>
+                <span class="n">low</span> <span class="o">=</span> <span class="n">middle</span> <span class="o">+</span> <span class="mi">1</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">high</span> <span class="o">=</span> <span class="n">middle</span>
+        <span class="k">if</span> <span class="n">low</span> <span class="o">&lt;</span> <span class="n">size</span> <span class="ow">and</span> <span class="n">marbles</span><span class="p">[</span><span class="n">low</span><span class="p">]</span> <span class="o">==</span> <span class="n">target</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">target</span><span class="si">}</span><span class="s2"> found at </span><span class="si">{</span><span class="n">low</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">target</span><span class="si">}</span><span class="s2"> not found&quot;</span><span class="p">)</span>
+</code></pre></div>
+<h2>逐行說明</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
+<thead>
+<tr>
+<th style="text-align:right">行號</th>
+<th>程式碼</th>
+<th>這行做什麼、為什麼需要</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td><code>from sys import stdin</code></td>
+<td>以同一個串流讀表頭、大理石和查詢，無需一次取得全部組別。</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td><code>case_no = 0</code></td>
+<td>尚未輸出任何組別，從 0 開始累積編號。</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td><code>for line in stdin:</code></td>
+<td>外層讀取下一組的表頭，此組內容交給下方讀取。</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td><code>size, queries = map(int, line.split())</code></td>
+<td>拆出本組大理石數量及查詢數量。</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td><code>if size == 0 and queries == 0:</code></td>
+<td>兩個值同時為零時代表輸入結束。</td>
+</tr>
+<tr>
+<td style="text-align:right">6</td>
+<td><code>break</code></td>
+<td>不印結束列的組號。</td>
+</tr>
+<tr>
+<td style="text-align:right">7</td>
+<td><code>marbles = []</code></td>
+<td>用一個串列收集本組全部的大理石。</td>
+</tr>
+<tr>
+<td style="text-align:right">8</td>
+<td><code>for _ in range(size):</code></td>
+<td>依 size 讀取恰好這麼多列。</td>
+</tr>
+<tr>
+<td style="text-align:right">9</td>
+<td><code>marbles.append(int(stdin.readline()))</code></td>
+<td>將單列數字轉整數並加入串列，保留重複值。</td>
+</tr>
+<tr>
+<td style="text-align:right">10</td>
+<td><code>marbles.sort()</code></td>
+<td>就地依升冪排序，之後才能利用大小淘汰部分位置。</td>
+</tr>
+<tr>
+<td style="text-align:right">11</td>
+<td><code>case_no += 1</code></td>
+<td>本組確定有效，取得從 1 起算的編號。</td>
+</tr>
+<tr>
+<td style="text-align:right">12</td>
+<td><code>print(f&quot;CASE# {case_no}:&quot;)</code></td>
+<td>輸出範例使用大寫 CASE，井字號後有一格。</td>
+</tr>
+<tr>
+<td style="text-align:right">13</td>
+<td><code>for _ in range(queries):</code></td>
+<td>逐列處理本組的全部查詢。</td>
+</tr>
+<tr>
+<td style="text-align:right">14</td>
+<td><code>target = int(stdin.readline())</code></td>
+<td>讀取目前要找的編號。</td>
+</tr>
+<tr>
+<td style="text-align:right">15</td>
+<td><code>low, high = 0, size</code></td>
+<td>初始化搜尋。size 是所有值太小時的合法插入位置。</td>
+</tr>
+<tr>
+<td style="text-align:right">16</td>
+<td><code>while low &lt; high:</code></td>
+<td>只要可能位置還沒有縮成一個，就繼續切半。</td>
+</tr>
+<tr>
+<td style="text-align:right">17</td>
+<td><code>middle = (low + high) // 2</code></td>
+<td>取整數中點。在 low &lt; high 時 middle 小於 high，故不會讀到 size。</td>
+</tr>
+<tr>
+<td style="text-align:right">18</td>
+<td><code>if marbles[middle] &lt; target:</code></td>
+<td>中點的值太小，排序也保證它左邊的值太小。</td>
+</tr>
+<tr>
+<td style="text-align:right">19</td>
+<td><code>low = middle + 1</code></td>
+<td>排除中點和它左側，下界越過中點。</td>
+</tr>
+<tr>
+<td style="text-align:right">20</td>
+<td><code>else:</code></td>
+<td>中點的值等於或大於 target，仍可能是第一個符合位置。</td>
+</tr>
+<tr>
+<td style="text-align:right">21</td>
+<td><code>high = middle</code></td>
+<td>保留中點的可能性，讓搜尋繼續向左縮。</td>
+</tr>
+<tr>
+<td style="text-align:right">22</td>
+<td><code>if low &lt; size and marbles[low] == target:</code></td>
+<td>先檢查 low 未越界，再確認插入位置的值確實等於目標。</td>
+</tr>
+<tr>
+<td style="text-align:right">23</td>
+<td><code>print(f&quot;{target} found at {low + 1}&quot;)</code></td>
+<td>Python 索引從 0 起算，題目位置從 1 起算。</td>
+</tr>
+<tr>
+<td style="text-align:right">24</td>
+<td><code>else:</code></td>
+<td>插入位置不存在或該格的值大於目標，代表沒有要找的數字。</td>
+</tr>
+<tr>
+<td style="text-align:right">25</td>
+<td><code>print(f&quot;{target} not found&quot;)</code></td>
+<td>依題目格式回報查詢失敗。</td>
+</tr>
+</tbody>
+</table></div>
+<h2>逐步執行</h2>
+<p>用上面的自編輸入實際執行同一支程式。表中的狀態是該行<strong>執行後</strong>的變化，
+箭頭左、右分別是舊值、新值。進入或跳過區塊表示下一步是否走到該條件或迴圈的主體，
+輸出欄的 <code>\n</code> 代表換行。遇到長串列時只列出有助於追蹤的摘要。</p>
+<details>
+<summary>展開完整追蹤（49 步）</summary>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
+<thead>
+<tr>
+<th style="text-align:right">步驟</th>
+<th style="text-align:right">行號</th>
+<th>區塊選擇與變數變化</th>
+<th>本步新增輸出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td style="text-align:right">1</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td style="text-align:right">2</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td style="text-align:right">3</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td style="text-align:right">4</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td style="text-align:right">5</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">6</td>
+<td style="text-align:right">7</td>
+<td><code>marbles</code> <code>[]</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">7</td>
+<td style="text-align:right">8</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">8</td>
+<td style="text-align:right">9</td>
+<td><code>marbles</code> <code>[]</code> → <code>[8]</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">9</td>
+<td style="text-align:right">8</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">10</td>
+<td style="text-align:right">9</td>
+<td><code>marbles</code> <code>[8]</code> → <code>[8, 4]</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">11</td>
+<td style="text-align:right">8</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">12</td>
+<td style="text-align:right">9</td>
+<td><code>marbles</code> <code>[8, 4]</code> → <code>[8, 4, 4]</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">13</td>
+<td style="text-align:right">8</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">14</td>
+<td style="text-align:right">10</td>
+<td><code>marbles</code> <code>[8, 4, 4]</code> → <code>[4, 4, 8]</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">15</td>
+<td style="text-align:right">11</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">16</td>
+<td style="text-align:right">12</td>
+<td>追蹤中的值維持原樣</td>
+<td><code>'CASE# 1:\n'</code></td>
+</tr>
+<tr>
+<td style="text-align:right">17</td>
+<td style="text-align:right">13</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">18</td>
+<td style="text-align:right">14</td>
+<td><code>target</code> <code>4</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">19</td>
+<td style="text-align:right">15</td>
+<td><code>low</code> <code>0</code>，<code>high</code> <code>3</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">20</td>
+<td style="text-align:right">16</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">21</td>
+<td style="text-align:right">17</td>
+<td><code>middle</code> <code>1</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">22</td>
+<td style="text-align:right">18</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">23</td>
+<td style="text-align:right">21</td>
+<td><code>high</code> <code>3</code> → <code>1</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">24</td>
+<td style="text-align:right">16</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">25</td>
+<td style="text-align:right">17</td>
+<td><code>middle</code> <code>1</code> → <code>0</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">26</td>
+<td style="text-align:right">18</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">27</td>
+<td style="text-align:right">21</td>
+<td><code>high</code> <code>1</code> → <code>0</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">28</td>
+<td style="text-align:right">16</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">29</td>
+<td style="text-align:right">22</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">30</td>
+<td style="text-align:right">23</td>
+<td>追蹤中的值維持原樣</td>
+<td><code>'4 found at 1\n'</code></td>
+</tr>
+<tr>
+<td style="text-align:right">31</td>
+<td style="text-align:right">13</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">32</td>
+<td style="text-align:right">14</td>
+<td><code>target</code> <code>4</code> → <code>7</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">33</td>
+<td style="text-align:right">15</td>
+<td><code>high</code> <code>0</code> → <code>3</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">34</td>
+<td style="text-align:right">16</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">35</td>
+<td style="text-align:right">17</td>
+<td><code>middle</code> <code>0</code> → <code>1</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">36</td>
+<td style="text-align:right">18</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">37</td>
+<td style="text-align:right">19</td>
+<td><code>low</code> <code>0</code> → <code>2</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">38</td>
+<td style="text-align:right">16</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">39</td>
+<td style="text-align:right">17</td>
+<td><code>middle</code> <code>1</code> → <code>2</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">40</td>
+<td style="text-align:right">18</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">41</td>
+<td style="text-align:right">21</td>
+<td><code>high</code> <code>3</code> → <code>2</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">42</td>
+<td style="text-align:right">16</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">43</td>
+<td style="text-align:right">22</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">44</td>
+<td style="text-align:right">25</td>
+<td>追蹤中的值維持原樣</td>
+<td><code>'7 not found\n'</code></td>
+</tr>
+<tr>
+<td style="text-align:right">45</td>
+<td style="text-align:right">13</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">46</td>
+<td style="text-align:right">3</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">47</td>
+<td style="text-align:right">4</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">48</td>
+<td style="text-align:right">5</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">49</td>
+<td style="text-align:right">6</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<h2>常見錯誤</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
+<thead>
+<tr>
+<th>容易寫錯的做法</th>
+<th>反例</th>
+<th>為什麼會錯</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>中點相等就 break</td>
+<td>排序後 [4,4,8]，查 4</td>
+<td>第一次中點剛好是第二個 4，回報的位置不是最左一個。</td>
+</tr>
+<tr>
+<td>使用 marbles[low] 前不檢查範圍</td>
+<td>[5,10] 查 12</td>
+<td>low 停在 2，等於串列長度，直接讀取會越界。</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+      <nav class="lesson-nav" aria-label="切換題目"><a href="e605.html">← 上一題</a><a href="d492.html">下一題 →</a></nav>
+      </article></main>
+  <footer><div class="container">APCS Python <span>·</span> ZeroJudge UVa 練習</div></footer>
+</body>
+</html>

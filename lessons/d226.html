@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="APCS Python 與 ZeroJudge UVa 教材，逐行讀程式、追蹤輸入輸出。">
+  <title>輸入、算式與 EOF｜APCS Python</title>
+  <link rel="stylesheet" href="../course.css">
+  <script defer src="../course.js"></script>
+</head>
+<body class="reading">
+  <a class="skip" href="#main">跳到內容</a>
+  <header class="top"><div class="container top-inner">
+    <a class="brand" href="../index.html"><span aria-hidden="true">[ ]</span> APCS Python</a>
+    <nav aria-label="網站導覽">
+      <a href="../index.html#curriculum">題目目錄</a>
+      <a href="https://zerojudge.tw/Problems?tabid=UVA">ZeroJudge 題庫<span aria-hidden="true"> ↗</span></a>
+    </nav>
+  </div></header>
+  <main id="main"><article class="container article">
+      <header class="article-header">
+        <a class="back" href="../index.html#curriculum">← 題目目錄</a>
+        <p class="overline">01／20 · 基礎</p>
+        <h1>輸入、算式與 EOF</h1>
+        <p class="full-title">Back to High School Physics</p>
+        <div class="article-meta"><span>Foundation L01</span>
+        <a href="https://zerojudge.tw/ShowProblem?problemid=d226">ZeroJudge d226 ↗</a>
+        <span>正式評測 待送評</span></div>
+      </header>
+      <div class="lesson-text"><h2>讀題</h2>
+<p>等加速度下，給你時間中點 t 的速度 v，要算從第 0 秒到第 2t 秒的有號位移。</p>
+<ul>
+<li><strong>輸入</strong>　每列兩個整數 v、t，讀到檔案結尾（EOF）。−100 ≤ v ≤ 100，0 ≤ t ≤ 200。</li>
+<li><strong>輸出</strong>　每列印一個整數。速度為負時，位移也可能為負。</li>
+</ul>
+<h3>先在紙上算</h3>
+<p>v=-3、t=4 表示中點速度為負，整段有 8 秒，位移為 −24。</p>
+<p>自編輸入</p>
+<pre><code>-3 4
+</code></pre>
+<p>預期輸出</p>
+<pre><code>-24
+</code></pre>
+<h2>解題策略</h2>
+<p>把 0 到 2t 的速度畫成斜直線。首尾速度的平均，正好是正中間 t 的速度 v。等加速度的位移就是平均速度乘經過時間，因此只需計算 v × 2t。每一列互不影響，可以算完即印。</p>
+<p><strong>複雜度</strong>　令 q 為資料列數，時間 O(q)，每列只保留固定個數的變數，額外空間 O(1)。</p>
+<h2>先自己試</h2>
+<p>如果下一列是 <code>4 3</code>，<code>displacement</code> 是多少？</p>
+<details>
+<summary>展開練習解答</summary>
+<p>總時長為 6 秒，所以 <code>displacement = 4 * 6 = 24</code>。</p>
+</details>
+<h2>Python 3 完整程式</h2>
+<div class="code-block"><div class="code-heading"><span>Python 3</span><button type="button" class="copy-code" hidden>複製程式</button></div><pre><code class="python"><span class="kn">from</span><span class="w"> </span><span class="nn">sys</span><span class="w"> </span><span class="kn">import</span> <span class="n">stdin</span>
+<span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">stdin</span><span class="p">:</span>
+    <span class="n">v</span><span class="p">,</span> <span class="n">t</span> <span class="o">=</span> <span class="nb">map</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="n">line</span><span class="o">.</span><span class="n">split</span><span class="p">())</span>
+    <span class="n">displacement</span> <span class="o">=</span> <span class="n">v</span> <span class="o">*</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">t</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">displacement</span><span class="p">)</span>
+</code></pre></div>
+<h2>逐行說明</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
+<thead>
+<tr>
+<th style="text-align:right">行號</th>
+<th>程式碼</th>
+<th>這行做什麼、為什麼需要</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td><code>from sys import stdin</code></td>
+<td>從標準函式庫取出標準輸入串流，才能直接逐列讀到 EOF。</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td><code>for line in stdin:</code></td>
+<td>每次取得一整列，讀完自然結束，所以無需先問有幾組資料。</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td><code>v, t = map(int, line.split())</code></td>
+<td>split 依空白切開兩個欄位，map 把兩個文字欄位轉成整數，依位置放進 v 和 t。</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td><code>displacement = v * (2 * t)</code></td>
+<td>先把中點時間乘二得到總時長，再乘平均速度。乘法保留位移方向。</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td><code>print(displacement)</code></td>
+<td>把這一組位移單獨印一列，下一輪再換讀下一組。</td>
+</tr>
+</tbody>
+</table></div>
+<h2>逐步執行</h2>
+<p>用上面的自編輸入實際執行同一支程式。表中的狀態是該行<strong>執行後</strong>的變化，
+箭頭左、右分別是舊值、新值。進入或跳過區塊表示下一步是否走到該條件或迴圈的主體，
+輸出欄的 <code>\n</code> 代表換行。遇到長串列時只列出有助於追蹤的摘要。</p>
+<details>
+<summary>展開完整追蹤（6 步）</summary>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
+<thead>
+<tr>
+<th style="text-align:right">步驟</th>
+<th style="text-align:right">行號</th>
+<th>區塊選擇與變數變化</th>
+<th>本步新增輸出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td style="text-align:right">1</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td style="text-align:right">2</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td style="text-align:right">3</td>
+<td><code>v</code> <code>-3</code>，<code>t</code> <code>4</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td style="text-align:right">4</td>
+<td><code>displacement</code> <code>-24</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td style="text-align:right">5</td>
+<td>追蹤中的值維持原樣</td>
+<td><code>'-24\n'</code></td>
+</tr>
+<tr>
+<td style="text-align:right">6</td>
+<td style="text-align:right">2</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<h2>常見錯誤</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
+<thead>
+<tr>
+<th>容易寫錯的做法</th>
+<th>反例</th>
+<th>為什麼會錯</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>用 v×t</td>
+<td>v=−3、t=4</td>
+<td>會得到 −12，漏掉中點後相同的一段時間。</td>
+</tr>
+<tr>
+<td>把答案取絕對值</td>
+<td>v=−3、t=4</td>
+<td>會輸出 24，題目要的是有方向的位移。</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+      <nav class="lesson-nav" aria-label="切換題目"><span></span><a href="a012.html">下一題 →</a></nav>
+      </article></main>
+  <footer><div class="container">APCS Python <span>·</span> ZeroJudge UVa 練習</div></footer>
+</body>
+</html>

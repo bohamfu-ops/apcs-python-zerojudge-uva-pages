@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="APCS Python 與 ZeroJudge UVa 教材，逐行讀程式、追蹤輸入輸出。">
+  <title>座標邊界、巢狀分支與多組查詢｜APCS Python</title>
+  <link rel="stylesheet" href="../course.css">
+  <script defer src="../course.js"></script>
+</head>
+<body class="reading">
+  <a class="skip" href="#main">跳到內容</a>
+  <header class="top"><div class="container top-inner">
+    <a class="brand" href="../index.html"><span aria-hidden="true">[ ]</span> APCS Python</a>
+    <nav aria-label="網站導覽">
+      <a href="../index.html#curriculum">題目目錄</a>
+      <a href="https://zerojudge.tw/Problems?tabid=UVA">ZeroJudge 題庫<span aria-hidden="true"> ↗</span></a>
+    </nav>
+  </div></header>
+  <main id="main"><article class="container article">
+      <header class="article-header">
+        <a class="back" href="../index.html#curriculum">← 題目目錄</a>
+        <p class="overline">09／20 · 整數與模擬</p>
+        <h1>座標邊界、巢狀分支與多組查詢</h1>
+        <p class="full-title">Division of Nlogonia</p>
+        <div class="article-meta"><span>Foundation L05–L08</span>
+        <a href="https://zerojudge.tw/ShowProblem?problemid=f436">ZeroJudge f436 ↗</a>
+        <span>正式評測 待送評</span></div>
+      </header>
+      <div class="lesson-text"><h2>讀題</h2>
+<p>給定一個分界點。每筆查詢要判斷另一個點在它的哪一方，或是否落在分界線上。</p>
+<ul>
+<li><strong>輸入</strong>　每組先給查詢筆數 K（1 至 1000），再給中心座標，接著 K 列點座標。中心各座標絕對值小於 10000，查詢各座標絕對值最多 10000。單獨一列 0 結束。</li>
+<li><strong>輸出</strong>　垂直或水平分界線上的點印 <code>divisa</code>。其餘依東北、西北、東南、西南輸出 <code>NE</code>、<code>NO</code>、<code>SE</code>、<code>SO</code>。</li>
+</ul>
+<h3>先在紙上算</h3>
+<p>中心 (2,3)，點 (5,6) 在東北，點 (2,1) 在直線 x=2 上。</p>
+<p>自編輸入</p>
+<pre><code>2
+2 3
+5 6
+2 1
+0
+</code></pre>
+<p>預期輸出</p>
+<pre><code>NE
+divisa
+</code></pre>
+<h2>解題策略</h2>
+<p>把中心想成新的原點。x 與中心相等或 y 與中心相等時，點在十字線上。排除相等之後，y 的大小決定北 N 或南 S，x 的大小決定東 E 或西 O，依南北再東西的順序組合。</p>
+<p><strong>複雜度</strong>　總查詢次數為 Q，時間 O(Q)，額外空間 O(1)。</p>
+<h2>先自己試</h2>
+<p>中心 (4,−1)，查詢點 (3,−1) 與 (5,−3) 分別印什麼？</p>
+<details>
+<summary>展開練習解答</summary>
+<p>前者 y 等於中心而印 <code>divisa</code>。後者在中心右下，因此印 <code>SE</code>。</p>
+</details>
+<h2>Python 3 完整程式</h2>
+<div class="code-block"><div class="code-heading"><span>Python 3</span><button type="button" class="copy-code" hidden>複製程式</button></div><pre><code class="python"><span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+    <span class="n">queries</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="nb">input</span><span class="p">())</span>
+    <span class="k">if</span> <span class="n">queries</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">break</span>
+    <span class="n">cx</span><span class="p">,</span> <span class="n">cy</span> <span class="o">=</span> <span class="nb">map</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">input</span><span class="p">()</span><span class="o">.</span><span class="n">split</span><span class="p">())</span>
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">queries</span><span class="p">):</span>
+        <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="nb">map</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">input</span><span class="p">()</span><span class="o">.</span><span class="n">split</span><span class="p">())</span>
+        <span class="k">if</span> <span class="n">x</span> <span class="o">==</span> <span class="n">cx</span> <span class="ow">or</span> <span class="n">y</span> <span class="o">==</span> <span class="n">cy</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;divisa&quot;</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">vertical</span> <span class="o">=</span> <span class="s2">&quot;N&quot;</span> <span class="k">if</span> <span class="n">y</span> <span class="o">&gt;</span> <span class="n">cy</span> <span class="k">else</span> <span class="s2">&quot;S&quot;</span>
+            <span class="n">horizontal</span> <span class="o">=</span> <span class="s2">&quot;E&quot;</span> <span class="k">if</span> <span class="n">x</span> <span class="o">&gt;</span> <span class="n">cx</span> <span class="k">else</span> <span class="s2">&quot;O&quot;</span>
+            <span class="nb">print</span><span class="p">(</span><span class="n">vertical</span> <span class="o">+</span> <span class="n">horizontal</span><span class="p">)</span>
+</code></pre></div>
+<h2>逐行說明</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
+<thead>
+<tr>
+<th style="text-align:right">行號</th>
+<th>程式碼</th>
+<th>這行做什麼、為什麼需要</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td><code>while True:</code></td>
+<td>查詢群組數未知，用停止值來決定何時離開外層迴圈。</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td><code>queries = int(input())</code></td>
+<td>先讀一列得到本組查詢數，這有可能是全檔停止值。</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td><code>if queries == 0:</code></td>
+<td>題目用 0 宣告輸入用完，所以此時不會再有中心座標。</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td><code>break</code></td>
+<td>離開整個分組迴圈。</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td><code>cx, cy = map(int, input().split())</code></td>
+<td>讀入本組共同使用的分界點。</td>
+</tr>
+<tr>
+<td style="text-align:right">6</td>
+<td><code>for _ in range(queries):</code></td>
+<td>接下來恰好讀取 queries 個點，每個點都用同一個中心。</td>
+</tr>
+<tr>
+<td style="text-align:right">7</td>
+<td><code>x, y = map(int, input().split())</code></td>
+<td>讀目前的查詢點，可分別和 cx、cy 比較。</td>
+</tr>
+<tr>
+<td style="text-align:right">8</td>
+<td><code>if x == cx or y == cy:</code></td>
+<td>任一座標相等就落在一條分界線上，因此使用 or。</td>
+</tr>
+<tr>
+<td style="text-align:right">9</td>
+<td><code>print(&quot;divisa&quot;)</code></td>
+<td>包含中心本身，所有分界情形都輸出這個字。</td>
+</tr>
+<tr>
+<td style="text-align:right">10</td>
+<td><code>else:</code></td>
+<td>其餘情況均已排除等於中心座標的可能，可以直接選方位。</td>
+</tr>
+<tr>
+<td style="text-align:right">11</td>
+<td><code>vertical = &quot;N&quot; if y &gt; cy else &quot;S&quot;</code></td>
+<td>條件運算式在條件為真時選左邊的 N，否則選 S，得到南北方位。</td>
+</tr>
+<tr>
+<td style="text-align:right">12</td>
+<td><code>horizontal = &quot;E&quot; if x &gt; cx else &quot;O&quot;</code></td>
+<td>向右是東 E，向左依題目使用西 O。</td>
+</tr>
+<tr>
+<td style="text-align:right">13</td>
+<td><code>print(vertical + horizontal)</code></td>
+<td>先南北、再東西，合併成一個兩字母的輸出。</td>
+</tr>
+</tbody>
+</table></div>
+<h2>逐步執行</h2>
+<p>用上面的自編輸入實際執行同一支程式。表中的狀態是該行<strong>執行後</strong>的變化，
+箭頭左、右分別是舊值、新值。進入或跳過區塊表示下一步是否走到該條件或迴圈的主體，
+輸出欄的 <code>\n</code> 代表換行。遇到長串列時只列出有助於追蹤的摘要。</p>
+<details>
+<summary>展開完整追蹤（19 步）</summary>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
+<thead>
+<tr>
+<th style="text-align:right">步驟</th>
+<th style="text-align:right">行號</th>
+<th>區塊選擇與變數變化</th>
+<th>本步新增輸出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td style="text-align:right">1</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td style="text-align:right">2</td>
+<td><code>queries</code> <code>2</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td style="text-align:right">3</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td style="text-align:right">5</td>
+<td><code>cx</code> <code>2</code>，<code>cy</code> <code>3</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td style="text-align:right">6</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">6</td>
+<td style="text-align:right">7</td>
+<td><code>x</code> <code>5</code>，<code>y</code> <code>6</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">7</td>
+<td style="text-align:right">8</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">8</td>
+<td style="text-align:right">11</td>
+<td><code>vertical</code> <code>'N'</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">9</td>
+<td style="text-align:right">12</td>
+<td><code>horizontal</code> <code>'E'</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">10</td>
+<td style="text-align:right">13</td>
+<td>追蹤中的值維持原樣</td>
+<td><code>'NE\n'</code></td>
+</tr>
+<tr>
+<td style="text-align:right">11</td>
+<td style="text-align:right">6</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">12</td>
+<td style="text-align:right">7</td>
+<td><code>x</code> <code>5</code> → <code>2</code>，<code>y</code> <code>6</code> → <code>1</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">13</td>
+<td style="text-align:right">8</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">14</td>
+<td style="text-align:right">9</td>
+<td>追蹤中的值維持原樣</td>
+<td><code>'divisa\n'</code></td>
+</tr>
+<tr>
+<td style="text-align:right">15</td>
+<td style="text-align:right">6</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">16</td>
+<td style="text-align:right">1</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">17</td>
+<td style="text-align:right">2</td>
+<td><code>queries</code> <code>2</code> → <code>0</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">18</td>
+<td style="text-align:right">3</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">19</td>
+<td style="text-align:right">4</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<h2>常見錯誤</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
+<thead>
+<tr>
+<th>容易寫錯的做法</th>
+<th>反例</th>
+<th>為什麼會錯</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>把 or 改成 and</td>
+<td>中心 (2,3)，點 (2,1)</td>
+<td>只有 x 相等也在分界線上。and 會誤分類為象限。</td>
+</tr>
+<tr>
+<td>比較 x、y 與 0</td>
+<td>中心 (2,3)，點 (1,2)</td>
+<td>對全圖原點是東北，對這組中心卻是西南。</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+      <nav class="lesson-nav" aria-label="切換題目"><a href="c014.html">← 上一題</a><a href="a130.html">下一題 →</a></nav>
+      </article></main>
+  <footer><div class="container">APCS Python <span>·</span> ZeroJudge UVa 練習</div></footer>
+</body>
+</html>

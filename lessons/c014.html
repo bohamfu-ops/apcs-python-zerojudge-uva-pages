@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="APCS Python 與 ZeroJudge UVa 教材，逐行讀程式、追蹤輸入輸出。">
+  <title>直式加法與跨欄狀態｜APCS Python</title>
+  <link rel="stylesheet" href="../course.css">
+  <script defer src="../course.js"></script>
+</head>
+<body class="reading">
+  <a class="skip" href="#main">跳到內容</a>
+  <header class="top"><div class="container top-inner">
+    <a class="brand" href="../index.html"><span aria-hidden="true">[ ]</span> APCS Python</a>
+    <nav aria-label="網站導覽">
+      <a href="../index.html#curriculum">題目目錄</a>
+      <a href="https://zerojudge.tw/Problems?tabid=UVA">ZeroJudge 題庫<span aria-hidden="true"> ↗</span></a>
+    </nav>
+  </div></header>
+  <main id="main"><article class="container article">
+      <header class="article-header">
+        <a class="back" href="../index.html#curriculum">← 題目目錄</a>
+        <p class="overline">08／20 · 整數與模擬</p>
+        <h1>直式加法與跨欄狀態</h1>
+        <p class="full-title">Primary Arithmetic</p>
+        <div class="article-meta"><span>Foundation L04–L07</span>
+        <a href="https://zerojudge.tw/ShowProblem?problemid=c014">ZeroJudge c014 ↗</a>
+        <span>正式評測 待送評</span></div>
+      </header>
+      <div class="lesson-text"><h2>讀題</h2>
+<p>模擬十進位直式加法，數出一共發生幾次進位。</p>
+<ul>
+<li><strong>輸入</strong>　每列有兩個十進位整數，位數各少於 10。兩個數同時等於 0 時結束。</li>
+<li><strong>輸出</strong>　依次數使用 <code>No carry operation.</code>、<code>1 carry operation.</code> 或 <code>k carry operations.</code>。最後都有句點。</li>
+</ul>
+<h3>先在紙上算</h3>
+<p>95 + 7 的個位 5+7=12，十位 9+0+1=10，總共兩次進位。</p>
+<p>自編輸入</p>
+<pre><code>95 7
+0 0
+</code></pre>
+<p>預期輸出</p>
+<pre><code>2 carry operations.
+</code></pre>
+<h2>解題策略</h2>
+<p>從個位開始。某欄總和是兩個個位數加上一欄留下的 carry。總和至少 10 時，這一欄計一次進位並把 1 帶到下一欄。數字較短的那邊整除到 0 後，其後各欄會自然提供 0。</p>
+<p><strong>複雜度</strong>　若較長的數有 d 位，恰做 d 欄，時間 O(d)，額外空間 O(1)。最後帶出的 1 已在產生那欄計數。</p>
+<h2>先自己試</h2>
+<p>手算 199 + 1 有幾次進位？</p>
+<details>
+<summary>展開練習解答</summary>
+<p>個位 9+1 和十位 9+1 各進一次，百位 1+1 不進位，合計兩次。</p>
+</details>
+<h2>Python 3 完整程式</h2>
+<div class="code-block"><div class="code-heading"><span>Python 3</span><button type="button" class="copy-code" hidden>複製程式</button></div><pre><code class="python"><span class="kn">from</span><span class="w"> </span><span class="nn">sys</span><span class="w"> </span><span class="kn">import</span> <span class="n">stdin</span>
+<span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">stdin</span><span class="p">:</span>
+    <span class="n">left</span><span class="p">,</span> <span class="n">right</span> <span class="o">=</span> <span class="nb">map</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="n">line</span><span class="o">.</span><span class="n">split</span><span class="p">())</span>
+    <span class="k">if</span> <span class="n">left</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">right</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">break</span>
+    <span class="n">carry</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">operations</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">while</span> <span class="n">left</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="ow">or</span> <span class="n">right</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="n">column_sum</span> <span class="o">=</span> <span class="n">left</span> <span class="o">%</span> <span class="mi">10</span> <span class="o">+</span> <span class="n">right</span> <span class="o">%</span> <span class="mi">10</span> <span class="o">+</span> <span class="n">carry</span>
+        <span class="n">carry</span> <span class="o">=</span> <span class="n">column_sum</span> <span class="o">//</span> <span class="mi">10</span>
+        <span class="n">operations</span> <span class="o">+=</span> <span class="n">carry</span>
+        <span class="n">left</span> <span class="o">//=</span> <span class="mi">10</span>
+        <span class="n">right</span> <span class="o">//=</span> <span class="mi">10</span>
+    <span class="k">if</span> <span class="n">operations</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;No carry operation.&quot;</span><span class="p">)</span>
+    <span class="k">elif</span> <span class="n">operations</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;1 carry operation.&quot;</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">operations</span><span class="si">}</span><span class="s2"> carry operations.&quot;</span><span class="p">)</span>
+</code></pre></div>
+<h2>逐行說明</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
+<thead>
+<tr>
+<th style="text-align:right">行號</th>
+<th>程式碼</th>
+<th>這行做什麼、為什麼需要</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td><code>from sys import stdin</code></td>
+<td>逐列讀標準輸入，組數由停止列決定。</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td><code>for line in stdin:</code></td>
+<td>每一列是一道獨立的加法，要重新計算進位。</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td><code>left, right = map(int, line.split())</code></td>
+<td>讀入兩個數，之後會一欄一欄去掉最右位。</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td><code>if left == 0 and right == 0:</code></td>
+<td>只有兩數同為 0 才結束整份輸入。</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td><code>break</code></td>
+<td>終止外層讀取，不再為停止列印報告。</td>
+</tr>
+<tr>
+<td style="text-align:right">6</td>
+<td><code>carry = 0</code></td>
+<td>個位右邊沒有更低位，初始進位是 0。</td>
+</tr>
+<tr>
+<td style="text-align:right">7</td>
+<td><code>operations = 0</code></td>
+<td>本組的進位次數從零開始。</td>
+</tr>
+<tr>
+<td style="text-align:right">8</td>
+<td><code>while left &gt; 0 or right &gt; 0:</code></td>
+<td>任一數仍有位數就要繼續，這就是不同長度能對齊的原因。</td>
+</tr>
+<tr>
+<td style="text-align:right">9</td>
+<td><code>column_sum = left % 10 + right % 10 + carry</code></td>
+<td>合計左右個位與上一欄帶入的 0 或 1。</td>
+</tr>
+<tr>
+<td style="text-align:right">10</td>
+<td><code>carry = column_sum // 10</code></td>
+<td>一欄最多得到 19，整除 10 恰好得到 0 或 1。</td>
+</tr>
+<tr>
+<td style="text-align:right">11</td>
+<td><code>operations += carry</code></td>
+<td>carry 為 1 時增加一次，為 0 時保持不變。</td>
+</tr>
+<tr>
+<td style="text-align:right">12</td>
+<td><code>left //= 10</code></td>
+<td>去掉左數已處理的個位。若已是 0，後面仍是 0。</td>
+</tr>
+<tr>
+<td style="text-align:right">13</td>
+<td><code>right //= 10</code></td>
+<td>右數也往高一欄移動，和左數保持直式對齊。</td>
+</tr>
+<tr>
+<td style="text-align:right">14</td>
+<td><code>if operations == 0:</code></td>
+<td>對零次的情況使用題目規定的獨立句子。</td>
+</tr>
+<tr>
+<td style="text-align:right">15</td>
+<td><code>print(&quot;No carry operation.&quot;)</code></td>
+<td>輸出固定文字，包含末尾句點。</td>
+</tr>
+<tr>
+<td style="text-align:right">16</td>
+<td><code>elif operations == 1:</code></td>
+<td>一次時使用單數。</td>
+</tr>
+<tr>
+<td style="text-align:right">17</td>
+<td><code>print(&quot;1 carry operation.&quot;)</code></td>
+<td>operation 不加 s。</td>
+</tr>
+<tr>
+<td style="text-align:right">18</td>
+<td><code>else:</code></td>
+<td>其餘結果都是兩次以上，使用複數。</td>
+</tr>
+<tr>
+<td style="text-align:right">19</td>
+<td><code>print(f&quot;{operations} carry operations.&quot;)</code></td>
+<td>把計數填入句首，operations 保留複數和句點。</td>
+</tr>
+</tbody>
+</table></div>
+<h2>逐步執行</h2>
+<p>用上面的自編輸入實際執行同一支程式。表中的狀態是該行<strong>執行後</strong>的變化，
+箭頭左、右分別是舊值、新值。進入或跳過區塊表示下一步是否走到該條件或迴圈的主體，
+輸出欄的 <code>\n</code> 代表換行。遇到長串列時只列出有助於追蹤的摘要。</p>
+<details>
+<summary>展開完整追蹤（26 步）</summary>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
+<thead>
+<tr>
+<th style="text-align:right">步驟</th>
+<th style="text-align:right">行號</th>
+<th>區塊選擇與變數變化</th>
+<th>本步新增輸出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td style="text-align:right">1</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td style="text-align:right">2</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td style="text-align:right">3</td>
+<td><code>left</code> <code>95</code>，<code>right</code> <code>7</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td style="text-align:right">4</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td style="text-align:right">6</td>
+<td><code>carry</code> <code>0</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">6</td>
+<td style="text-align:right">7</td>
+<td><code>operations</code> <code>0</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">7</td>
+<td style="text-align:right">8</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">8</td>
+<td style="text-align:right">9</td>
+<td><code>column_sum</code> <code>12</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">9</td>
+<td style="text-align:right">10</td>
+<td><code>carry</code> <code>0</code> → <code>1</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">10</td>
+<td style="text-align:right">11</td>
+<td><code>operations</code> <code>0</code> → <code>1</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">11</td>
+<td style="text-align:right">12</td>
+<td><code>left</code> <code>95</code> → <code>9</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">12</td>
+<td style="text-align:right">13</td>
+<td><code>right</code> <code>7</code> → <code>0</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">13</td>
+<td style="text-align:right">8</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">14</td>
+<td style="text-align:right">9</td>
+<td><code>column_sum</code> <code>12</code> → <code>10</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">15</td>
+<td style="text-align:right">10</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">16</td>
+<td style="text-align:right">11</td>
+<td><code>operations</code> <code>1</code> → <code>2</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">17</td>
+<td style="text-align:right">12</td>
+<td><code>left</code> <code>9</code> → <code>0</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">18</td>
+<td style="text-align:right">13</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">19</td>
+<td style="text-align:right">8</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">20</td>
+<td style="text-align:right">14</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">21</td>
+<td style="text-align:right">16</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">22</td>
+<td style="text-align:right">19</td>
+<td>追蹤中的值維持原樣</td>
+<td><code>'2 carry operations.\n'</code></td>
+</tr>
+<tr>
+<td style="text-align:right">23</td>
+<td style="text-align:right">2</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">24</td>
+<td style="text-align:right">3</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">25</td>
+<td style="text-align:right">4</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">26</td>
+<td style="text-align:right">5</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<h2>常見錯誤</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
+<thead>
+<tr>
+<th>容易寫錯的做法</th>
+<th>反例</th>
+<th>為什麼會錯</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>漏掉上一欄 carry</td>
+<td>95 7</td>
+<td>會漏算十位由個位傳來的進位。</td>
+</tr>
+<tr>
+<td>用 and 來判斷尚有位數</td>
+<td>95 7</td>
+<td>右數剝到 0 時就停，無法處理左數剩餘的十位。</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+      <nav class="lesson-nav" aria-label="切換題目"><a href="d186.html">← 上一題</a><a href="f436.html">下一題 →</a></nav>
+      </article></main>
+  <footer><div class="container">APCS Python <span>·</span> ZeroJudge UVa 練習</div></footer>
+</body>
+</html>

@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="APCS Python 與 ZeroJudge UVa 教材，逐行讀程式、追蹤輸入輸出。">
+  <title>拆位、雙層 while 與停止值｜APCS Python</title>
+  <link rel="stylesheet" href="../course.css">
+  <script defer src="../course.js"></script>
+</head>
+<body class="reading">
+  <a class="skip" href="#main">跳到內容</a>
+  <header class="top"><div class="container top-inner">
+    <a class="brand" href="../index.html"><span aria-hidden="true">[ ]</span> APCS Python</a>
+    <nav aria-label="網站導覽">
+      <a href="../index.html#curriculum">題目目錄</a>
+      <a href="https://zerojudge.tw/Problems?tabid=UVA">ZeroJudge 題庫<span aria-hidden="true"> ↗</span></a>
+    </nav>
+  </div></header>
+  <main id="main"><article class="container article">
+      <header class="article-header">
+        <a class="back" href="../index.html#curriculum">← 題目目錄</a>
+        <p class="overline">06／20 · 整數與模擬</p>
+        <h1>拆位、雙層 while 與停止值</h1>
+        <p class="full-title">Summing Digits</p>
+        <div class="article-meta"><span>Foundation L04、L06</span>
+        <a href="https://zerojudge.tw/ShowProblem?problemid=c813">ZeroJudge c813 ↗</a>
+        <span>正式評測 待送評</span></div>
+      </header>
+      <div class="lesson-text"><h2>讀題</h2>
+<p>把正整數的所有十進位數字加起來。如果得到的值還是多位數，就再做一輪，直到只剩一位數。</p>
+<ul>
+<li><strong>輸入</strong>　每列一個正整數，最大是 2×10⁹。讀到單獨的 0 停止。</li>
+<li><strong>輸出</strong>　每組印最後留下的一位數。讀到停止列時不輸出。</li>
+</ul>
+<h3>先在紙上算</h3>
+<p>68 的兩位合計 14，14 的兩位合計 5，因此印 5。</p>
+<p>自編輸入</p>
+<pre><code>68
+0
+</code></pre>
+<p>預期輸出</p>
+<pre><code>5
+</code></pre>
+<h2>解題策略</h2>
+<p>內層對 n 取餘數得到個位，整除 10 去掉個位，直到每位恰好加一次。外層把各位和當下一輪輸入。多位數的各位和小於原來的數，所以會縮到一位數。</p>
+<p><strong>複雜度</strong>　若一筆初始值有 d 位，第一輪 O(d)，之後只需處理至多 9d 的位數，總時間 O(d)。額外空間 O(1)。</p>
+<h2>先自己試</h2>
+<p>輸入 999 時，每一輪的各位和分別是多少？</p>
+<details>
+<summary>展開練習解答</summary>
+<p>先得 27，再得 9。下一次判斷時 9 已是一位數。</p>
+</details>
+<h2>Python 3 完整程式</h2>
+<div class="code-block"><div class="code-heading"><span>Python 3</span><button type="button" class="copy-code" hidden>複製程式</button></div><pre><code class="python"><span class="kn">from</span><span class="w"> </span><span class="nn">sys</span><span class="w"> </span><span class="kn">import</span> <span class="n">stdin</span>
+<span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">stdin</span><span class="p">:</span>
+    <span class="n">number</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">line</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">number</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">break</span>
+    <span class="k">while</span> <span class="n">number</span> <span class="o">&gt;=</span> <span class="mi">10</span><span class="p">:</span>
+        <span class="n">digit_sum</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="k">while</span> <span class="n">number</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">digit_sum</span> <span class="o">+=</span> <span class="n">number</span> <span class="o">%</span> <span class="mi">10</span>
+            <span class="n">number</span> <span class="o">//=</span> <span class="mi">10</span>
+        <span class="n">number</span> <span class="o">=</span> <span class="n">digit_sum</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">number</span><span class="p">)</span>
+</code></pre></div>
+<h2>逐行說明</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
+<thead>
+<tr>
+<th style="text-align:right">行號</th>
+<th>程式碼</th>
+<th>這行做什麼、為什麼需要</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td><code>from sys import stdin</code></td>
+<td>讓程式能逐列讀取，不需要知道資料組數。</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td><code>for line in stdin:</code></td>
+<td>從目前位置讀一列，直到讀完或遇見停止列。</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td><code>number = int(line)</code></td>
+<td>將這一列轉成整數，接下來才能做整除和取餘數。</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td><code>if number == 0:</code></td>
+<td>0 是整份輸入的停止訊號，先於個位數的判斷。</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td><code>break</code></td>
+<td>結束讀取迴圈，0 本身不產生答案。</td>
+</tr>
+<tr>
+<td style="text-align:right">6</td>
+<td><code>while number &gt;= 10:</code></td>
+<td>至少兩位才需要重新求其各位和。一位數已是最後答案。</td>
+</tr>
+<tr>
+<td style="text-align:right">7</td>
+<td><code>digit_sum = 0</code></td>
+<td>為這一輪重新設置累加器，避免混入上一輪的和。</td>
+</tr>
+<tr>
+<td style="text-align:right">8</td>
+<td><code>while number &gt; 0:</code></td>
+<td>還有未處理的位數就繼續剝除最右一位。</td>
+</tr>
+<tr>
+<td style="text-align:right">9</td>
+<td><code>digit_sum += number % 10</code></td>
+<td>將原數除以 10 的餘數，也就是個位數，加進本輪總和。</td>
+</tr>
+<tr>
+<td style="text-align:right">10</td>
+<td><code>number //= 10</code></td>
+<td>移除已計算的個位，下一次讀到原來的十位。</td>
+</tr>
+<tr>
+<td style="text-align:right">11</td>
+<td><code>number = digit_sum</code></td>
+<td>取代已被剝成 0 的數，將這輪的總和送進下一輪判斷。</td>
+</tr>
+<tr>
+<td style="text-align:right">12</td>
+<td><code>print(number)</code></td>
+<td>外層停止後 number 是一位數，輸出本筆結果。</td>
+</tr>
+</tbody>
+</table></div>
+<h2>逐步執行</h2>
+<p>用上面的自編輸入實際執行同一支程式。表中的狀態是該行<strong>執行後</strong>的變化，
+箭頭左、右分別是舊值、新值。進入或跳過區塊表示下一步是否走到該條件或迴圈的主體，
+輸出欄的 <code>\n</code> 代表換行。遇到長串列時只列出有助於追蹤的摘要。</p>
+<details>
+<summary>展開完整追蹤（30 步）</summary>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
+<thead>
+<tr>
+<th style="text-align:right">步驟</th>
+<th style="text-align:right">行號</th>
+<th>區塊選擇與變數變化</th>
+<th>本步新增輸出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td style="text-align:right">1</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td style="text-align:right">2</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td style="text-align:right">3</td>
+<td><code>number</code> <code>68</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td style="text-align:right">4</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td style="text-align:right">6</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">6</td>
+<td style="text-align:right">7</td>
+<td><code>digit_sum</code> <code>0</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">7</td>
+<td style="text-align:right">8</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">8</td>
+<td style="text-align:right">9</td>
+<td><code>digit_sum</code> <code>0</code> → <code>8</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">9</td>
+<td style="text-align:right">10</td>
+<td><code>number</code> <code>68</code> → <code>6</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">10</td>
+<td style="text-align:right">8</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">11</td>
+<td style="text-align:right">9</td>
+<td><code>digit_sum</code> <code>8</code> → <code>14</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">12</td>
+<td style="text-align:right">10</td>
+<td><code>number</code> <code>6</code> → <code>0</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">13</td>
+<td style="text-align:right">8</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">14</td>
+<td style="text-align:right">11</td>
+<td><code>number</code> <code>0</code> → <code>14</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">15</td>
+<td style="text-align:right">6</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">16</td>
+<td style="text-align:right">7</td>
+<td><code>digit_sum</code> <code>14</code> → <code>0</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">17</td>
+<td style="text-align:right">8</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">18</td>
+<td style="text-align:right">9</td>
+<td><code>digit_sum</code> <code>0</code> → <code>4</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">19</td>
+<td style="text-align:right">10</td>
+<td><code>number</code> <code>14</code> → <code>1</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">20</td>
+<td style="text-align:right">8</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">21</td>
+<td style="text-align:right">9</td>
+<td><code>digit_sum</code> <code>4</code> → <code>5</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">22</td>
+<td style="text-align:right">10</td>
+<td><code>number</code> <code>1</code> → <code>0</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">23</td>
+<td style="text-align:right">8</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">24</td>
+<td style="text-align:right">11</td>
+<td><code>number</code> <code>0</code> → <code>5</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">25</td>
+<td style="text-align:right">6</td>
+<td>跳過區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">26</td>
+<td style="text-align:right">12</td>
+<td>追蹤中的值維持原樣</td>
+<td><code>'5\n'</code></td>
+</tr>
+<tr>
+<td style="text-align:right">27</td>
+<td style="text-align:right">2</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">28</td>
+<td style="text-align:right">3</td>
+<td><code>number</code> <code>5</code> → <code>0</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">29</td>
+<td style="text-align:right">4</td>
+<td>進入區塊</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align:right">30</td>
+<td style="text-align:right">5</td>
+<td>追蹤中的值維持原樣</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<h2>常見錯誤</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格"><table>
+<thead>
+<tr>
+<th>容易寫錯的做法</th>
+<th>反例</th>
+<th>為什麼會錯</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>只做一輪</td>
+<td>68</td>
+<td>第一次只到 14，仍是兩位數。</td>
+</tr>
+<tr>
+<td>在內層每次都把 digit_sum 歸零</td>
+<td>68</td>
+<td>只會留下最後處理的 6，前面讀到的 8 被丟掉。</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+      <nav class="lesson-nav" aria-label="切換題目"><a href="c005.html">← 上一題</a><a href="d186.html">下一題 →</a></nav>
+      </article></main>
+  <footer><div class="container">APCS Python <span>·</span> ZeroJudge UVa 練習</div></footer>
+</body>
+</html>
